@@ -369,4 +369,144 @@ app.delete("/api/me", async (c) => {
   return c.json({ deleted: true, keptCipRecord: !!opened });
 });
 
+// ---------- Rental Passport ----------
+// Objective facts only. On-time rent months come from Bilt's rent history; the lease and move-out items are
+// demo samples until a property manager can report them. The student sees, shares and disputes every item.
+const PASSPORT_COLUMNS = "id, kind, source, period, passed, disputed_at, dispute_note";
+const token = () => randomBytes(18).toString("base64url");
+
+app.use("/api/passport", requireStudent);
+app.use("/api/passport/items/*", requireStudent);
+app.use("/api/passport/shares", requireStudent);
+app.use("/api/passport/shares/*", requireStudent);
+
+app.get("/api/passport", async (c) => {
+  const id = c.var.studentId;
+  const payments = await readTool("get_payment_history_v3");
+  for (const month of onTimeRentPayments(payments.data)) {
+    await q(
+      `INSERT INTO rental_passport_items (student_id, kind, source, period, passed) VALUES ($1, 'on_time_rent', 'bilt_rent_history', $2, true)
+       ON CONFLICT (student_id, kind, period) DO NOTHING`,
+      [id, month],
+    );
+  }
+  for (const [kind, period] of [["lease_completed", "2025-26 lease"], ["move_out_inspection", "2026-05"]]) {
+    await q(
+      `INSERT INTO rental_passport_items (student_id, kind, source, period, passed) VALUES ($1, $2, 'sample', $3, true)
+       ON CONFLICT (student_id, kind, period) DO NOTHING`,
+      [id, kind, period],
+    );
+  }
+  const items = await q(`SELECT ${PASSPORT_COLUMNS} FROM rental_passport_items WHERE student_id = $1 ORDER BY kind, period DESC`, [id]);
+  const shares = await q(
+    "SELECT id, recipient, token, created_at, expires_at FROM passport_shares WHERE student_id = $1 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC",
+    [id],
+  );
+  return c.json({ items, shares, source: payments.source });
+});
+
+app.post("/api/passport/items/:itemId/dispute", async (c) => {
+  const { note } = await readJson<{ note?: string }>(c);
+  const text = (note ?? "").trim();
+  if (!text || text.length > 500) throw new ApiError(400, "Tell us what's wrong (up to 500 characters).");
+  const row = await one(
+    "UPDATE rental_passport_items SET disputed_at = now(), dispute_note = $3 WHERE id = $1 AND student_id = $2 RETURNING id",
+    [c.req.param("itemId"), c.var.studentId, text],
+  );
+  if (!row) throw new ApiError(404, "Item not found.");
+  await audit(c.var.studentId, "student", "passport.dispute", { itemId: c.req.param("itemId") });
+  return c.json({ ok: true });
+});
+
+app.post("/api/passport/shares", async (c) => {
+  const { recipient } = await readJson<{ recipient?: string }>(c);
+  const label = (recipient ?? "").trim();
+  if (!label || label.length > 80) throw new ApiError(400, "Who is this for? (up to 80 characters)");
+  const share = await one(
+    "INSERT INTO passport_shares (student_id, token, recipient, expires_at) VALUES ($1, $2, $3, now() + interval '14 days') RETURNING id, token, recipient, expires_at",
+    [c.var.studentId, token(), label],
+  );
+  await audit(c.var.studentId, "student", "passport.share", { shareId: (share as { id: string }).id });
+  return c.json(share);
+});
+
+app.delete("/api/passport/shares/:shareId", async (c) => {
+  const row = await one("UPDATE passport_shares SET revoked_at = now() WHERE id = $1 AND student_id = $2 RETURNING id", [
+    c.req.param("shareId"),
+    c.var.studentId,
+  ]);
+  if (!row) throw new ApiError(404, "Share not found.");
+  await audit(c.var.studentId, "student", "passport.revoke", { shareId: c.req.param("shareId") });
+  return c.json({ ok: true });
+});
+
+// What a property manager sees from a share link: first name and the objective items. Never status, visa or country.
+app.get("/api/passport/shared/:token", async (c) => {
+  const share = await one<{ student_id: string; recipient: string; expires_at: string }>(
+    "SELECT student_id, recipient, expires_at FROM passport_shares WHERE token = $1 AND revoked_at IS NULL AND expires_at > now()",
+    [c.req.param("token")],
+  );
+  if (!share) throw new ApiError(404, "This link expired or was revoked.");
+  const s = await one<{ display_name: string }>("SELECT display_name FROM students WHERE id = $1", [share.student_id]);
+  const items = await q<{ kind: string; period: string; passed: boolean; disputed_at: string | null }>(
+    "SELECT kind, period, passed, disputed_at FROM rental_passport_items WHERE student_id = $1 ORDER BY kind, period DESC",
+    [share.student_id],
+  );
+  await audit(share.student_id, "system", "passport.viewed", {});
+  return c.json({ firstName: s?.display_name, recipient: share.recipient, expiresAt: share.expires_at, items: items.map((i) => ({ ...i, disputed: !!i.disputed_at, disputed_at: undefined })) });
+});
+
+// ---------- referral and ratings ----------
+app.use("/api/referrals", requireStudent);
+app.get("/api/referrals", async (c) => {
+  const mine = await q("SELECT code, property, status, points, created_at FROM referrals WHERE student_id = $1 ORDER BY created_at DESC", [c.var.studentId]);
+  const bilt = await readTool("get_referral_summary");
+  return c.json({ referrals: mine, biltCardReferrals: bilt.data, source: bilt.source });
+});
+
+app.post("/api/referrals", async (c) => {
+  const { property } = await readJson<{ property?: string }>(c);
+  const label = (property ?? "").trim();
+  if (!label || label.length > 80) throw new ApiError(400, "Which building are you moving out of? (up to 80 characters)");
+  const me = await one<{ display_name: string }>("SELECT display_name FROM students WHERE id = $1", [c.var.studentId]);
+  const code = `${(me?.display_name ?? "BILT").replace(/[^A-Za-z]/g, "").slice(0, 6).toUpperCase() || "BILT"}-${randomBytes(3).toString("hex").toUpperCase()}`;
+  const row = await one("INSERT INTO referrals (student_id, code, property) VALUES ($1, $2, $3) RETURNING code, property, status, points", [
+    c.var.studentId,
+    code,
+    label,
+  ]);
+  await audit(c.var.studentId, "student", "referral.create", {});
+  return c.json(row);
+});
+
+// Tenant -> property manager only: yes/no answers, no free text.
+app.use("/api/ratings", requireStudent);
+app.post("/api/ratings", async (c) => {
+  const b = await readJson<{ propertyManager?: string; repairsWithin7Days?: boolean; depositReturnedWithin30Days?: boolean }>(c);
+  const pm = (b.propertyManager ?? "").trim();
+  if (!pm || pm.length > 80) throw new ApiError(400, "Name the property manager (up to 80 characters).");
+  if (typeof b.repairsWithin7Days !== "boolean" || typeof b.depositReturnedWithin30Days !== "boolean")
+    throw new ApiError(400, "Answer both questions.");
+  await q("INSERT INTO ratings (student_id, direction, property_manager, answers) VALUES ($1, 'tenant_to_manager', $2, $3::jsonb)", [
+    c.var.studentId,
+    pm,
+    JSON.stringify({ repairsWithin7Days: b.repairsWithin7Days, depositReturnedWithin30Days: b.depositReturnedWithin30Days }),
+  ]);
+  await audit(c.var.studentId, "student", "rating.create", {});
+  return c.json({ ok: true });
+});
+
+app.get("/api/ratings/summary", async (c) => {
+  const pm = (c.req.query("propertyManager") ?? "").trim();
+  if (!pm) throw new ApiError(400, "propertyManager is required.");
+  const [row] = await q<{ n: number; repairs: number; deposit: number }>(
+    `SELECT count(*)::int AS n,
+            coalesce(avg(((answers->>'repairsWithin7Days')::boolean)::int), 0)::float AS repairs,
+            coalesce(avg(((answers->>'depositReturnedWithin30Days')::boolean)::int), 0)::float AS deposit
+     FROM ratings WHERE direction = 'tenant_to_manager' AND lower(property_manager) = lower($1)`,
+    [pm],
+  );
+  return c.json(row);
+});
+
 export default app;

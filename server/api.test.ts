@@ -100,6 +100,42 @@ test("under-21 student without income or cosigner is declined with the Reg Z rea
   assert.equal((await api("/api/card/apply", { body: { depositCents: 30000, hasCosigner21: true } })).body.status, "approved");
 });
 
+test("Rental Passport: items from rent history, dispute, share without status, revoke", async () => {
+  const api = client();
+  await api("/api/onboarding/start", { body: { displayName: "Mei", campus: "nyu", acceptPrivacyNotice: true } });
+  await api("/api/onboarding/status", { body: { status: "student_visa" } });
+  const p = await api("/api/passport");
+  assert.equal(p.body.items.filter((i: { kind: string }) => i.kind === "on_time_rent").length, 8);
+  assert.equal((await api("/api/passport")).body.items.length, p.body.items.length, "sync is idempotent");
+
+  const item = p.body.items[0];
+  assert.equal((await api(`/api/passport/items/${item.id}/dispute`, { body: { note: "" } })).status, 400);
+  assert.equal((await api(`/api/passport/items/${item.id}/dispute`, { body: { note: "I paid this on time" } })).status, 200);
+
+  const share = await api("/api/passport/shares", { body: { recipient: "Hudson Lofts leasing office" } });
+  const viewer = client(); // a property manager with no session
+  const seen = await viewer(`/api/passport/shared/${share.body.token}`);
+  assert.equal(seen.status, 200);
+  assert.equal(seen.body.firstName, "Mei");
+  assert.ok(seen.body.items.some((i: { disputed: boolean }) => i.disputed));
+  assert.ok(!/student_visa|status|country|nationality/i.test(JSON.stringify(seen.body)));
+
+  assert.equal((await api(`/api/passport/shares/${share.body.id}`, { method: "DELETE" })).status, 200);
+  assert.equal((await viewer(`/api/passport/shared/${share.body.token}`)).status, 404);
+});
+
+test("referral codes and tenant-to-manager ratings", async () => {
+  const api = client();
+  await api("/api/onboarding/start", { body: { displayName: "Leo", campus: "rutgers-nb", acceptPrivacyNotice: true } });
+  const r = await api("/api/referrals", { body: { property: "College Ave Apartments" } });
+  assert.match(r.body.code, /^LEO-[0-9A-F]{6}$/);
+  assert.equal((await api("/api/referrals")).body.referrals.length, 1);
+  assert.equal((await api("/api/ratings", { body: { propertyManager: "Raritan Property Co", repairsWithin7Days: "yes" } })).status, 400);
+  await api("/api/ratings", { body: { propertyManager: "Raritan Property Co", repairsWithin7Days: true, depositReturnedWithin30Days: false } });
+  const s = await api("/api/ratings/summary?propertyManager=raritan property co");
+  assert.deepEqual(s.body, { n: 1, repairs: 1, deposit: 0 });
+});
+
 test("Whop webhook: unsigned is rejected, a signed cancellation hides the partner's deal", async () => {
   const { signWhopPayload } = await import("../whop/verify.ts");
   const { readFileSync } = await import("node:fs");
