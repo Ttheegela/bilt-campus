@@ -2,6 +2,7 @@
 // server over Tailscale HTTPS. Bilt member reads can go to the laptop's live server when the Live toggle is on,
 // and fall back to this server's recorded data if the laptop can't be reached.
 import { Platform } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 
 const BASE = Platform.OS === "web" ? "" : (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8888");
@@ -93,9 +94,12 @@ export function useApi<T>(path: string | null) {
     }
   }, [path]);
 
-  useEffect(() => {
-    void load();
-  }, [load, liveOn]);
+  // Refetch whenever the screen comes into focus (and when Live is toggled), showing cached data meanwhile.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load, liveOn]),
+  );
 
   return { data, error, loading, reload: load };
 }

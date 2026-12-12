@@ -227,7 +227,7 @@ export default function Onboarding() {
             </Card>
           ) : null}
           {decision?.status === "approved" ? (
-            <Button label="Go to Bilt Campus" onPress={() => router.replace("/")} />
+            <Button label="Go to Bilt Campus" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
           ) : (
             <Button label={decision ? "Try again" : "Open my card"} onPress={apply} loading={busy} />
           )}
