@@ -14,6 +14,7 @@ import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
 import { availability, CAMPUSES, isLive, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
 import { askConcierge } from "./concierge.ts";
+import { CheckoutError, createSession, PREPAID_DEAL, readSession } from "./checkout.ts";
 import type { Span } from "./tracing.ts";
 
 type Vars = { Variables: { studentId: string } };
@@ -456,6 +457,53 @@ app.get("/api/passport/shared/:token", async (c) => {
   );
   await audit(share.student_id, "system", "passport.viewed", {});
   return c.json({ firstName: s?.display_name, recipient: share.recipient, expiresAt: share.expires_at, items: items.map((i) => ({ ...i, disputed: !!i.disputed_at, disputed_at: undefined })) });
+});
+
+// ---------- Bilt Checkout: one prepaid student deal ----------
+app.get("/api/checkout/deal", (c) => c.json(PREPAID_DEAL));
+
+app.post("/api/checkout", async (c) => {
+  const studentId = await currentStudent(c);
+  // Guest mode: Bilt gets a stable pseudonymous id, never a name or email.
+  const customerId = `bc_${createHash("sha256").update(studentId ?? randomBytes(16).toString("hex")).digest("hex").slice(0, 24)}`;
+  const order = await one<{ id: string }>(
+    "INSERT INTO orders (student_id, deal_id, amount_cents, status) VALUES ($1, $2, $3, 'created') RETURNING id",
+    [studentId ?? null, PREPAID_DEAL.id, PREPAID_DEAL.priceCents],
+  );
+  const origin = new URL(c.req.url).origin;
+  const returnBase = isHttps(c) ? origin.replace(/^http:/, "https:") : "http://localhost:8888";
+  try {
+    const s = await createSession(order!.id, customerId, returnBase);
+    await q("UPDATE orders SET checkout_reference = $2, updated_at = now() WHERE id = $1", [order!.id, s.sessionId]);
+    await audit(studentId ?? null, "checkout", "checkout.session", { orderId: order!.id });
+    return c.json({ orderId: order!.id, checkoutUrl: s.checkoutUrl, expiresAt: s.expiresAt });
+  } catch (e) {
+    await q("UPDATE orders SET status = 'failed', updated_at = now() WHERE id = $1", [order!.id]);
+    if (e instanceof CheckoutError) throw new ApiError(502, e.message);
+    throw e;
+  }
+});
+
+// A redirect is not proof of payment: confirm by reading the session from Bilt.
+app.get("/api/checkout/:orderId", async (c) => {
+  const order = await one<{ id: string; checkout_reference: string | null; status: string }>(
+    "SELECT id, checkout_reference, status FROM orders WHERE id = $1",
+    [c.req.param("orderId")],
+  ).catch(() => undefined);
+  if (!order?.checkout_reference) throw new ApiError(404, "Order not found.");
+  if (order.status === "paid") return c.json({ status: "paid" });
+  try {
+    const s = await readSession(order.checkout_reference);
+    const status = s.status === "COMPLETED" ? "paid" : ["CANCELLED", "EXPIRED"].includes(s.status) ? "cancelled" : "created";
+    if (status !== order.status) {
+      await q("UPDATE orders SET status = $2, updated_at = now() WHERE id = $1", [order.id, status]);
+      await audit(null, "checkout", "checkout.status", { orderId: order.id, status });
+    }
+    return c.json({ status, biltStatus: s.status });
+  } catch (e) {
+    if (e instanceof CheckoutError) throw new ApiError(502, e.message);
+    throw e;
+  }
 });
 
 // ---------- concierge ----------
