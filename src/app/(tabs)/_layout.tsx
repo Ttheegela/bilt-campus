@@ -31,7 +31,7 @@ export default function TabsLayout() {
     <Tabs>
       <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
-        <View style={[styles.bar, { bottom: Math.max(insets.bottom, 12) }]}>
+        <View style={{ ...styles.bar, bottom: Math.max(insets.bottom, 12) }}>
           <View style={styles.pill}>
             {TABS.map((t) => (
               <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
