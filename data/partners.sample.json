@@ -1,0 +1,36 @@
+[
+  {
+    "id": "maple-steam-cafe",
+    "name": "Maple & Steam Café",
+    "sample": true,
+    "category": "cafe",
+    "campus": "nyu",
+    "area": "Near Washington Square",
+    "image": "/partners/maple-steam-cafe.webp",
+    "deal": {
+      "type": "points_multiplier",
+      "multiplier": 3,
+      "summary": "3x Bilt points with your Bilt card",
+      "terms": "Weekdays 2-5 PM. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "raritan-wash-fold",
+    "name": "Raritan Wash & Fold",
+    "sample": true,
+    "category": "laundry",
+    "campus": "rutgers-nb",
+    "area": "Near College Ave",
+    "image": "/partners/raritan-wash-fold.webp",
+    "deal": {
+      "type": "discount",
+      "percentOff": 15,
+      "summary": "15% off with a student Bilt account",
+      "terms": "First visit each month. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  }
+]
