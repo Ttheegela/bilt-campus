@@ -1,18 +1,22 @@
 // Bilt Campus API (Hono on Netlify Server). netlify/server/index.ts exports this app.
 import { Hono, type Context } from "hono";
+import { getContext } from "@netlify/server";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 import partnersJson from "../data/partners.json" with { type: "json" };
 import { onWhopEvent, WhopWebhookError } from "../whop/webhook.ts";
 import { audit, one, q } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
-import { availability, CAMPUSES, isLive, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
+import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
+import { askConcierge } from "./concierge.ts";
+import { CheckoutError, createSession, PREPAID_DEAL, readSession } from "./checkout.ts";
+import type { Span } from "./tracing.ts";
 
 type Vars = { Variables: { studentId: string } };
 export const app = new Hono<Vars>();
@@ -40,6 +44,27 @@ export class ApiError extends Error {
 // ---------- middleware ----------
 app.use("*", secureHeaders());
 app.use("/api/*", bodyLimit({ maxSize: 32 * 1024 }));
+// Live Bilt data (the member's real account) only goes to this laptop or devices on the private Tailscale network,
+// or to a request with the laptop-only token. Anyone else on shared Wi-Fi gets the scrubbed recording.
+function clientIp(): string | undefined {
+  try {
+    return getContext().ip; // from the socket, set by Netlify; not a spoofable header
+  } catch {
+    return undefined; // outside Netlify (tests)
+  }
+}
+const isPrivateNet = (ip = "") => {
+  const v4 = ip.replace(/^::ffff:/, "");
+  if (v4 === "127.0.0.1" || ip === "::1") return true;
+  const [a, b] = v4.split(".").map(Number);
+  return a === 100 && b !== undefined && b >= 64 && b <= 127; // Tailscale CGNAT range 100.64.0.0/10
+};
+app.use("/api/*", (c, next) => {
+  const token = process.env.LIVE_ACCESS_TOKEN;
+  const given = c.req.header("x-live-token") ?? "";
+  const tokenOk = !!token && given.length === token.length && timingSafeEqual(Buffer.from(given), Buffer.from(token));
+  return liveScope.run(tokenOk || isPrivateNet(clientIp()), next);
+});
 // Only Bilt read endpoints may be called cross-origin: the public site's "Live" toggle reads the laptop's server.
 app.use("/api/bilt/*", cors({ origin: (o) => o, allowMethods: ["GET"], maxAge: 600 }));
 app.use("/api/*", async (c, next) => {
@@ -367,6 +392,255 @@ app.delete("/api/me", async (c) => {
   await audit(null, "student", "data.delete", { keptCipRecord: !!opened });
   deleteCookie(c, SESSION_COOKIE, { path: "/" });
   return c.json({ deleted: true, keptCipRecord: !!opened });
+});
+
+// ---------- Rental Passport ----------
+// Objective facts only. On-time rent months come from Bilt's rent history; the lease and move-out items are
+// demo samples until a property manager can report them. The student sees, shares and disputes every item.
+const PASSPORT_COLUMNS = "id, kind, source, period, passed, disputed_at, dispute_note";
+const token = () => randomBytes(18).toString("base64url");
+
+app.use("/api/passport", requireStudent);
+app.use("/api/passport/items/*", requireStudent);
+app.use("/api/passport/shares", requireStudent);
+app.use("/api/passport/shares/*", requireStudent);
+
+app.get("/api/passport", async (c) => {
+  const id = c.var.studentId;
+  const payments = await readTool("get_payment_history_v3");
+  for (const month of onTimeRentPayments(payments.data)) {
+    await q(
+      `INSERT INTO rental_passport_items (student_id, kind, source, period, passed) VALUES ($1, 'on_time_rent', 'bilt_rent_history', $2, true)
+       ON CONFLICT (student_id, kind, period) DO NOTHING`,
+      [id, month],
+    );
+  }
+  for (const [kind, period] of [["lease_completed", "2025-26 lease"], ["move_out_inspection", "2026-05"]]) {
+    await q(
+      `INSERT INTO rental_passport_items (student_id, kind, source, period, passed) VALUES ($1, $2, 'sample', $3, true)
+       ON CONFLICT (student_id, kind, period) DO NOTHING`,
+      [id, kind, period],
+    );
+  }
+  const items = await q(`SELECT ${PASSPORT_COLUMNS} FROM rental_passport_items WHERE student_id = $1 ORDER BY kind, period DESC`, [id]);
+  const shares = await q(
+    "SELECT id, recipient, token, created_at, expires_at FROM passport_shares WHERE student_id = $1 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC",
+    [id],
+  );
+  return c.json({ items, shares, source: payments.source });
+});
+
+app.post("/api/passport/items/:itemId/dispute", async (c) => {
+  const { note } = await readJson<{ note?: string }>(c);
+  const text = (note ?? "").trim();
+  if (!text || text.length > 500) throw new ApiError(400, "Tell us what's wrong (up to 500 characters).");
+  const row = await one(
+    "UPDATE rental_passport_items SET disputed_at = now(), dispute_note = $3 WHERE id = $1 AND student_id = $2 RETURNING id",
+    [c.req.param("itemId"), c.var.studentId, text],
+  );
+  if (!row) throw new ApiError(404, "Item not found.");
+  await audit(c.var.studentId, "student", "passport.dispute", { itemId: c.req.param("itemId") });
+  return c.json({ ok: true });
+});
+
+app.post("/api/passport/shares", async (c) => {
+  const { recipient } = await readJson<{ recipient?: string }>(c);
+  const label = (recipient ?? "").trim();
+  if (!label || label.length > 80) throw new ApiError(400, "Who is this for? (up to 80 characters)");
+  const share = await one(
+    "INSERT INTO passport_shares (student_id, token, recipient, expires_at) VALUES ($1, $2, $3, now() + interval '14 days') RETURNING id, token, recipient, expires_at",
+    [c.var.studentId, token(), label],
+  );
+  await audit(c.var.studentId, "student", "passport.share", { shareId: (share as { id: string }).id });
+  return c.json(share);
+});
+
+app.delete("/api/passport/shares/:shareId", async (c) => {
+  const row = await one("UPDATE passport_shares SET revoked_at = now() WHERE id = $1 AND student_id = $2 RETURNING id", [
+    c.req.param("shareId"),
+    c.var.studentId,
+  ]);
+  if (!row) throw new ApiError(404, "Share not found.");
+  await audit(c.var.studentId, "student", "passport.revoke", { shareId: c.req.param("shareId") });
+  return c.json({ ok: true });
+});
+
+// What a property manager sees from a share link: first name and the objective items. Never status, visa or country.
+app.get("/api/passport/shared/:token", async (c) => {
+  const share = await one<{ student_id: string; recipient: string; expires_at: string }>(
+    "SELECT student_id, recipient, expires_at FROM passport_shares WHERE token = $1 AND revoked_at IS NULL AND expires_at > now()",
+    [c.req.param("token")],
+  );
+  if (!share) throw new ApiError(404, "This link expired or was revoked.");
+  const s = await one<{ display_name: string }>("SELECT display_name FROM students WHERE id = $1", [share.student_id]);
+  const items = await q<{ kind: string; period: string; passed: boolean; disputed_at: string | null }>(
+    "SELECT kind, period, passed, disputed_at FROM rental_passport_items WHERE student_id = $1 ORDER BY kind, period DESC",
+    [share.student_id],
+  );
+  await audit(share.student_id, "system", "passport.viewed", {});
+  return c.json({ firstName: s?.display_name, recipient: share.recipient, expiresAt: share.expires_at, items: items.map((i) => ({ ...i, disputed: !!i.disputed_at, disputed_at: undefined })) });
+});
+
+// ---------- Bilt Checkout: one prepaid student deal ----------
+app.get("/api/checkout/deal", (c) => c.json(PREPAID_DEAL));
+
+app.post("/api/checkout", async (c) => {
+  const studentId = await currentStudent(c);
+  // Guest mode: Bilt gets a stable pseudonymous id, never a name or email.
+  const customerId = `bc_${createHash("sha256").update(studentId ?? randomBytes(16).toString("hex")).digest("hex").slice(0, 24)}`;
+  const order = await one<{ id: string }>(
+    "INSERT INTO orders (student_id, deal_id, amount_cents, status) VALUES ($1, $2, $3, 'created') RETURNING id",
+    [studentId ?? null, PREPAID_DEAL.id, PREPAID_DEAL.priceCents],
+  );
+  const origin = new URL(c.req.url).origin;
+  const returnBase = isHttps(c) ? origin.replace(/^http:/, "https:") : "http://localhost:8888";
+  try {
+    const s = await createSession(order!.id, customerId, returnBase);
+    await q("UPDATE orders SET checkout_reference = $2, updated_at = now() WHERE id = $1", [order!.id, s.sessionId]);
+    await audit(studentId ?? null, "checkout", "checkout.session", { orderId: order!.id });
+    return c.json({ orderId: order!.id, checkoutUrl: s.checkoutUrl, expiresAt: s.expiresAt });
+  } catch (e) {
+    await q("UPDATE orders SET status = 'failed', updated_at = now() WHERE id = $1", [order!.id]);
+    if (e instanceof CheckoutError) throw new ApiError(502, e.message);
+    throw e;
+  }
+});
+
+// A redirect is not proof of payment: confirm by reading the session from Bilt.
+app.get("/api/checkout/:orderId", async (c) => {
+  const order = await one<{ id: string; checkout_reference: string | null; status: string }>(
+    "SELECT id, checkout_reference, status FROM orders WHERE id = $1",
+    [c.req.param("orderId")],
+  ).catch(() => undefined);
+  if (!order?.checkout_reference) throw new ApiError(404, "Order not found.");
+  if (order.status === "paid") return c.json({ status: "paid" });
+  try {
+    const s = await readSession(order.checkout_reference);
+    const status = s.status === "COMPLETED" ? "paid" : ["CANCELLED", "EXPIRED"].includes(s.status) ? "cancelled" : "created";
+    if (status !== order.status) {
+      await q("UPDATE orders SET status = $2, updated_at = now() WHERE id = $1", [order.id, status]);
+      await audit(null, "checkout", "checkout.status", { orderId: order.id, status });
+    }
+    return c.json({ status, biltStatus: s.status });
+  } catch (e) {
+    if (e instanceof CheckoutError) throw new ApiError(502, e.message);
+    throw e;
+  }
+});
+
+// ---------- concierge ----------
+// ponytail: in-memory limiter per instance (Netlify runs up to 3); a shared store if abuse shows up.
+const asked = new Map<string, number[]>();
+const LIMIT_PER_HOUR = 20;
+
+app.post("/api/concierge", async (c) => {
+  if (!process.env.ANTHROPIC_API_KEY) throw new ApiError(502, "The concierge isn't switched on yet.");
+  const { question } = await readJson<{ question?: string }>(c);
+  const text = (question ?? "").trim();
+  if (!text || text.length > 500) throw new ApiError(400, "Ask a question (up to 500 characters).");
+
+  const studentId = await currentStudent(c);
+  const who = studentId ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
+  const now = Date.now();
+  const recent = (asked.get(who) ?? []).filter((t) => now - t < 3_600_000);
+  if (recent.length >= LIMIT_PER_HOUR) throw new ApiError(409, "That's a lot of questions. Try again in a bit.");
+  asked.set(who, [...recent, now]);
+
+  const student = studentId
+    ? await one<{ campus: Campus }>("SELECT campus FROM students WHERE id = $1", [studentId])
+    : undefined;
+  const campus: Campus = student?.campus ?? "nyu";
+  const card = studentId
+    ? await one<{ reasons: { reasons: string[]; nextStep: string } }>(
+        "SELECT reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1",
+        [studentId],
+      )
+    : undefined;
+
+  // Each Bilt read becomes a span in the trace, with its latency and whether it was live or recorded.
+  const spans: Span[] = [];
+  const timed = async <T extends { source: string; ms: number }>(name: string, p: Promise<T>) => {
+    const start = Date.now();
+    const r = await p;
+    spans.push({ name: `bilt.${name}`, start, end: Date.now(), attributes: { "langfuse.observation.type": "tool", source: r.source, ms: r.ms } });
+    return r;
+  };
+  const [payments, offers, restaurants] = await Promise.all([
+    timed("get_payment_history_v3", readTool("get_payment_history_v3")),
+    timed("get_offers", readTool("get_offers")),
+    timed("omnisearch", searchRestaurants(campus)),
+  ]);
+  const state = await q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state");
+  const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
+
+  const { answer } = await askConcierge(
+    {
+      campus: CAMPUSES[campus].label,
+      cardReasons: card?.reasons.reasons ?? [],
+      cardNextStep: card?.reasons.nextStep,
+      onTimeRentMonths: onTimeRentPayments(payments.data).length,
+      partnerDeals: (partnersJson as Partner[]).filter((p) => p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary}`),
+      restaurants: restaurants.data.merchants.slice(0, 6).map((m) => `${m.name} (${m.description ?? "restaurant"})`),
+      perks: offers.data.cardholder.offers.map((o) => o.benefit_title),
+    },
+    text,
+    createHash("sha256").update(who).digest("hex").slice(0, 16),
+    spans,
+  );
+  return c.json({ answer });
+});
+
+// ---------- referral and ratings ----------
+app.use("/api/referrals", requireStudent);
+app.get("/api/referrals", async (c) => {
+  const mine = await q("SELECT code, property, status, points, created_at FROM referrals WHERE student_id = $1 ORDER BY created_at DESC", [c.var.studentId]);
+  const bilt = await readTool("get_referral_summary");
+  return c.json({ referrals: mine, biltCardReferrals: bilt.data, source: bilt.source });
+});
+
+app.post("/api/referrals", async (c) => {
+  const { property } = await readJson<{ property?: string }>(c);
+  const label = (property ?? "").trim();
+  if (!label || label.length > 80) throw new ApiError(400, "Which building are you moving out of? (up to 80 characters)");
+  const me = await one<{ display_name: string }>("SELECT display_name FROM students WHERE id = $1", [c.var.studentId]);
+  const code = `${(me?.display_name ?? "BILT").replace(/[^A-Za-z]/g, "").slice(0, 6).toUpperCase() || "BILT"}-${randomBytes(3).toString("hex").toUpperCase()}`;
+  const row = await one("INSERT INTO referrals (student_id, code, property) VALUES ($1, $2, $3) RETURNING code, property, status, points", [
+    c.var.studentId,
+    code,
+    label,
+  ]);
+  await audit(c.var.studentId, "student", "referral.create", {});
+  return c.json(row);
+});
+
+// Tenant -> property manager only: yes/no answers, no free text.
+app.use("/api/ratings", requireStudent);
+app.post("/api/ratings", async (c) => {
+  const b = await readJson<{ propertyManager?: string; repairsWithin7Days?: boolean; depositReturnedWithin30Days?: boolean }>(c);
+  const pm = (b.propertyManager ?? "").trim();
+  if (!pm || pm.length > 80) throw new ApiError(400, "Name the property manager (up to 80 characters).");
+  if (typeof b.repairsWithin7Days !== "boolean" || typeof b.depositReturnedWithin30Days !== "boolean")
+    throw new ApiError(400, "Answer both questions.");
+  await q("INSERT INTO ratings (student_id, direction, property_manager, answers) VALUES ($1, 'tenant_to_manager', $2, $3::jsonb)", [
+    c.var.studentId,
+    pm,
+    JSON.stringify({ repairsWithin7Days: b.repairsWithin7Days, depositReturnedWithin30Days: b.depositReturnedWithin30Days }),
+  ]);
+  await audit(c.var.studentId, "student", "rating.create", {});
+  return c.json({ ok: true });
+});
+
+app.get("/api/ratings/summary", async (c) => {
+  const pm = (c.req.query("propertyManager") ?? "").trim();
+  if (!pm) throw new ApiError(400, "propertyManager is required.");
+  const [row] = await q<{ n: number; repairs: number; deposit: number }>(
+    `SELECT count(*)::int AS n,
+            coalesce(avg(((answers->>'repairsWithin7Days')::boolean)::int), 0)::float AS repairs,
+            coalesce(avg(((answers->>'depositReturnedWithin30Days')::boolean)::int), 0)::float AS deposit
+     FROM ratings WHERE direction = 'tenant_to_manager' AND lower(property_manager) = lower($1)`,
+    [pm],
+  );
+  return c.json(row);
 });
 
 export default app;

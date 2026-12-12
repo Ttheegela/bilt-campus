@@ -18,7 +18,7 @@ function MapHeader({ points, campus, onCampus, rentDay }: { points?: number; cam
       <Image source={require("@/assets/images/campus-map.svg")} style={StyleSheet.absoluteFill} contentFit="cover" />
       <View style={styles.chips}>
         <Chip icon="star" label={points == null ? "…" : `${points.toLocaleString("en-US")} pts`} />
-        <Chip icon="calendar" label={rentDay ? `Rent Day ${rentDay}` : "Rent Day"} />
+        <Chip icon="calendar" label={rentDay ? `Rent Day ${rentDay.replace(/^(\w{3})\w*/, "$1")}` : "Rent Day"} />
         <Chip icon="navigate" label={`Near ${CAMPUS_LABEL[campus]}`} onPress={onCampus} />
       </View>
       <View style={styles.youDot} />

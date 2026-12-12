@@ -2,10 +2,13 @@
 // server over Tailscale HTTPS. Bilt member reads can go to the laptop's live server when the Live toggle is on,
 // and fall back to this server's recorded data if the laptop can't be reached.
 import { Platform } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 
 const BASE = Platform.OS === "web" ? "" : (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8888");
 const LIVE_BASE = process.env.EXPO_PUBLIC_LIVE_API_URL ?? "";
+// Only in the laptop's phone build (never set on Netlify): lets the laptop server return live Bilt data.
+const LIVE_TOKEN = process.env.EXPO_PUBLIC_LIVE_TOKEN;
 
 /** Public files (partner images) live next to the web app; the phone loads them from the API host. */
 export const imageUrl = (path: string) => (path.startsWith("http") ? path : BASE + path);
@@ -43,7 +46,7 @@ async function request<T>(base: string, path: string, init: RequestInit = {}, ti
       ...init,
       signal: ctrl.signal,
       credentials: base === LIVE_BASE && base ? "omit" : "include",
-      headers: { "content-type": "application/json", ...(init.headers ?? {}) },
+      headers: { "content-type": "application/json", ...(LIVE_TOKEN ? { "x-live-token": LIVE_TOKEN } : {}), ...(init.headers ?? {}) },
     });
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) throw new ApiError(res.status, body.error ?? `Request failed (${res.status})`);
@@ -93,9 +96,12 @@ export function useApi<T>(path: string | null) {
     }
   }, [path]);
 
-  useEffect(() => {
-    void load();
-  }, [load, liveOn]);
+  // Refetch whenever the screen comes into focus (and when Live is toggled), showing cached data meanwhile.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load, liveOn]),
+  );
 
   return { data, error, loading, reload: load };
 }

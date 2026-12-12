@@ -50,7 +50,7 @@
   status = 200
 
 [[redirects]]
-  from = "/passport/*"
+  from = "/shared/*"
   to = "/index.html"
   status = 200
 
