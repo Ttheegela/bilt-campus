@@ -7,6 +7,8 @@ import { useCallback, useEffect, useState } from "react";
 
 const BASE = Platform.OS === "web" ? "" : (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8888");
 const LIVE_BASE = process.env.EXPO_PUBLIC_LIVE_API_URL ?? "";
+// Only in the laptop's phone build (never set on Netlify): lets the laptop server return live Bilt data.
+const LIVE_TOKEN = process.env.EXPO_PUBLIC_LIVE_TOKEN;
 
 /** Public files (partner images) live next to the web app; the phone loads them from the API host. */
 export const imageUrl = (path: string) => (path.startsWith("http") ? path : BASE + path);
@@ -44,7 +46,7 @@ async function request<T>(base: string, path: string, init: RequestInit = {}, ti
       ...init,
       signal: ctrl.signal,
       credentials: base === LIVE_BASE && base ? "omit" : "include",
-      headers: { "content-type": "application/json", ...(init.headers ?? {}) },
+      headers: { "content-type": "application/json", ...(LIVE_TOKEN ? { "x-live-token": LIVE_TOKEN } : {}), ...(init.headers ?? {}) },
     });
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) throw new ApiError(res.status, body.error ?? `Request failed (${res.status})`);

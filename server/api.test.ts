@@ -168,6 +168,19 @@ test("concierge refuses politely when no model key is configured", async () => {
   if (saved) process.env.ANTHROPIC_API_KEY = saved;
 });
 
+test("live mode without the laptop token serves the recording, never the member's live data", async () => {
+  process.env.BILT_MODE = "live";
+  process.env.LIVE_ACCESS_TOKEN = "laptop-only-token";
+  try {
+    const r = await client()("/api/bilt/home");
+    assert.equal(r.body.source, "recorded");
+    assert.equal((await client()("/api/health")).body.biltMode, "recorded");
+  } finally {
+    delete process.env.BILT_MODE;
+    delete process.env.LIVE_ACCESS_TOKEN;
+  }
+});
+
 test("deals and Bilt reads work in recorded mode", async () => {
   const api = client();
   const deals = await api("/api/deals?campus=nyu");

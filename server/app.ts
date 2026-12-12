@@ -4,14 +4,14 @@ import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 import partnersJson from "../data/partners.json" with { type: "json" };
 import { onWhopEvent, WhopWebhookError } from "../whop/webhook.ts";
 import { audit, one, q } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
-import { availability, CAMPUSES, isLive, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
+import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
 import { askConcierge } from "./concierge.ts";
 import { CheckoutError, createSession, PREPAID_DEAL, readSession } from "./checkout.ts";
@@ -43,6 +43,12 @@ export class ApiError extends Error {
 // ---------- middleware ----------
 app.use("*", secureHeaders());
 app.use("/api/*", bodyLimit({ maxSize: 32 * 1024 }));
+app.use("/api/*", (c, next) => {
+  const token = process.env.LIVE_ACCESS_TOKEN;
+  const given = c.req.header("x-live-token") ?? "";
+  const allowed = !token || (given.length === token.length && timingSafeEqual(Buffer.from(given), Buffer.from(token)));
+  return liveScope.run(allowed, next);
+});
 // Only Bilt read endpoints may be called cross-origin: the public site's "Live" toggle reads the laptop's server.
 app.use("/api/bilt/*", cors({ origin: (o) => o, allowMethods: ["GET"], maxAge: 600 }));
 app.use("/api/*", async (c, next) => {

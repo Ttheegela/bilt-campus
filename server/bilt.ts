@@ -2,6 +2,7 @@
 //   recorded (default, and always on Netlify): scrubbed fixtures from fixtures/, no network.
 //   live (BILT_MODE=live, laptop only): the real MCP, falling back to the recording if Bilt is slow or down.
 // Live answers are cached briefly so screens stay under 1.5 s; Bilt is never in the path of a tap.
+import { AsyncLocalStorage } from "node:async_hooks";
 import loyalty from "../fixtures/get_loyalty_user.json" with { type: "json" };
 import leases from "../fixtures/list_my_leases.json" with { type: "json" };
 import payments from "../fixtures/get_payment_history_v3.json" with { type: "json" };
@@ -44,7 +45,10 @@ const LIVE_TIMEOUT_MS = 4000;
 const CACHE_MS = 60_000;
 const cache = new Map<string, { at: number; value: BiltResult }>();
 
-export const isLive = () => process.env.BILT_MODE === "live";
+// Live data is the member's real account, so a request gets it only when the server runs in live mode AND the request
+// is allowed (it carries the laptop-only LIVE_ACCESS_TOKEN, when one is set). Everyone else gets the recording.
+export const liveScope = new AsyncLocalStorage<boolean>();
+export const isLive = () => process.env.BILT_MODE === "live" && liveScope.getStore() !== false;
 
 /** Every call goes through here so latency and fallbacks can be traced. */
 async function read<T>(key: string, recorded: T, live: () => Promise<unknown>): Promise<BiltResult<T>> {
