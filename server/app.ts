@@ -422,7 +422,7 @@ app.get("/api/passport", async (c) => {
       [id, kind, period],
     );
   }
-  const items = await q(`SELECT ${PASSPORT_COLUMNS} FROM rental_passport_items WHERE student_id = $1 ORDER BY kind, period DESC`, [id]);
+  const items = await q(`SELECT ${PASSPORT_COLUMNS} FROM rental_passport_items WHERE student_id = $1 ORDER BY kind = 'on_time_rent' DESC, kind, period DESC`, [id]);
   const shares = await q(
     "SELECT id, recipient, token, created_at, expires_at FROM passport_shares WHERE student_id = $1 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC",
     [id],
@@ -474,7 +474,7 @@ app.get("/api/passport/shared/:token", async (c) => {
   if (!share) throw new ApiError(404, "This link expired or was revoked.");
   const s = await one<{ display_name: string }>("SELECT display_name FROM students WHERE id = $1", [share.student_id]);
   const items = await q<{ kind: string; period: string; passed: boolean; disputed_at: string | null }>(
-    "SELECT kind, period, passed, disputed_at FROM rental_passport_items WHERE student_id = $1 ORDER BY kind, period DESC",
+    "SELECT kind, period, passed, disputed_at FROM rental_passport_items WHERE student_id = $1 ORDER BY kind = 'on_time_rent' DESC, kind, period DESC",
     [share.student_id],
   );
   await audit(share.student_id, "system", "passport.viewed", {});

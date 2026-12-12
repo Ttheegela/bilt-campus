@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Switch, Text, View } from "react-native";
 import { Card, ErrorNote, Row, Screen, SectionHeader, Skeleton, SourceBadge } from "@/components/ui";
@@ -60,6 +61,7 @@ export default function Rent() {
             ? "Only on-time or late, by month. Something wrong? Tap a month to dispute it (FCRA)."
             : "Join as a student first to opt in."}
         </Text>
+        {me.data ? <Row icon="flag-outline" title="See each reported month, or say it's wrong" onPress={() => router.push("/passport")} /> : null}
       </Card>
 
       <SectionHeader title="Rent payments" subtitle="Read from Bilt. Rent itself is paid in the Bilt app." right={<SourceBadge source={payments.data?.source} />} />
