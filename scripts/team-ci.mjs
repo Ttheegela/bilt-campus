@@ -60,7 +60,7 @@ function check(dir) {
       if (tests.length) done.push(tail(sh(`node --test ${tests.map((t) => JSON.stringify(t)).join(' ')} 2>&1`, dir), 12));
       else done.push('no tests yet');
     }
-    const short = (s) => s.split('\n').filter((l) => /^# (pass|fail) /.test(l)).join(', ') || s.split('\n').pop();
+    const short = (s) => s.split('\n').filter((l) => /^(#|ℹ) (pass|fail) /.test(l)).join(', ') || s.split('\n').pop();
     return { ok: true, summary: done.map(short).join('; '), log: done.join('\n') };
   } catch (e) {
     return { ok: false, summary: tail(e.message, 1), log: tail(`${e.stdout ?? ''}\n${e.stderr ?? ''}\n${e.message}`) };
