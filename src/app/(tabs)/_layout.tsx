@@ -27,36 +27,37 @@ function TabButton({ icon, label, isFocused, ...props }: TabButtonProps) {
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom, 12);
+  // TabTriggers must be direct children of TabList: that's how expo-router/ui registers the routes.
   return (
     <Tabs>
       <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
-        <View style={{ ...styles.bar, bottom: Math.max(insets.bottom, 12) }}>
-          <View style={styles.pill}>
-            {TABS.map((t) => (
-              <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
-                <TabButton icon={t.icon} label={t.label} />
-              </TabTrigger>
-            ))}
-          </View>
-          <Pressable
-            onPress={() => router.push("/concierge")}
-            style={({ pressed }) => [styles.concierge, pressed && { opacity: 0.85 }]}
-            accessibilityRole="button"
-            accessibilityLabel="Ask the concierge"
-          >
-            <Ionicons name="sparkles" size={22} color={colors.bg} />
-          </Pressable>
+        <View style={{ ...styles.pill, bottom }}>
+          {TABS.map((t) => (
+            <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
+              <TabButton icon={t.icon} label={t.label} />
+            </TabTrigger>
+          ))}
         </View>
       </TabList>
+      <Pressable
+        onPress={() => router.push("/concierge")}
+        style={({ pressed }) => [styles.concierge, { bottom }, pressed && { opacity: 0.85 }]}
+        accessibilityRole="button"
+        accessibilityLabel="Ask the concierge"
+      >
+        <Ionicons name="sparkles" size={22} color={colors.bg} />
+      </Pressable>
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { position: "absolute", left: 16, right: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   pill: {
-    flex: 1,
+    position: "absolute",
+    left: 16,
+    right: 16 + 60 + 10,
     height: 60,
     borderRadius: radius.pill,
     backgroundColor: "rgba(28,28,31,0.96)",
@@ -68,5 +69,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   tab: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
-  concierge: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.text, alignItems: "center", justifyContent: "center" },
+  concierge: { position: "absolute", right: 16, width: 60, height: 60, borderRadius: 30, backgroundColor: colors.text, alignItems: "center", justifyContent: "center" },
 });
