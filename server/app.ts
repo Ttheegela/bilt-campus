@@ -6,7 +6,8 @@ import { secureHeaders } from "hono/secure-headers";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
 import { randomBytes } from "node:crypto";
 
-import partnersJson from "../data/partners.sample.json" with { type: "json" };
+import partnersJson from "../data/partners.json" with { type: "json" };
+import { onWhopEvent, WhopWebhookError } from "../whop/webhook.ts";
 import { audit, one, q } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
@@ -154,6 +155,27 @@ app.get("/api/deals", async (c) => {
     rentDay: offers.data.rent_day.offers,
     source: offers.source,
   });
+});
+
+// Whop "Campus Partner" plan: a paid membership switches that partner's deal on or off. Praveer's handler
+// verifies the signature on the raw body; we only store the result.
+app.post("/api/whop/webhook", async (c) => {
+  const raw = await c.req.text();
+  try {
+    const deal = await onWhopEvent(raw, Object.fromEntries(c.req.raw.headers));
+    if (deal) {
+      await q(
+        `INSERT INTO partner_deal_state (partner_id, active, whop_membership_id, updated_at) VALUES ($1, $2, $3, now())
+         ON CONFLICT (partner_id) DO UPDATE SET active = EXCLUDED.active, whop_membership_id = EXCLUDED.whop_membership_id, updated_at = now()`,
+        [deal.id, deal.active, deal.whopMembershipId],
+      );
+      await audit(null, "whop", "partner.deal", { partnerId: deal.id, active: deal.active });
+    }
+    return c.body(null, 200);
+  } catch (err) {
+    if (err instanceof WhopWebhookError) return c.text(err.message, 401);
+    throw err;
+  }
 });
 
 // ---------- onboarding ----------

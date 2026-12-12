@@ -100,6 +100,30 @@ test("under-21 student without income or cosigner is declined with the Reg Z rea
   assert.equal((await api("/api/card/apply", { body: { depositCents: 30000, hasCosigner21: true } })).body.status, "approved");
 });
 
+test("Whop webhook: unsigned is rejected, a signed cancellation hides the partner's deal", async () => {
+  const { signWhopPayload } = await import("../whop/verify.ts");
+  const { readFileSync } = await import("node:fs");
+  process.env.WHOP_WEBHOOK_SECRET = "ws_test_secret";
+  delete process.env.WHOP_PRODUCT_ID;
+  const event = JSON.parse(readFileSync(join(import.meta.dirname, "..", "whop", "fixtures", "membership-activated.json"), "utf8"));
+  event.type = "membership.updated";
+  event.data.status = "canceled";
+  const raw = JSON.stringify(event);
+  const ts = Math.floor(Date.now() / 1000);
+
+  const unsigned = await app.request("/api/whop/webhook", { method: "POST", body: raw });
+  assert.equal(unsigned.status, 401);
+
+  const signed = await app.request("/api/whop/webhook", {
+    method: "POST",
+    body: raw,
+    headers: { "webhook-id": "msg_1", "webhook-timestamp": String(ts), "webhook-signature": `v1,${signWhopPayload("ws_test_secret", "msg_1", ts, raw)}` },
+  });
+  assert.equal(signed.status, 200);
+  const deals = await client()("/api/deals?campus=nyu");
+  assert.ok(!deals.body.partners.some((p: { id: string }) => p.id === "maple-steam-cafe"));
+});
+
 test("deals and Bilt reads work in recorded mode", async () => {
   const api = client();
   const deals = await api("/api/deals?campus=nyu");
