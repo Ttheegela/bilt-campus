@@ -1,5 +1,6 @@
 // Bilt Campus API (Hono on Netlify Server). netlify/server/index.ts exports this app.
 import { Hono, type Context } from "hono";
+import { getContext } from "@netlify/server";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
@@ -43,11 +44,26 @@ export class ApiError extends Error {
 // ---------- middleware ----------
 app.use("*", secureHeaders());
 app.use("/api/*", bodyLimit({ maxSize: 32 * 1024 }));
+// Live Bilt data (the member's real account) only goes to this laptop or devices on the private Tailscale network,
+// or to a request with the laptop-only token. Anyone else on shared Wi-Fi gets the scrubbed recording.
+function clientIp(): string | undefined {
+  try {
+    return getContext().ip; // from the socket, set by Netlify; not a spoofable header
+  } catch {
+    return undefined; // outside Netlify (tests)
+  }
+}
+const isPrivateNet = (ip = "") => {
+  const v4 = ip.replace(/^::ffff:/, "");
+  if (v4 === "127.0.0.1" || ip === "::1") return true;
+  const [a, b] = v4.split(".").map(Number);
+  return a === 100 && b !== undefined && b >= 64 && b <= 127; // Tailscale CGNAT range 100.64.0.0/10
+};
 app.use("/api/*", (c, next) => {
   const token = process.env.LIVE_ACCESS_TOKEN;
   const given = c.req.header("x-live-token") ?? "";
-  const allowed = !token || (given.length === token.length && timingSafeEqual(Buffer.from(given), Buffer.from(token)));
-  return liveScope.run(allowed, next);
+  const tokenOk = !!token && given.length === token.length && timingSafeEqual(Buffer.from(given), Buffer.from(token));
+  return liveScope.run(tokenOk || isPrivateNet(clientIp()), next);
 });
 // Only Bilt read endpoints may be called cross-origin: the public site's "Live" toggle reads the laptop's server.
 app.use("/api/bilt/*", cors({ origin: (o) => o, allowMethods: ["GET"], maxAge: 600 }));
