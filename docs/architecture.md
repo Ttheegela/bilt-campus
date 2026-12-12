@@ -1,6 +1,6 @@
 # Bilt Campus: architecture, data and privacy
 
-Draft 1, Sat Dec 12, 7 PM. Owner: Tarun. This is a hackathon prototype with no real KYC vendor and no bank partner. Each section says what runs today and what production would need.
+Draft 2, Sat Dec 12, 7:05 PM. Owner: Tarun. This is a hackathon prototype with no real KYC vendor and no bank partner. Each section says what runs today and what production would need.
 
 ## 1. Stack
 
@@ -12,7 +12,7 @@ Draft 1, Sat Dec 12, 7 PM. Owner: Tarun. This is a hackathon prototype with no r
 | Bilt data | Bilt Member MCP (`mcp.bilt.com`), OAuth client `hackathon-connector` | Real member data: points, rent history, credit score, card summary, offers, restaurant search and availability. |
 | Payments | Bilt Checkout (staging), guest mode | Card numbers never touch our code (PCI stays with Bilt). |
 | Partner billing | Whop "Campus Partner" plan + signed webhook (`whop/`, Praveer) | Businesses pay for placement; a webhook switches their deal on or off. |
-| LLM | Anthropic API, fast model, concierge only | The model phrases and suggests. Code makes every credit, limit and eligibility decision. |
+| LLM | Anthropic API, `claude-haiku-5-5` at low effort, concierge only, no tools | Fast answers on demand. The model phrases and suggests; code makes every credit, limit and eligibility decision. |
 | Tracing | Langfuse over OpenTelemetry (OTLP HTTP) | Concierge model calls, Bilt tool calls and latency, with personal data removed first. |
 
 ### Data flow
@@ -72,14 +72,15 @@ Consents and card decisions survive "delete my data" for their legal retention p
 | Encryption at rest | The database provider encrypts storage (section 7). On top, document number and issuing country are encrypted in the app with AES-256-GCM, a fresh IV per value and a versioned format for key rotation (`server/crypto.ts`). The key lives only in env. |
 | Least data | First name only; age as a yes/no; status, never nationality. |
 | Secrets | Only in `.env` (gitignored) and Netlify environment variables. Bilt Checkout and Anthropic keys are server-side only. |
-| No personal data to the LLM or Langfuse | (Concierge in progress.) The concierge sends the model only the decision engine's reasons and public deal data; a redaction step strips names, emails, phone numbers, document and card numbers before anything is sent or traced. |
+| No personal data to the LLM or Langfuse | The concierge (`server/concierge.ts`) sends the model only facts the code computed (card reasons, on-time rent count, campus deals, Bilt perks) and the student's question after `server/redact.ts` strips emails, phone, SSN, SEVIS, document, card and account numbers. Names in free text are not detected; the screen asks students not to type personal details. Traces carry the same redacted text and a hashed session id. 20 questions per session per hour. |
+| Live member data stays private | In live mode, real Bilt data goes only to the laptop itself or devices on the private Tailscale network (checked by socket IP from Netlify's request context). Anyone else on shared Wi-Fi gets the scrubbed recording. |
 | Delete my data | `DELETE /api/me` deletes the student and everything linked. If a card account was opened, the CIP record is detached and kept until `retain_until`; otherwise it is deleted too. |
 | Webhook integrity | Whop signatures (HMAC-SHA256, 5-minute window) checked on the raw body before parsing. |
 | Input limits | 32 KB body limit, parameterized SQL only, allow-listed enums and lengths in the schema. |
 | Headers | Hono `secureHeaders`; `Cache-Control: no-store` on every API response. |
 | Audit | Every onboarding step, consent, card decision, deletion and webhook writes an audit row without personal data. |
 | Public demo | Banner "eeg/hack prototype, not a Bilt product"; sample documents only, no upload field; Bilt data read only and recorded. |
-| Tests | `npm test`: 38 tests, including API tests against an in-memory Postgres with the real migrations (encryption at rest, no nationality column, delete-my-data, Reg B reasons, Reg Z under-21 rule, Whop signature). CI runs them on every push. |
+| Tests | `npm test`: 44 tests, including API tests against an in-memory Postgres with the real migrations (encryption at rest, no nationality column, delete-my-data, Reg B reasons, Reg Z under-21 rule, Whop signature, Passport share never showing status, redaction, live-data guard). CI runs them on every push. |
 
 ## 5. Frameworks
 
