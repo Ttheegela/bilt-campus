@@ -4,7 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 import partnersJson from "../data/partners.json" with { type: "json" };
 import { onWhopEvent, WhopWebhookError } from "../whop/webhook.ts";
@@ -13,6 +13,8 @@ import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
 import { availability, CAMPUSES, isLive, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
+import { askConcierge } from "./concierge.ts";
+import type { Span } from "./tracing.ts";
 
 type Vars = { Variables: { studentId: string } };
 export const app = new Hono<Vars>();
@@ -454,6 +456,68 @@ app.get("/api/passport/shared/:token", async (c) => {
   );
   await audit(share.student_id, "system", "passport.viewed", {});
   return c.json({ firstName: s?.display_name, recipient: share.recipient, expiresAt: share.expires_at, items: items.map((i) => ({ ...i, disputed: !!i.disputed_at, disputed_at: undefined })) });
+});
+
+// ---------- concierge ----------
+// ponytail: in-memory limiter per instance (Netlify runs up to 3); a shared store if abuse shows up.
+const asked = new Map<string, number[]>();
+const LIMIT_PER_HOUR = 20;
+
+app.post("/api/concierge", async (c) => {
+  if (!process.env.ANTHROPIC_API_KEY) throw new ApiError(502, "The concierge isn't switched on yet.");
+  const { question } = await readJson<{ question?: string }>(c);
+  const text = (question ?? "").trim();
+  if (!text || text.length > 500) throw new ApiError(400, "Ask a question (up to 500 characters).");
+
+  const studentId = await currentStudent(c);
+  const who = studentId ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
+  const now = Date.now();
+  const recent = (asked.get(who) ?? []).filter((t) => now - t < 3_600_000);
+  if (recent.length >= LIMIT_PER_HOUR) throw new ApiError(409, "That's a lot of questions. Try again in a bit.");
+  asked.set(who, [...recent, now]);
+
+  const student = studentId
+    ? await one<{ campus: Campus }>("SELECT campus FROM students WHERE id = $1", [studentId])
+    : undefined;
+  const campus: Campus = student?.campus ?? "nyu";
+  const card = studentId
+    ? await one<{ reasons: { reasons: string[]; nextStep: string } }>(
+        "SELECT reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1",
+        [studentId],
+      )
+    : undefined;
+
+  // Each Bilt read becomes a span in the trace, with its latency and whether it was live or recorded.
+  const spans: Span[] = [];
+  const timed = async <T extends { source: string; ms: number }>(name: string, p: Promise<T>) => {
+    const start = Date.now();
+    const r = await p;
+    spans.push({ name: `bilt.${name}`, start, end: Date.now(), attributes: { "langfuse.observation.type": "tool", source: r.source, ms: r.ms } });
+    return r;
+  };
+  const [payments, offers, restaurants] = await Promise.all([
+    timed("get_payment_history_v3", readTool("get_payment_history_v3")),
+    timed("get_offers", readTool("get_offers")),
+    timed("omnisearch", searchRestaurants(campus)),
+  ]);
+  const state = await q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state");
+  const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
+
+  const { answer } = await askConcierge(
+    {
+      campus: CAMPUSES[campus].label,
+      cardReasons: card?.reasons.reasons ?? [],
+      cardNextStep: card?.reasons.nextStep,
+      onTimeRentMonths: onTimeRentPayments(payments.data).length,
+      partnerDeals: (partnersJson as Partner[]).filter((p) => p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary}`),
+      restaurants: restaurants.data.merchants.slice(0, 6).map((m) => `${m.name} (${m.description ?? "restaurant"})`),
+      perks: offers.data.cardholder.offers.map((o) => o.benefit_title),
+    },
+    text,
+    createHash("sha256").update(who).digest("hex").slice(0, 16),
+    spans,
+  );
+  return c.json({ answer });
 });
 
 // ---------- referral and ratings ----------

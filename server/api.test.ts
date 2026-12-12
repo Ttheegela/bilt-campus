@@ -160,6 +160,14 @@ test("Whop webhook: unsigned is rejected, a signed cancellation hides the partne
   assert.ok(!deals.body.partners.some((p: { id: string }) => p.id === "maple-steam-cafe"));
 });
 
+test("concierge refuses politely when no model key is configured", async () => {
+  const saved = process.env.ANTHROPIC_API_KEY;
+  delete process.env.ANTHROPIC_API_KEY;
+  const r = await client()("/api/concierge", { body: { question: "What deals are near me?" } });
+  assert.equal(r.status, 502);
+  if (saved) process.env.ANTHROPIC_API_KEY = saved;
+});
+
 test("deals and Bilt reads work in recorded mode", async () => {
   const api = client();
   const deals = await api("/api/deals?campus=nyu");
