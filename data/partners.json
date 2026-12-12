@@ -1,0 +1,172 @@
+[
+  {
+    "id": "maple-steam-cafe",
+    "name": "Maple & Steam Café",
+    "sample": true,
+    "category": "cafe",
+    "campus": "nyu",
+    "area": "Near Washington Square",
+    "image": "/partners/maple-steam-cafe.webp",
+    "deal": {
+      "type": "points_multiplier",
+      "multiplier": 3,
+      "summary": "3x Bilt points with your Bilt card",
+      "terms": "Weekdays 2-5 PM. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "lantern-lane-dumplings",
+    "name": "Lantern Lane Dumplings",
+    "sample": true,
+    "category": "food",
+    "campus": "nyu",
+    "area": "Near Washington Square",
+    "image": "/partners/lantern-lane-dumplings.webp",
+    "deal": {
+      "type": "points_multiplier",
+      "multiplier": 2,
+      "summary": "2x Bilt points with your Bilt card",
+      "terms": "Dine-in and takeout, every day. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "sprout-crate-market",
+    "name": "Sprout & Crate Market",
+    "sample": true,
+    "category": "grocery",
+    "campus": "nyu",
+    "area": "Near Washington Square",
+    "image": "/partners/sprout-crate-market.webp",
+    "deal": {
+      "type": "discount",
+      "percentOff": 10,
+      "summary": "10% off with a student Bilt account",
+      "terms": "Groceries and household items. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "fixwell-phone-clinic",
+    "name": "Fixwell Phone Clinic",
+    "sample": true,
+    "category": "phone-repair",
+    "campus": "nyu",
+    "area": "Near Washington Square",
+    "image": "/partners/fixwell-phone-clinic.webp",
+    "deal": {
+      "type": "discount",
+      "percentOff": 20,
+      "summary": "20% off screen and battery repairs",
+      "terms": "Labor only, one repair per month. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "ironleaf-fitness-studio",
+    "name": "Ironleaf Fitness Studio",
+    "sample": true,
+    "category": "gym",
+    "campus": "nyu",
+    "area": "Near Washington Square",
+    "image": "/partners/ironleaf-fitness-studio.webp",
+    "deal": {
+      "type": "points_multiplier",
+      "multiplier": 3,
+      "summary": "3x Bilt points on class packs",
+      "terms": "Paid with your Bilt card. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "raritan-wash-fold",
+    "name": "Raritan Wash & Fold",
+    "sample": true,
+    "category": "laundry",
+    "campus": "rutgers-nb",
+    "area": "Near College Ave",
+    "image": "/partners/raritan-wash-fold.webp",
+    "deal": {
+      "type": "discount",
+      "percentOff": 15,
+      "summary": "15% off with a student Bilt account",
+      "terms": "First visit each month. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "hollow-oak-bakehouse",
+    "name": "Hollow Oak Bakehouse",
+    "sample": true,
+    "category": "cafe",
+    "campus": "rutgers-nb",
+    "area": "Near College Ave",
+    "image": "/partners/hollow-oak-bakehouse.webp",
+    "deal": {
+      "type": "points_multiplier",
+      "multiplier": 3,
+      "summary": "3x Bilt points with your Bilt card",
+      "terms": "Before 10 AM on weekdays. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "brightbowl-rice-greens",
+    "name": "Brightbowl Rice & Greens",
+    "sample": true,
+    "category": "food",
+    "campus": "rutgers-nb",
+    "area": "Near College Ave",
+    "image": "/partners/brightbowl-rice-greens.webp",
+    "deal": {
+      "type": "points_multiplier",
+      "multiplier": 2,
+      "summary": "2x Bilt points with your Bilt card",
+      "terms": "Every day. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "pantry-lane-grocer",
+    "name": "Pantry Lane Grocer",
+    "sample": true,
+    "category": "grocery",
+    "campus": "rutgers-nb",
+    "area": "Near College Ave",
+    "image": "/partners/pantry-lane-grocer.webp",
+    "deal": {
+      "type": "points_multiplier",
+      "multiplier": 2,
+      "summary": "2x Bilt points with your Bilt card",
+      "terms": "Groceries and household items. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  },
+  {
+    "id": "signal-fix-repair-lab",
+    "name": "Signal Fix Repair Lab",
+    "sample": true,
+    "category": "phone-repair",
+    "campus": "rutgers-nb",
+    "area": "Near College Ave",
+    "image": "/partners/signal-fix-repair-lab.webp",
+    "deal": {
+      "type": "discount",
+      "percentOff": 15,
+      "summary": "15% off phone and laptop repairs",
+      "terms": "Labor only. Sample partner for the demo."
+    },
+    "whopMembershipId": null,
+    "active": true
+  }
+]

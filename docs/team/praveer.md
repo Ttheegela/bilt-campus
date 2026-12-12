@@ -45,3 +45,6 @@ Bilt Campus helps students, including international students, join Bilt, build c
 - Use Sonnet, not Opus. Start a new chat per task. Don't paste the whole repo into a chat.
 - Point Claude at this file and the one folder you're working in.
 - If you hit the Pro limit: in Claude Code run `/login` and choose your Anthropic Console account, then use the $25 Claude API credit NYU EEG emailed each participant.
+
+## Added Sat 6:40 PM: the database lane
+Tarun moved the database layer to you. It comes **before** the pitch deck. Read `docs/team/praveer-database.md` and start with its Step 0.
