@@ -1,0 +1,14 @@
+[
+  {
+    "id": "example-noodle-bar",
+    "name": "Example Noodle Bar",
+    "campus": "nyu",
+    "address": "00 Example St, New York, NY 10012",
+    "cuisine": "Japanese",
+    "priceLevel": 2,
+    "hours": "Mon-Sun 11:00-22:00",
+    "booking": { "platform": "resy", "url": "https://resy.com/..." },
+    "source": "https://example-restaurant-site.com/about",
+    "collectedAt": "2026-12-12"
+  }
+]
