@@ -1,0 +1,350 @@
+// Bilt Campus API (Hono on Netlify Server). netlify/server/index.ts exports this app.
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
+import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
+import { randomBytes } from "node:crypto";
+
+import partnersJson from "../data/partners.sample.json" with { type: "json" };
+import { audit, one, q } from "./db.ts";
+import { encrypt, mask, decrypt } from "./crypto.ts";
+import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
+import { availability, CAMPUSES, isLive, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
+import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
+
+type Vars = { Variables: { studentId: string } };
+export const app = new Hono<Vars>();
+
+const STATUSES = ["us_citizen", "permanent_resident", "student_visa", "other"] as const;
+const CONSENT_TYPES = ["privacy_notice", "rent_reporting", "deposit_pledge"] as const;
+export const CONSENT_VERSION = "2026-12-12";
+const SESSION_COOKIE = "bc_session";
+
+const sessionSecret = (() => {
+  const s = process.env.SESSION_SECRET;
+  if (s) return s;
+  console.warn("SESSION_SECRET is not set; using a random one for this process (sessions reset on restart)");
+  return randomBytes(32).toString("base64");
+})();
+
+export class ApiError extends Error {
+  status: 400 | 401 | 404 | 409 | 502;
+  constructor(status: 400 | 401 | 404 | 409 | 502, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// ---------- middleware ----------
+app.use("*", secureHeaders());
+app.use("/api/*", bodyLimit({ maxSize: 32 * 1024 }));
+// Only Bilt read endpoints may be called cross-origin: the public site's "Live" toggle reads the laptop's server.
+app.use("/api/bilt/*", cors({ origin: (o) => o, allowMethods: ["GET"], maxAge: 600 }));
+app.use("/api/*", async (c, next) => {
+  await next();
+  c.header("Cache-Control", "no-store");
+});
+
+app.onError((err, c) => {
+  if (err instanceof ApiError) return c.json({ error: err.message }, err.status);
+  console.error(err);
+  return c.json({ error: "Something went wrong on our side." }, 500);
+});
+
+async function readJson<T>(c: Context): Promise<T> {
+  try {
+    return (await c.req.json()) as T;
+  } catch {
+    throw new ApiError(400, "Send a JSON body.");
+  }
+}
+
+function isHttps(c: Context) {
+  return new URL(c.req.url).protocol === "https:" || c.req.header("x-forwarded-proto") === "https";
+}
+
+async function currentStudent(c: Context): Promise<string | undefined> {
+  const id = await getSignedCookie(c, sessionSecret, SESSION_COOKIE);
+  if (!id) return undefined;
+  const row = await one<{ id: string }>("SELECT id FROM students WHERE id = $1", [id]);
+  return row?.id;
+}
+
+/** Routes behind this need a student session. */
+const requireStudent = async (c: Context<Vars>, next: () => Promise<void>) => {
+  const id = await currentStudent(c);
+  if (!id) throw new ApiError(401, "Start onboarding first.");
+  c.set("studentId", id);
+  await next();
+};
+
+// ---------- health ----------
+app.get("/api/health", (c) => c.json({ ok: true, biltMode: isLive() ? "live" : "recorded" }));
+
+// ---------- Bilt member data (read only) ----------
+const BILT_ROUTES: Record<string, ReadTool> = {
+  loyalty: "get_loyalty_user",
+  leases: "list_my_leases",
+  payments: "get_payment_history_v3",
+  "rent-credit": "get_rent_credit_balance",
+  "credit-score": "get_user_credit_score",
+  card: "get_bilt_card_account_summary",
+  offers: "get_offers",
+  referrals: "get_referral_summary",
+};
+
+app.get("/api/bilt/home", async (c) => {
+  const [loyalty, payments, score, card] = await Promise.all([
+    readTool("get_loyalty_user"),
+    readTool("get_payment_history_v3"),
+    readTool("get_user_credit_score"),
+    readTool("get_bilt_card_account_summary"),
+  ]);
+  const months = onTimeRentPayments(payments.data);
+  return c.json({
+    source: [loyalty, payments, score, card].every((r) => r.source === "live") ? "live" : "recorded",
+    points: loyalty.data.availablePoints,
+    tier: loyalty.data.currentTierName,
+    biltCashCents: loyalty.data.biltCashCents,
+    onTimeRentMonths: months.length,
+    lastRentMonth: months[0] ?? null,
+    creditScore: score.data,
+    card: card.data,
+  });
+});
+
+app.get("/api/bilt/:resource", async (c) => {
+  const tool = BILT_ROUTES[c.req.param("resource")];
+  if (!tool || !(tool in READ_TOOLS)) throw new ApiError(404, "Unknown Bilt resource.");
+  const res = await readTool(tool);
+  return c.json(res);
+});
+
+app.get("/api/restaurants", async (c) => {
+  const campus = c.req.query("campus") as Campus;
+  if (!(campus in CAMPUSES)) throw new ApiError(400, "campus must be nyu or rutgers-nb.");
+  return c.json(await searchRestaurants(campus));
+});
+
+app.get("/api/restaurants/:id/availability", async (c) => {
+  const id = c.req.param("id");
+  const date = c.req.query("date") ?? new Date().toISOString().slice(0, 10);
+  if (!/^[0-9a-f-]{36}$/.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new ApiError(400, "Bad restaurant id or date.");
+  const party = Math.min(8, Math.max(1, Number(c.req.query("party") ?? 2) || 2));
+  return c.json(await availability(id, date, party));
+});
+
+// ---------- deals ----------
+type Partner = (typeof partnersJson)[number];
+
+app.get("/api/deals", async (c) => {
+  const campus = (c.req.query("campus") ?? "nyu") as Campus;
+  if (!(campus in CAMPUSES)) throw new ApiError(400, "campus must be nyu or rutgers-nb.");
+  const state = await q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state");
+  const active = new Map(state.map((s) => [s.partner_id, s.active]));
+  const partners = (partnersJson as Partner[])
+    .map((p) => ({ ...p, active: active.get(p.id) ?? p.active }))
+    .filter((p) => p.active && p.campus === campus);
+  const [offers, restaurants] = await Promise.all([readTool("get_offers"), searchRestaurants(campus)]);
+  return c.json({
+    partners,
+    restaurants: restaurants.data.merchants,
+    offers: offers.data.cardholder.offers,
+    rentDay: offers.data.rent_day.offers,
+    source: offers.source,
+  });
+});
+
+// ---------- onboarding ----------
+app.post("/api/onboarding/start", async (c) => {
+  const body = await readJson<{ displayName?: string; campus?: string; acceptPrivacyNotice?: boolean }>(c);
+  const name = (body.displayName ?? "").trim();
+  if (!name || name.length > 40) throw new ApiError(400, "Tell us your first name (up to 40 characters).");
+  if (!body.campus || !(body.campus in CAMPUSES)) throw new ApiError(400, "Pick your campus.");
+  if (body.acceptPrivacyNotice !== true) throw new ApiError(400, "Please read and accept the privacy notice.");
+
+  const row = await one<{ id: string }>("INSERT INTO students (display_name, campus) VALUES ($1, $2) RETURNING id", [
+    name,
+    body.campus,
+  ]);
+  const id = row!.id;
+  await q("INSERT INTO consents (student_id, type, version) VALUES ($1, 'privacy_notice', $2)", [id, CONSENT_VERSION]);
+  await audit(id, "student", "onboarding.start", { campus: body.campus });
+  await setSignedCookie(c, SESSION_COOKIE, id, sessionSecret, {
+    httpOnly: true,
+    secure: isHttps(c),
+    sameSite: "Lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  return c.json({ id });
+});
+
+app.use("/api/onboarding/status", requireStudent);
+app.post("/api/onboarding/status", async (c) => {
+  const { status } = await readJson<{ status?: string }>(c);
+  if (!STATUSES.includes(status as (typeof STATUSES)[number])) throw new ApiError(400, "Pick one of the options.");
+  await q("UPDATE students SET status = $2 WHERE id = $1", [c.var.studentId, status]);
+  await audit(c.var.studentId, "student", "onboarding.status");
+  return c.json({ ok: true, documents: status === "student_visa" ? ["passport", "i20"] : ["government_id"] });
+});
+
+app.get("/api/onboarding/sample-documents", (c) =>
+  c.json(
+    Object.entries(SAMPLE_SETS).map(([id, s]) => ({
+      id,
+      title: s.title,
+      forStatus: s.forStatus,
+      documents: s.documents.map((d) => ({ ...d, documentNumber: mask(d.documentNumber) })),
+    })),
+  ),
+);
+
+app.use("/api/onboarding/documents", requireStudent);
+app.post("/api/onboarding/documents", async (c) => {
+  const { sampleSet } = await readJson<{ sampleSet?: string }>(c);
+  const set = SAMPLE_SETS[sampleSet as SampleSetId];
+  if (!set) throw new ApiError(400, "Pick one of the sample documents.");
+  const student = await one<{ status: string | null }>("SELECT status FROM students WHERE id = $1", [c.var.studentId]);
+  if (!student?.status) throw new ApiError(409, "Answer the status question first.");
+  if (student.status === "student_visa" && set.forStatus !== "student_visa")
+    throw new ApiError(400, "On a student visa, use your passport and I-20.");
+  if (student.status !== "student_visa" && set.forStatus === "student_visa")
+    throw new ApiError(400, "Use a U.S. government ID.");
+
+  const today = new Date().toISOString().slice(0, 10);
+  const checks = set.documents.map((d) => ({ doc: d, ok: d.expiresOn > today }));
+  const verified = checks.every((x) => x.ok);
+  const retainUntil = new Date();
+  retainUntil.setUTCFullYear(retainUntil.getUTCFullYear() + 5);
+
+  for (const { doc, ok } of checks) {
+    await q(
+      `INSERT INTO identity_checks (student_id, doc_type, issuing_country_enc, document_number_enc, expires_on, method, result, retain_until)
+       VALUES ($1, $2, $3, $4, $5, 'sample_document_demo', $6, $7)`,
+      [c.var.studentId, doc.docType, encrypt(doc.issuingCountry), encrypt(doc.documentNumber), doc.expiresOn, ok ? "verified" : "failed", retainUntil.toISOString().slice(0, 10)],
+    );
+  }
+  // Only what the product needs from the document: under 21 or not, and when to re-check status.
+  const dob = set.documents[0].dateOfBirth;
+  const i20 = set.documents.find((d) => d.docType === "i20");
+  await q("UPDATE students SET is_under_21 = $2, status_recheck_on = $3 WHERE id = $1", [
+    c.var.studentId,
+    ageOn(dob) < 21,
+    i20 && "programEndDate" in i20 ? i20.programEndDate : null,
+  ]);
+  await audit(c.var.studentId, "system", "identity.check", { result: verified ? "verified" : "failed", docs: set.documents.length });
+  return c.json({ verified, documents: set.documents.map((d) => ({ docType: d.docType, label: d.label, number: mask(d.documentNumber) })) });
+});
+
+app.use("/api/consents", requireStudent);
+app.post("/api/consents", async (c) => {
+  const { type, accepted } = await readJson<{ type?: string; accepted?: boolean }>(c);
+  if (!CONSENT_TYPES.includes(type as (typeof CONSENT_TYPES)[number])) throw new ApiError(400, "Unknown consent.");
+  if (accepted === false) {
+    await q("UPDATE consents SET withdrawn_at = now() WHERE student_id = $1 AND type = $2 AND withdrawn_at IS NULL", [c.var.studentId, type]);
+  } else {
+    await q(
+      `INSERT INTO consents (student_id, type, version) VALUES ($1, $2, $3)
+       ON CONFLICT (student_id, type, version) DO UPDATE SET withdrawn_at = NULL, accepted_at = now()`,
+      [c.var.studentId, type, CONSENT_VERSION],
+    );
+  }
+  await audit(c.var.studentId, "student", accepted === false ? "consent.withdraw" : "consent.accept", { type });
+  return c.json({ ok: true });
+});
+
+// ---------- secured card ----------
+async function activeConsent(studentId: string, type: string) {
+  return !!(await one("SELECT 1 FROM consents WHERE student_id = $1 AND type = $2 AND withdrawn_at IS NULL", [studentId, type]));
+}
+
+app.use("/api/card/*", requireStudent);
+app.post("/api/card/apply", async (c) => {
+  const body = await readJson<{ depositCents?: number; hasIndependentIncome?: boolean; hasCosigner21?: boolean }>(c);
+  const id = c.var.studentId;
+  const s = await one<{ is_under_21: boolean | null }>("SELECT is_under_21 FROM students WHERE id = $1", [id]);
+  const verified = !!(await one("SELECT 1 FROM identity_checks WHERE student_id = $1 AND result = 'verified'", [id]));
+  const payments = await readTool("get_payment_history_v3");
+  const decision = decideSecuredCard({
+    depositCents: Number(body.depositCents),
+    isUnder21: s?.is_under_21 ?? true,
+    hasIndependentIncome: body.hasIndependentIncome === true,
+    hasCosigner21: body.hasCosigner21 === true,
+    identityVerified: verified,
+    pledgeAccepted: await activeConsent(id, "deposit_pledge"),
+    onTimeRentPayments: onTimeRentPayments(payments.data).length,
+  });
+  if (decision.status === "approved") {
+    await q("UPDATE secured_cards SET status = 'closed', closed_at = now() WHERE student_id = $1 AND status = 'approved'", [id]);
+  }
+  await q("INSERT INTO secured_cards (student_id, deposit_cents, limit_cents, status, reasons) VALUES ($1, $2, $3, $4, $5::jsonb)", [
+    id,
+    Number.isInteger(decision.depositCents) ? decision.depositCents : 0,
+    decision.limitCents,
+    decision.status,
+    JSON.stringify({ reasons: decision.reasons, nextStep: decision.nextStep }),
+  ]);
+  await audit(id, "system", "card.decision", { status: decision.status, limitCents: decision.limitCents });
+  return c.json(decision);
+});
+
+app.get("/api/card/status", async (c) => {
+  const card = await one<{ deposit_cents: number; limit_cents: number; status: string; reasons: { reasons: string[]; nextStep: string }; created_at: string }>(
+    "SELECT deposit_cents, limit_cents, status, reasons, created_at FROM secured_cards WHERE student_id = $1 AND status = 'approved' ORDER BY created_at DESC LIMIT 1",
+    [c.var.studentId],
+  );
+  const payments = await readTool("get_payment_history_v3");
+  const rentMonths = onTimeRentPayments(payments.data).length;
+  return c.json({
+    card: card && { ...card, depositLabel: usd(card.deposit_cents), limitLabel: usd(card.limit_cents) },
+    ladder: upgradePath(0, rentMonths),
+  });
+});
+
+// ---------- me ----------
+app.use("/api/me", requireStudent);
+app.get("/api/me", async (c) => {
+  const id = c.var.studentId;
+  const student = await one("SELECT display_name, campus, status, is_under_21, status_recheck_on, bilt_member, created_at FROM students WHERE id = $1", [id]);
+  const checks = await q<{ doc_type: string; document_number_enc: string; result: string; verified_at: string; expires_on: string }>(
+    "SELECT doc_type, document_number_enc, result, verified_at, expires_on FROM identity_checks WHERE student_id = $1 ORDER BY verified_at",
+    [id],
+  );
+  const consents = await q("SELECT type, version, accepted_at FROM consents WHERE student_id = $1 AND withdrawn_at IS NULL", [id]);
+  const card = await one("SELECT deposit_cents, limit_cents, status, reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1", [id]);
+  return c.json({
+    student,
+    identityChecks: checks.map((k) => ({
+      docType: k.doc_type,
+      number: mask(decrypt(k.document_number_enc)),
+      result: k.result,
+      verifiedAt: k.verified_at,
+      expiresOn: k.expires_on,
+    })),
+    consents,
+    card: card ?? null,
+  });
+});
+
+// Delete my data. If a card account was opened, CIP requires keeping the document description for 5 years after
+// the account closes, so that record is detached and kept until retain_until; everything else is deleted now.
+app.delete("/api/me", async (c) => {
+  const id = await currentStudent(c);
+  if (!id) throw new ApiError(401, "No session.");
+  const opened = await one("SELECT 1 FROM secured_cards WHERE student_id = $1 AND status = 'approved'", [id]);
+  if (opened) {
+    const until = new Date();
+    until.setUTCFullYear(until.getUTCFullYear() + 5);
+    await q("UPDATE identity_checks SET retain_until = GREATEST(retain_until, $2::date) WHERE student_id = $1", [id, until.toISOString().slice(0, 10)]);
+  } else {
+    await q("DELETE FROM identity_checks WHERE student_id = $1", [id]);
+  }
+  await q("DELETE FROM students WHERE id = $1", [id]);
+  await audit(null, "student", "data.delete", { keptCipRecord: !!opened });
+  deleteCookie(c, SESSION_COOKIE, { path: "/" });
+  return c.json({ deleted: true, keptCipRecord: !!opened });
+});
+
+export default app;

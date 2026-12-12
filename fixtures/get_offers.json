@@ -1,0 +1,97 @@
+{
+  "cardholder": {
+    "total": 8,
+    "offers": [
+      {
+        "benefit_title": "No foreign transaction fees",
+        "benefit_description": "Pay no foreign transaction fees on purchases made outside the United States.",
+        "value_type": "BENEFIT_ACCESS",
+        "merchant_name": "Bilt Rewards",
+        "default_link": "https://www.biltrewards.com/terms/blue-card-guide-to-benefits"
+      },
+      {
+        "benefit_title": "Instacart+",
+        "benefit_description": "Get 3 free months of Instacart+ and $10 off your second order every month with your Bilt Blue Card.",
+        "value_type": "BENEFIT_ACCESS",
+        "merchant_name": "Bilt Rewards",
+        "default_link": "https://www.instacart.com/p/mastercard-offer"
+      },
+      {
+        "benefit_title": "Lyft Airport",
+        "benefit_description": "10% off scheduled airport Lyft rides with your Bilt Blue Card.",
+        "value_type": "BENEFIT_ACCESS",
+        "merchant_name": "Bilt Rewards",
+        "default_link": "https://www.lyft.com/mastercard"
+      },
+      {
+        "benefit_title": "Cellular Wireless Telephone Protection",
+        "benefit_description": "Coverage for damage or theft when your wireless bill is paid with your Bilt Blue Card. $50 deductible per claim.",
+        "value_type": "BENEFIT_ACCESS",
+        "merchant_name": "Bilt Rewards",
+        "default_link": "https://www.mycardbenefits.com/"
+      },
+      {
+        "benefit_title": "Peacock Premium or Premium Plus",
+        "benefit_description": "Get a $3 monthly statement credit.",
+        "value_type": "BENEFIT_ACCESS",
+        "merchant_name": "Bilt Rewards",
+        "default_link": "https://www.peacocktv.com/mastercard"
+      },
+      {
+        "benefit_title": "Mastercard ID Theft Protection",
+        "benefit_description": "Identity theft monitoring at no extra cost.",
+        "value_type": "BENEFIT_ACCESS",
+        "merchant_name": "Bilt Rewards",
+        "default_link": "https://mastercardus.idprotectiononline.com/"
+      },
+      {
+        "benefit_title": "Earn 1X Bilt Points on Thumbtack bookings",
+        "benefit_description": "Book local pros for home repairs, upgrades, and jobs big or small.",
+        "value_type": "BENEFIT_ACCESS",
+        "merchant_name": "Bilt Rewards"
+      },
+      {
+        "benefit_title": "Donate your Bilt Points",
+        "benefit_description": "Put your points toward causes you care about. Choose from our charity partners.",
+        "value_type": "BENEFIT_ACCESS",
+        "merchant_name": "Bilt Rewards"
+      }
+    ]
+  },
+  "rent_day": {
+    "offers": {
+      "total": 2,
+      "rent_day_date": "2027-01-01",
+      "rent_day_date_display": "Friday, January 1, 2027",
+      "days_until_rent_day": 20,
+      "offers": [
+        {
+          "title": "Comedy show at West Side Comedy",
+          "benefit_title": "Book a comedy show at West Side Comedy",
+          "benefit_description": "A night of stand-up, just for Bilt Members.",
+          "featured_inline_description": "2,500 pts or $40",
+          "value_type": "EXCLUSIVE_EXPERIENCE",
+          "is_rent_day_offer": true,
+          "merchant_name": "West Side Comedy",
+          "web_link": "https://www.bilt.com/rewards/experiences"
+        },
+        {
+          "title": "Comedy show at Georgia Room",
+          "benefit_title": "Book a comedy show at Georgia Room",
+          "benefit_description": "A night of stand-up, just for Bilt Members.",
+          "featured_inline_description": "5,000 pts or $75",
+          "value_type": "EXCLUSIVE_EXPERIENCE",
+          "is_rent_day_offer": true,
+          "merchant_name": "Georgia Room",
+          "web_link": "https://www.bilt.com/rewards/experiences"
+        }
+      ]
+    },
+    "links": {
+      "rent_day": {
+        "url": "https://www.bilt.com/rewards/rent-day",
+        "label": "View Rent Day® Benefits"
+      }
+    }
+  }
+}

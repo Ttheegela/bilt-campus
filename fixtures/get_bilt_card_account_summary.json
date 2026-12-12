@@ -1,0 +1,13 @@
+{
+  "accountId": "00000000-0000-4000-8000-0000000000aa",
+  "accountStatus": "ACTIVE",
+  "currentBalance": "$214.60",
+  "availableCredit": "$785.40",
+  "creditLimit": "$1,000",
+  "minimumPaymentDue": "$0",
+  "lastStatementClosingDate": "Nov 24, 2026 at 4:59 AM UTC",
+  "currentStatementClosingDate": "Dec 24, 2026 at 4:59 AM UTC",
+  "paymentDueDate": "Dec 18, 2026 at 9:30 PM UTC",
+  "createdAt": "2026-02-10T15:00:00Z",
+  "lastPaymentDate": "2026-11-15T15:00:00Z"
+}

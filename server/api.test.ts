@@ -1,0 +1,114 @@
+// End-to-end API tests against a real (in-memory) Postgres with the production migrations applied.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { join } from "node:path";
+import { NetlifyDB } from "@netlify/database-dev";
+
+process.env.DATA_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+process.env.SESSION_SECRET = randomBytes(32).toString("base64");
+delete process.env.BILT_MODE;
+
+const { useDatabase, closeDatabase, q } = await import("./db.ts");
+const { app } = await import("./app.ts");
+
+const db = new NetlifyDB({ logger: () => {} });
+
+before(async () => {
+  useDatabase(await db.start());
+  await db.applyMigrations(join(import.meta.dirname, "..", "netlify", "database", "migrations"));
+});
+after(async () => {
+  await closeDatabase();
+  await db.stop();
+});
+
+/** A tiny cookie-keeping client around app.request. */
+function client() {
+  let cookie = "";
+  return async (path: string, init: { method?: string; body?: unknown } = {}) => {
+    const res = await app.request(path, {
+      method: init.method ?? (init.body ? "POST" : "GET"),
+      headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+      body: init.body ? JSON.stringify(init.body) : undefined,
+    });
+    const set = res.headers.get("set-cookie");
+    if (set) cookie = set.split(";")[0]!;
+    return { status: res.status, body: (await res.json()) as any };
+  };
+}
+
+test("international student onboards, gets a secured card with reasons, then deletes their data", async () => {
+  const api = client();
+  assert.equal((await api("/api/me")).status, 401);
+
+  const start = await api("/api/onboarding/start", { body: { displayName: "Anna", campus: "nyu", acceptPrivacyNotice: true } });
+  assert.equal(start.status, 200);
+  const id = start.body.id as string;
+
+  assert.equal((await api("/api/onboarding/status", { body: { status: "nationality:x" } })).status, 400);
+  assert.deepEqual((await api("/api/onboarding/status", { body: { status: "student_visa" } })).body.documents, ["passport", "i20"]);
+  assert.equal((await api("/api/onboarding/documents", { body: { sampleSet: "us-student" } })).status, 400);
+
+  const docs = await api("/api/onboarding/documents", { body: { sampleSet: "f1-student" } });
+  assert.equal(docs.body.verified, true);
+  assert.equal(docs.body.documents[0].number, "•••• 02C3");
+
+  // Nothing identifying is stored in plaintext.
+  const [row] = await q<{ document_number_enc: string; issuing_country_enc: string }>(
+    "SELECT document_number_enc, issuing_country_enc FROM identity_checks WHERE student_id = $1 AND doc_type = 'passport'",
+    [id],
+  );
+  assert.ok(!row!.document_number_enc.includes("L898902C3"));
+  assert.ok(!row!.issuing_country_enc.includes("UTO"));
+  const columns = await q<{ column_name: string }>("SELECT column_name FROM information_schema.columns WHERE table_name = 'students'");
+  assert.ok(!columns.some((c) => /nationality|country|origin/.test(c.column_name)));
+
+  // No pledge yet: declined with the reason.
+  const noPledge = await api("/api/card/apply", { body: { depositCents: 50000 } });
+  assert.equal(noPledge.body.status, "declined");
+
+  assert.equal((await api("/api/consents", { body: { type: "deposit_pledge", accepted: true } })).status, 200);
+  const card = await api("/api/card/apply", { body: { depositCents: 50000 } });
+  assert.equal(card.body.status, "approved");
+  assert.equal(card.body.limitCents, 50000);
+  assert.equal(card.body.reasons[0], "$500 limit = your $500 deposit.");
+  assert.equal(card.body.reasons[1], "8 on-time rent payments on Bilt so far.");
+
+  const me = await api("/api/me");
+  assert.equal(me.body.identityChecks.length, 2);
+  assert.equal(me.body.card.limit_cents, 50000);
+
+  const del = await api("/api/me", { method: "DELETE" });
+  assert.deepEqual(del.body, { deleted: true, keptCipRecord: true });
+  assert.equal((await q("SELECT 1 FROM students WHERE id = $1", [id])).length, 0);
+  const kept = await q<{ student_id: string | null }>("SELECT student_id FROM identity_checks WHERE student_id IS NULL");
+  assert.equal(kept.length, 2, "CIP record kept, detached from the deleted student");
+  const log = await q<{ detail: unknown }>("SELECT detail FROM audit_log");
+  assert.ok(!JSON.stringify(log).includes("Anna"), "audit log carries no personal data");
+});
+
+test("under-21 student without income or cosigner is declined with the Reg Z reason", async () => {
+  const api = client();
+  await api("/api/onboarding/start", { body: { displayName: "Jordan", campus: "rutgers-nb", acceptPrivacyNotice: true } });
+  await api("/api/onboarding/status", { body: { status: "us_citizen" } });
+  await api("/api/onboarding/documents", { body: { sampleSet: "us-student" } });
+  await api("/api/consents", { body: { type: "deposit_pledge", accepted: true } });
+  const d = await api("/api/card/apply", { body: { depositCents: 30000 } });
+  assert.equal(d.body.status, "declined");
+  assert.match(d.body.reasons[0], /1026\.51\(b\)/);
+  assert.equal((await api("/api/card/apply", { body: { depositCents: 30000, hasCosigner21: true } })).body.status, "approved");
+});
+
+test("deals and Bilt reads work in recorded mode", async () => {
+  const api = client();
+  const deals = await api("/api/deals?campus=nyu");
+  assert.equal(deals.status, 200);
+  assert.ok(deals.body.partners.every((p: { sample: boolean }) => p.sample));
+  assert.ok(deals.body.restaurants.length > 0);
+  assert.ok(!deals.body.restaurants.some((r: { name: string }) => /bar|pub/i.test(r.name)));
+  const home = await api("/api/bilt/home");
+  assert.equal(home.body.source, "recorded");
+  assert.equal(home.body.onTimeRentMonths, 8);
+  assert.equal((await api("/api/bilt/nope")).status, 404);
+});
