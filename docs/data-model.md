@@ -1,0 +1,55 @@
+# Bilt Campus: data model and retention
+
+Sat Dec 12. Schema: `netlify/database/migrations/0001_init.sql` and `0002_retention_and_disputes.sql`. Rules: `docs/compliance-framework.md`. Not legal advice; this is how the product is designed to fit the rules it cites. Retention periods for Reg B and Reg Z were read on consumerfinance.gov on Dec 12.
+
+## Where the data lives
+- **Netlify Database**: managed Postgres, reached only from server code (`server/`), never from the app in the browser or on the phone.
+- Every query is parameterized (`q(text, params)` in `server/db.ts`). SQL is never built from strings.
+- Passport, SEVIS and license numbers, and the passport's issuing country, are encrypted by the app before they reach the database: AES-256-GCM with a fresh IV per value and a versioned format for key rotation (`server/crypto.ts`). The key is in an environment variable, never in the repo. Screens show only the last 4 characters.
+
+## What we store, why, and for how long
+
+| Data (table) | What we store | Why | How it's protected | How long |
+|---|---|---|---|---|
+| Student profile (`students`) | First name only, campus, "citizenship or immigration status", under-21 yes/no, the I-20 program end date, Bilt member yes/no | Reg B 1002.5(e) lets a lender ask immigration status; Reg Z 1026.51(b) needs to know who is under 21 | No nationality or country column; no birth date, only under-21 | Until the student deletes their data |
+| Identity check (`identity_checks`) | Document type, number and issuing country (both encrypted), expiry, method, result, date, the identity vendor's reference | Bank identity rule, 31 CFR 1020.220(a)(2)-(3) | Encrypted fields; no images; no legal name, birth date or address | 5 years after it is made. If a card account was opened, 5 years after the account closes. If none was opened and the student deletes their data, deleted at once |
+| Consents (`consents`) | Privacy notice, rent-reporting opt-in, deposit pledge: version, accepted and withdrawn dates | GLBA privacy notice; FCRA: rent reporting is opt-in; Reg Z 1026.12(d): the pledge is the student's agreement that the deposit secures the card | No free text | Privacy and rent-reporting consents: until the student deletes their data. The deposit pledge: as long as the card records it backs |
+| Card decisions (`secured_cards`) | Deposit, limit, approved/declined/closed, the written reasons, dates | Reg B 1002.9: specific reasons for every decision, made by code, never by AI | Reasons are fixed text from `server/card-engine.ts` | At least 25 months after the decision (Reg B 1002.12(b)(1)); a closed account at least 2 years after closing (Reg Z 1026.25(a)); whichever is later |
+| Rental Passport (`rental_passport_items`) | Objective facts: on-time rent, lease completed, move-out inspection passed; who reported it; dispute status and outcome | FCRA 15 USC 1681s-2: accurate facts, disputes investigated and resolved | No ratings or scores of tenants; property-manager facts name who reported them, so the student knows whom to dispute | Until the student deletes their data |
+| Passport shares (`passport_shares`) | Share token, recipient, expiry, revoked date | The student shares per application | Expire; revocable | Until the student deletes their data |
+| Ratings (`ratings`) | Tenant-to-property-manager answers (yes/no or day counts) | Tenants rate managers on repairs and deposit returns | Database allows tenant-to-manager only | Until the student deletes their data |
+| Referrals (`referrals`) | Code, property, status, points | Member-get-member reward paid by Bilt, never by the property manager (NY RPL 442) | No friend's contact details | Until the student deletes their data |
+| Orders (`orders`) | Deal, amount, Bilt Checkout reference, status | Prepaid deals sold through Bilt Checkout | Never a card number; Checkout handles payment | Kept as sales records, with the link to the student removed when they delete their data |
+| Partner deals (`partner_deal_state`) | Partner id, on/off, Whop membership id | Whop Campus Partner webhook | Business data, no personal data | While the partner exists |
+| Audit log (`audit_log`) | Who (student, system, Whop...), what, when, counts and outcomes | Shows what happened without exposing anyone | No personal data in `detail`; tests check this | Kept |
+
+**Legal hold.** Kept records have a `legal_hold` flag. The purge skips them, because Reg B 1002.12(b)(4) requires keeping records under investigation or enforcement until final disposition.
+
+## What we never store
+- Document images or scans.
+- Nationality or country of origin on the student. The passport's issuing country exists only inside the encrypted identity record, because the identity rule requires it.
+- Full birth date: only "under 21: yes or no".
+- Legal name and home address: in production the partner bank or identity vendor runs the check and holds the full identity record; we keep the result, its reference and the document description.
+- Card numbers.
+- Personal data in the audit log, server logs, test names or AI prompts (`docs/architecture.md`, section 6).
+
+## Delete my data
+`deleteMyData` in `server/retention.ts` runs one database function, so it happens completely or not at all:
+1. Closes any open secured card.
+2. Keeps, with no link to the student, only what the rules above require: card decisions, the deposit pledge behind them, and the identity record if a card account was opened. Each gets its `retain_until` date.
+3. Deletes everything else: profile, other consents, Rental Passport items and shares, ratings, referrals.
+4. Writes one audit entry with counts only.
+
+A scheduled function (`netlify/functions/purge-expired.mts`) runs daily and deletes kept records once `retain_until` has passed, unless they are on legal hold.
+
+## Judge questions
+
+**Where is student data stored?** In Netlify's managed Postgres, reached only by our server. Document numbers are encrypted by the app before they are stored, and the key is not in the database.
+
+**What happens when a student deletes their account?** One button. Everything is deleted at once, except the few records the law requires us to keep, which are detached from the student and deleted automatically when their retention period ends.
+
+**Why do you keep anything after deletion?** Three rules. Reg B keeps a credit decision and its reasons for 25 months. Reg Z keeps evidence of compliance, here the closed card and the deposit pledge, for 2 years. The bank identity rule keeps the identity record for 5 years after an account closes. If the student never opened a card account, the identity record is deleted immediately.
+
+**Who can see a tenant's ratings?** Tenants don't get rated. Property managers can only report objective facts, such as "lease completed" or "move-out inspection passed", and those facts sit in the student's own Rental Passport. The student sees every fact, can dispute it, and decides whom to share it with. Ratings go one way only: tenants rate property managers.
+
+**How are passport numbers protected?** Encrypted with AES-256-GCM before storage, with a fresh IV per value, a key held outside the database, and a version tag so the key can be rotated. Screens show only the last 4 characters, and no document images are ever stored.
