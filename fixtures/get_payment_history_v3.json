@@ -1,0 +1,101 @@
+{
+  "payments": [
+    {
+      "id": 90000001,
+      "paymentCorrelationId": "00000000-0000-4000-8000-000000000001",
+      "date": "Dec 1, 2026 at 1:30 PM UTC",
+      "amount": "$1,150.00",
+      "status": "Completed",
+      "paymentMethod": "Bilt Card",
+      "isAutopayment": false,
+      "paymentFlowType": "Online payment portal",
+      "paid_via": "Bilt Card via Online payment portal",
+      "statusMessage": "This payment has been successfully processed."
+    },
+    {
+      "id": 90000002,
+      "paymentCorrelationId": "00000000-0000-4000-8000-000000000002",
+      "date": "Nov 1, 2026 at 1:30 PM UTC",
+      "amount": "$1,150.00",
+      "status": "Completed",
+      "paymentMethod": "Bilt Card",
+      "isAutopayment": false,
+      "paymentFlowType": "Online payment portal",
+      "paid_via": "Bilt Card via Online payment portal",
+      "statusMessage": "This payment has been successfully processed."
+    },
+    {
+      "id": 90000003,
+      "paymentCorrelationId": "00000000-0000-4000-8000-000000000003",
+      "date": "Oct 1, 2026 at 1:30 PM UTC",
+      "amount": "$1,150.00",
+      "status": "Completed",
+      "paymentMethod": "Bilt Card",
+      "isAutopayment": false,
+      "paymentFlowType": "Online payment portal",
+      "paid_via": "Bilt Card via Online payment portal",
+      "statusMessage": "This payment has been successfully processed."
+    },
+    {
+      "id": 90000004,
+      "paymentCorrelationId": "00000000-0000-4000-8000-000000000004",
+      "date": "Sep 1, 2026 at 1:30 PM UTC",
+      "amount": "$1,150.00",
+      "status": "Completed",
+      "paymentMethod": "Bilt Card",
+      "isAutopayment": false,
+      "paymentFlowType": "Online payment portal",
+      "paid_via": "Bilt Card via Online payment portal",
+      "statusMessage": "This payment has been successfully processed."
+    },
+    {
+      "id": 90000005,
+      "paymentCorrelationId": "00000000-0000-4000-8000-000000000005",
+      "date": "Aug 1, 2026 at 1:30 PM UTC",
+      "amount": "$1,150.00",
+      "status": "Completed",
+      "paymentMethod": "Bilt Card",
+      "isAutopayment": false,
+      "paymentFlowType": "Online payment portal",
+      "paid_via": "Bilt Card via Online payment portal",
+      "statusMessage": "This payment has been successfully processed."
+    },
+    {
+      "id": 90000006,
+      "paymentCorrelationId": "00000000-0000-4000-8000-000000000006",
+      "date": "Jul 1, 2026 at 1:30 PM UTC",
+      "amount": "$1,150.00",
+      "status": "Completed",
+      "paymentMethod": "Bilt Card",
+      "isAutopayment": false,
+      "paymentFlowType": "Online payment portal",
+      "paid_via": "Bilt Card via Online payment portal",
+      "statusMessage": "This payment has been successfully processed."
+    },
+    {
+      "id": 90000007,
+      "paymentCorrelationId": "00000000-0000-4000-8000-000000000007",
+      "date": "Jun 1, 2026 at 1:30 PM UTC",
+      "amount": "$1,150.00",
+      "status": "Completed",
+      "paymentMethod": "Bilt Card",
+      "isAutopayment": false,
+      "paymentFlowType": "Online payment portal",
+      "paid_via": "Bilt Card via Online payment portal",
+      "statusMessage": "This payment has been successfully processed."
+    },
+    {
+      "id": 90000008,
+      "paymentCorrelationId": "00000000-0000-4000-8000-000000000008",
+      "date": "May 1, 2026 at 1:30 PM UTC",
+      "amount": "$1,150.00",
+      "status": "Completed",
+      "paymentMethod": "Bilt Card",
+      "isAutopayment": false,
+      "paymentFlowType": "Online payment portal",
+      "paid_via": "Bilt Card via Online payment portal",
+      "statusMessage": "This payment has been successfully processed."
+    }
+  ],
+  "statusSummary": "Newest payment: Dec 1, 2026 at 1:30 PM UTC, $1,150.00: Completed. All 8 listed payments are Completed."
+}

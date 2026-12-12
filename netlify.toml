@@ -1,0 +1,66 @@
+[build]
+  command = "npm run build:web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Public demo build: recorded Bilt data and the prototype banner.
+  EXPO_PUBLIC_DEMO_BANNER = "1"
+
+[server]
+  region = "cmh"
+
+[dev]
+  # Serves the exported web app from dist/ and runs Netlify Server and the local database.
+  framework = "#static"
+  publish = "dist"
+  port = 8888
+
+# Single-page app: client routes load index.html. /api/* goes to Netlify Server.
+
+# Single-page app: client routes load index.html. /api/* goes to Netlify Server.
+[[redirects]]
+  from = "/onboarding"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/onboarding/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/deals"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/rent"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/card"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/passport"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/passport/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/concierge"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/restaurant/*"
+  to = "/index.html"
+  status = 200
+

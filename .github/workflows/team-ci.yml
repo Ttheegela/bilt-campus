@@ -1,0 +1,72 @@
+name: team-ci
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # GitHub may start scheduled runs a few minutes late
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: team-ci
+  cancel-in-progress: false
+
+jobs:
+  test:
+    # Runs teammates' code, so it gets read-only access and no secrets.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      changed: ${{ steps.test.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: |
+          git config --global user.name "team-ci"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - id: test
+        run: node scripts/team-ci.mjs test
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.test.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-results
+          path: ci-results.json
+
+  report:
+    # Never runs teammates' code; only git merges, the issue log and the Langfuse trace.
+    needs: test
+    if: needs.test.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-results
+      - run: |
+          git config --global user.name "team-ci"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: node scripts/team-ci.mjs report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_HOST: ${{ vars.LANGFUSE_HOST }}

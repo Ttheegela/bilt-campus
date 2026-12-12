@@ -1,0 +1,14 @@
+{
+  "loyaltyId": "0000000000",
+  "currentTierName": "Blue Tier",
+  "nextTierName": "Silver Tier",
+  "tierPoints": 6120,
+  "biltCashCents": 2850,
+  "nextTierPointThreshold": 50000,
+  "nextTierSpendThreshold": 10000,
+  "availablePoints": 3870,
+  "numberOfTransactions": 11,
+  "activationOffers": { "numberOfAvailableActivationOffers": 0 },
+  "targetedOffers": [],
+  "fastTrackQualifyingSpend": 2410
+}

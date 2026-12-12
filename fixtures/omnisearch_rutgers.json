@@ -1,0 +1,141 @@
+{
+  "more_available": true,
+  "merchants": [
+    {
+      "name": "Tropical Smoothie Cafe",
+      "merchant_catalog_id": "39ea25fe-37e7-461b-bf21-eef3391128de",
+      "markdown_link": "[Tropical Smoothie Cafe](https://www.bilt.com/rewards/merchant/39ea25fe-37e7-461b-bf21-eef3391128de)",
+      "category": "DINING",
+      "description": "Tropical smoothies, healthy meals",
+      "address": {
+        "street": "88 Easton Ave",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Rutgers University-New Brunswick"
+      },
+      "distance_miles": 0.2,
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Tropical Smoothie Cafe",
+              "earned_with": "with your Bilt Blue Card",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            },
+            {
+              "text": "Earn 3X Bilt Points at Tropical Smoothie Cafe",
+              "earned_with": "with any linked card",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Biggie's Slice House",
+      "merchant_catalog_id": "96581cb8-bfaa-4d7f-8ec9-eabb9f6f570c",
+      "markdown_link": "[Biggie's Slice House](https://www.bilt.com/rewards/merchant/96581cb8-bfaa-4d7f-8ec9-eabb9f6f570c)",
+      "category": "DINING",
+      "description": "Massive hip-hop pizza slices",
+      "address": {
+        "street": "130 Easton Ave",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Rutgers University-New Brunswick"
+      },
+      "distance_miles": 0.3,
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Biggie's Slice House",
+              "earned_with": "with your Bilt Blue Card",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            },
+            {
+              "text": "Earn 3X Bilt Points at Biggie's Slice House",
+              "earned_with": "with any linked card",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smashville Hot Chicken & Burgers",
+      "merchant_catalog_id": "62350394-f96e-4a13-b9b4-1a2ae7636fe3",
+      "markdown_link": "[Smashville Hot Chicken & Burgers](https://www.bilt.com/rewards/merchant/62350394-f96e-4a13-b9b4-1a2ae7636fe3)",
+      "category": "DINING",
+      "description": "Smashburgers, Hot Chicken, Halal",
+      "address": {
+        "street": "377 George St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Downtown New Brunswick"
+      },
+      "distance_miles": 0.4,
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Smashville Hot Chicken & Burgers",
+              "earned_with": "with your Bilt Blue Card",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            },
+            {
+              "text": "Earn 3X Bilt Points at Smashville Hot Chicken & Burgers",
+              "earned_with": "with any linked card",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paris Baguette",
+      "merchant_catalog_id": "568d15bd-23b4-4c9f-981e-709be2471085",
+      "markdown_link": "[Paris Baguette](https://www.bilt.com/rewards/merchant/568d15bd-23b4-4c9f-981e-709be2471085)",
+      "category": "DINING",
+      "description": "Artisanal French-Asian Baked Goods",
+      "address": {
+        "street": "754 Shoppes Blvd",
+        "city": "North Brunswick",
+        "state": "NJ",
+        "neighborhood": "Rutgers University-New Brunswick"
+      },
+      "distance_miles": 2.8,
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Paris Baguette",
+              "earned_with": "with your Bilt Blue Card",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            },
+            {
+              "text": "Earn 3X Bilt Points at Paris Baguette",
+              "earned_with": "with any linked card",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

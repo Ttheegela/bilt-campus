@@ -1,0 +1,146 @@
+{
+  "has_availability": true,
+  "reservation_platform": "Resy",
+  "platform_info": {
+    "resy": {
+      "booking_method": "redirect"
+    }
+  },
+  "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966",
+  "available_reservations": [
+    {
+      "time": "12:00 PM",
+      "raw_time": "12:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "12:30 PM",
+      "raw_time": "12:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "1:00 PM",
+      "raw_time": "13:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "1:30 PM",
+      "raw_time": "13:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "2:00 PM",
+      "raw_time": "14:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "2:30 PM",
+      "raw_time": "14:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "3:00 PM",
+      "raw_time": "15:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "3:30 PM",
+      "raw_time": "15:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "4:00 PM",
+      "raw_time": "16:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "4:30 PM",
+      "raw_time": "16:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "5:00 PM",
+      "raw_time": "17:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "5:30 PM",
+      "raw_time": "17:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "6:00 PM",
+      "raw_time": "18:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "6:30 PM",
+      "raw_time": "18:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "7:00 PM",
+      "raw_time": "19:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "7:30 PM",
+      "raw_time": "19:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "8:00 PM",
+      "raw_time": "20:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "8:30 PM",
+      "raw_time": "20:30:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    },
+    {
+      "time": "9:00 PM",
+      "raw_time": "21:00:00",
+      "raw_date": "2026-12-13",
+      "platform": "resy",
+      "booking_url": "https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966"
+    }
+  ],
+  "redirect_reason": "This restaurant takes bookings on Resy; the member completes the booking there."
+}

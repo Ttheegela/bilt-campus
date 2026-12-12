@@ -1,3 +1,26 @@
 .env
 .env.*
 !.env.example
+
+# dependencies and build output
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+.netlify/
+
+# generated native folders
+/ios
+/android
+
+# local-only Bilt data: OAuth tokens and unscrubbed recordings never leave the laptop
+.bilt/
+fixtures/raw/
+
+# macOS, editors
+.DS_Store
+*.pem
+.metro-health-check*
+npm-debug.*

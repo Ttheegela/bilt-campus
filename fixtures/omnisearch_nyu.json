@@ -1,0 +1,156 @@
+{
+  "search_location": {
+    "type": "PLACE",
+    "value": "Greenwich Village, NY"
+  },
+  "more_available": true,
+  "merchants": [
+    {
+      "name": "Spicy Moon - West Village",
+      "merchant_catalog_id": "b770e6b3-7532-43da-ae10-85e5b9e06966",
+      "markdown_link": "[Spicy Moon - West Village](https://www.bilt.com/rewards/merchant/b770e6b3-7532-43da-ae10-85e5b9e06966)",
+      "category": "DINING",
+      "description": "Award-winning Vegan Szechuan Cuisine",
+      "address": {
+        "street": "68 W 3rd St",
+        "city": "New York City",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Spicy Moon - West Village",
+              "earned_with": "with your Bilt Blue Card",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            },
+            {
+              "text": "Earn 3X Bilt Points at Spicy Moon - West Village",
+              "earned_with": "with any linked card",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CHLOE",
+      "merchant_catalog_id": "d1fa0eb0-78e2-4b4d-be77-f0a171dd1bde",
+      "markdown_link": "[CHLOE](https://www.bilt.com/rewards/merchant/d1fa0eb0-78e2-4b4d-be77-f0a171dd1bde)",
+      "category": "DINING",
+      "description": "Chef Chloe's plant-based comfort",
+      "address": {
+        "street": "185 Bleecker Street",
+        "city": "New York City",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "3X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at CHLOE",
+              "earned_with": "with your Bilt Blue Card",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            },
+            {
+              "text": "Earn 2X Bilt Points at CHLOE",
+              "earned_with": "with any linked card",
+              "value_type": "EARN_POINTS",
+              "value": "2X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Denino's Greenwich Village",
+      "merchant_catalog_id": "b69e194d-a08a-4dfd-b84c-1b2bc255ce98",
+      "markdown_link": "[Denino's Greenwich Village](https://www.bilt.com/rewards/merchant/b69e194d-a08a-4dfd-b84c-1b2bc255ce98)",
+      "category": "DINING",
+      "description": "Legendary Staten Island Pizza",
+      "address": {
+        "street": "93 Macdougal St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "West Village"
+      },
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Denino's Greenwich Village",
+          "earned_with": "with your Bilt Blue Card",
+          "value_type": "EARN_POINTS",
+          "value": "1X"
+        },
+        {
+          "text": "Denino's Greenwich Village",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Somssi",
+      "merchant_catalog_id": "c118fdfd-6669-4637-aaea-9a632afaf817",
+      "markdown_link": "[Somssi](https://www.bilt.com/rewards/merchant/c118fdfd-6669-4637-aaea-9a632afaf817)",
+      "category": "DINING",
+      "description": "Authentic Korean noodles & dumplings",
+      "address": {
+        "street": "79 Macdougal St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Somssi",
+          "earned_with": "with your Bilt Blue Card",
+          "value_type": "EARN_POINTS",
+          "value": "1X"
+        },
+        {
+          "text": "Somssi",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Osteria Figa",
+      "merchant_catalog_id": "87c12546-1459-450b-b63a-7769381a5b18",
+      "markdown_link": "[Osteria Figa](https://www.bilt.com/rewards/merchant/87c12546-1459-450b-b63a-7769381a5b18)",
+      "category": "DINING",
+      "description": "Authentic Italian Greenwich Village Eatery",
+      "address": {
+        "street": "15 E 12th St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Osteria Figa",
+          "earned_with": "with your Bilt Blue Card",
+          "value_type": "EARN_POINTS",
+          "value": "1X"
+        },
+        {
+          "text": "Osteria Figa",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    }
+  ]
+}
