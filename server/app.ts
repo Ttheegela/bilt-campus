@@ -8,7 +8,9 @@ import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 import partnersJson from "../data/partners.json" with { type: "json" };
-import { onWhopEvent, WhopWebhookError } from "../whop/webhook.ts";
+import { WhopWebhookError } from "../whop/webhook.ts";
+import { handleWhopWebhook } from "../whop/store.ts";
+import { deleteMyData } from "./retention.ts";
 import { audit, one, q } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
@@ -187,15 +189,7 @@ app.get("/api/deals", async (c) => {
 app.post("/api/whop/webhook", async (c) => {
   const raw = await c.req.text();
   try {
-    const deal = await onWhopEvent(raw, Object.fromEntries(c.req.raw.headers));
-    if (deal) {
-      await q(
-        `INSERT INTO partner_deal_state (partner_id, active, whop_membership_id, updated_at) VALUES ($1, $2, $3, now())
-         ON CONFLICT (partner_id) DO UPDATE SET active = EXCLUDED.active, whop_membership_id = EXCLUDED.whop_membership_id, updated_at = now()`,
-        [deal.id, deal.active, deal.whopMembershipId],
-      );
-      await audit(null, "whop", "partner.deal", { partnerId: deal.id, active: deal.active });
-    }
+    await handleWhopWebhook(raw, Object.fromEntries(c.req.raw.headers)); // verifies, then saves state + audit (Praveer)
     return c.body(null, 200);
   } catch (err) {
     if (err instanceof WhopWebhookError) return c.text(err.message, 401);
@@ -375,23 +369,15 @@ app.get("/api/me", async (c) => {
   });
 });
 
-// Delete my data. If a card account was opened, CIP requires keeping the document description for 5 years after
-// the account closes, so that record is detached and kept until retain_until; everything else is deleted now.
+// Delete my data: one atomic Postgres call (server/retention.ts, Praveer). Records the law requires keeping (CIP
+// record if a card was opened, card decisions, the deposit pledge) are detached and kept until retain_until.
 app.delete("/api/me", async (c) => {
   const id = await currentStudent(c);
   if (!id) throw new ApiError(401, "No session.");
-  const opened = await one("SELECT 1 FROM secured_cards WHERE student_id = $1 AND status = 'approved'", [id]);
-  if (opened) {
-    const until = new Date();
-    until.setUTCFullYear(until.getUTCFullYear() + 5);
-    await q("UPDATE identity_checks SET retain_until = GREATEST(retain_until, $2::date) WHERE student_id = $1", [id, until.toISOString().slice(0, 10)]);
-  } else {
-    await q("DELETE FROM identity_checks WHERE student_id = $1", [id]);
-  }
-  await q("DELETE FROM students WHERE id = $1", [id]);
-  await audit(null, "student", "data.delete", { keptCipRecord: !!opened });
+  const result = await deleteMyData(id);
+  if (!result) throw new ApiError(404, "No such student.");
   deleteCookie(c, SESSION_COOKIE, { path: "/" });
-  return c.json({ deleted: true, keptCipRecord: !!opened });
+  return c.json(result);
 });
 
 // ---------- Rental Passport ----------

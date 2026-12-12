@@ -80,7 +80,8 @@ test("international student onboards, gets a secured card with reasons, then del
   assert.equal(me.body.card.limit_cents, 50000);
 
   const del = await api("/api/me", { method: "DELETE" });
-  assert.deepEqual(del.body, { deleted: true, keptCipRecord: true });
+  assert.equal(del.body.deleted, true);
+  assert.equal(del.body.keptCipRecord, true);
   assert.equal((await q("SELECT 1 FROM students WHERE id = $1", [id])).length, 0);
   const kept = await q<{ student_id: string | null }>("SELECT student_id FROM identity_checks WHERE student_id IS NULL");
   assert.equal(kept.length, 2, "CIP record kept, detached from the deleted student");
