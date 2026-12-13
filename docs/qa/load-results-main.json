@@ -1,0 +1,121 @@
+[
+  {
+    "name": "GET /api/me",
+    "connections": 100,
+    "requests": 37588,
+    "rps": 1253,
+    "p50": 74,
+    "p95": 96,
+    "p99": 252,
+    "max": 642,
+    "non2xx": 0,
+    "codes": {
+      "200": 37588
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1461
+  },
+  {
+    "name": "GET /api/me",
+    "connections": 250,
+    "requests": 38848,
+    "rps": 1295,
+    "p50": 189,
+    "p95": 210,
+    "p99": 329,
+    "max": 632,
+    "non2xx": 0,
+    "codes": {
+      "200": 38848
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2301
+  },
+  {
+    "name": "GET /api/me",
+    "connections": 500,
+    "requests": 37790,
+    "rps": 1260,
+    "p50": 385,
+    "p95": 451,
+    "p99": 719,
+    "max": 827,
+    "non2xx": 0,
+    "codes": {
+      "200": 37790
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2593
+  },
+  {
+    "name": "GET /api/passport",
+    "connections": 100,
+    "requests": 37746,
+    "rps": 1258,
+    "p50": 76,
+    "p95": 90,
+    "p99": 109,
+    "max": 734,
+    "non2xx": 0,
+    "codes": {
+      "200": 37746
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2627
+  },
+  {
+    "name": "GET /api/passport",
+    "connections": 250,
+    "requests": 37113,
+    "rps": 1237,
+    "p50": 193,
+    "p95": 223,
+    "p99": 351,
+    "max": 862,
+    "non2xx": 0,
+    "codes": {
+      "200": 37113
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2940
+  },
+  {
+    "name": "GET /api/passport",
+    "connections": 500,
+    "requests": 36539,
+    "rps": 1218,
+    "p50": 385,
+    "p95": 441,
+    "p99": 1371,
+    "max": 1388,
+    "non2xx": 0,
+    "codes": {
+      "200": 36539
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 3032
+  },
+  {
+    "name": "POST /api/concierge",
+    "connections": 20,
+    "requests": 60,
+    "rps": 30,
+    "p50": 670,
+    "p95": 706,
+    "p99": 706,
+    "max": 706,
+    "non2xx": 0,
+    "codes": {
+      "200": 60
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2750
+  }
+]

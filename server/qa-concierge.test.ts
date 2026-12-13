@@ -248,9 +248,17 @@ describe("concierge input and limits", () => {
 });
 
 describe("CORS on Bilt reads", () => {
-  test("a random website can't read Bilt member data cross-origin", { todo: "BUG-09: cors({ origin: (o) => o }) echoes any Origin on /api/bilt/* (app.ts:75)" }, async () => {
+  test("a random website can't read Bilt member data cross-origin (BUG-09, fixed in 2427a6e)", async () => {
     const r = await app.request("/api/bilt/home", { headers: { origin: "https://evil.example" } });
-    assert.notEqual(r.headers.get("access-control-allow-origin"), "https://evil.example");
+    assert.equal(r.headers.get("access-control-allow-origin"), null);
+    const ours = await app.request("/api/bilt/home", { headers: { origin: "https://bilt-campus.netlify.app" } });
+    assert.equal(ours.headers.get("access-control-allow-origin"), "https://bilt-campus.netlify.app");
+  });
+
+  test("member data needs a session", async () => {
+    for (const r of ["home", "loyalty", "credit-score", "card", "payments"]) {
+      assert.equal((await app.request(`/api/bilt/${r}`)).status, 401, r);
+    }
   });
 
   test("other API routes send no CORS headers", async () => {

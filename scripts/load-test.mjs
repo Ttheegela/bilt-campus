@@ -85,9 +85,10 @@ async function main() {
     }
   }
 
-  // Concierge: at most 20 connections and a few dozen requests. Each request comes from a "different" visitor so the
-  // hourly limit (20 per visitor) doesn't turn the run into 409s; against the real model this would be the bill.
+  // Concierge: at most 20 connections and a few dozen requests. The limit is 20 questions an hour per student, so the
+  // 60 requests rotate over 3 students. (Rotating X-Forwarded-For doesn't help under netlify dev: its proxy replaces it.)
   if (!ONLY || ONLY.includes("POST /api/concierge")) {
+    const cookies = [cookie, await onboard(BASE, false), await onboard(BASE, false)];
     let v = 0;
     results.push(
       await run(
@@ -100,7 +101,7 @@ async function main() {
               method: "POST",
               setupRequest: (r) => ({
                 ...r,
-                headers: { "content-type": "application/json", "x-forwarded-for": `198.51.100.${++v % 250}` },
+                headers: { "content-type": "application/json", cookie: cookies[v++ % cookies.length] },
                 body: JSON.stringify({ question: "What deals are near campus?" }),
               }),
             },
@@ -121,15 +122,17 @@ async function main() {
   if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(results, null, 2));
 }
 
-async function onboard(BASE) {
+async function onboard(BASE, withCard = true) {
   const post = (path, body, cookie) =>
     fetch(`${BASE}${path}`, { method: "POST", headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
   const start = await post("/api/onboarding/start", { displayName: "LoadMe", campus: "nyu", acceptPrivacyNotice: true });
+  if (!start.ok) throw new Error(`setup: onboarding/start returned ${start.status} (main limits starts to 30 an hour per IP)`);
   const cookie = start.headers.get("set-cookie").split(";")[0];
+  if (!withCard) return cookie;
   await post("/api/onboarding/status", { status: "student_visa" }, cookie);
   await post("/api/onboarding/documents", { sampleSet: "f1-student" }, cookie);
   await post("/api/consents", { type: "deposit_pledge", accepted: true }, cookie);
-  const card = await (await post("/api/card/apply", { depositCents: 50000 }, cookie)).json();
+  const card = await (await post("/api/card/apply", { depositCents: 50000, hasIndependentIncome: true }, cookie)).json();
   if (card.status !== "approved") throw new Error(`setup: card not approved: ${JSON.stringify(card)}`);
   return cookie;
 }
