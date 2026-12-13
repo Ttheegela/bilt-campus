@@ -3,7 +3,7 @@
 import { router } from "expo-router";
 import { Circle, CircleCheck, CreditCard, GraduationCap, KeyRound, MessageSquare, Navigation, User, Utensils } from "lucide-react-native";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BenefitCard, Button, Carousel, Chip, compactPoints, OutlinedCard, ErrorNote, Row, Screen, SectionHeader, ServiceTile, Skeleton, SoftPill, Badge, Card } from "@/components/ui";
 import { CAMPUS_CENTER, CampusMap, type MapPin } from "@/components/CampusMap";
@@ -26,6 +26,9 @@ export default function Explore() {
   // campus they're near (within 15 km), else their own campus; the Campus deals tab can switch campuses.
   const loc = useCurrentLocation();
   const [askedAgain, setAskedAgain] = useState(false);
+  // The sheet's handle opens a bigger map (most of the screen) and closes it again.
+  const [bigMap, setBigMap] = useState(false);
+  const { height: screenH } = useWindowDimensions();
   const here = loc.status === "granted" ? loc.coords : undefined;
   const nearest = here
     ? (Object.keys(CAMPUS_CENTER) as (keyof typeof CAMPUS_CENTER)[])
@@ -84,7 +87,7 @@ export default function Explore() {
     <Screen
       padded={false}
       header={
-        <View style={[styles.map, { paddingTop: insets.top + 10 }]}>
+        <View style={[styles.map, { paddingTop: insets.top + 10 }, bigMap && { height: Math.max(290, screenH * 0.72) }]}>
           <CampusMap campus={campus} center={here ?? schoolPoint} pins={pins} clearTop={insets.top + 125} />
           <View style={styles.logoRow}>
             <View style={styles.logoPill}>
@@ -107,7 +110,15 @@ export default function Explore() {
       }
     >
       <View style={styles.sheet}>
-        <View style={styles.handle} />
+        <Pressable
+          onPress={() => setBigMap((b) => !b)}
+          accessibilityRole="button"
+          accessibilityLabel={bigMap ? "Show less map" : "Show more map"}
+          hitSlop={12}
+          style={{ alignSelf: "stretch", alignItems: "center", paddingVertical: 6 }}
+        >
+          <View style={styles.handle} />
+        </Pressable>
 
         {showingYou ? (
           <Text style={[type.small, { marginTop: space.md }]}>

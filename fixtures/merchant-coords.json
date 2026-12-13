@@ -27,6 +27,228 @@
     "lat": 40.49785,
     "lon": -74.448922
   },
-  "377 George St, New Brunswick, NJ": null,
-  "754 Shoppes Blvd, North Brunswick, NJ": null
+  "3 Greenwich Ave, New York, NY": {
+    "lat": 40.733831,
+    "lon": -73.999679
+  },
+  "204 E 13th St, New York, NY": {
+    "lat": 40.73249,
+    "lon": -73.987568
+  },
+  "1 Perry St, New York, NY": {
+    "lat": 40.735971,
+    "lon": -74.000811
+  },
+  "10 E 8th St, New York City, NY": {
+    "lat": 40.732026,
+    "lon": -73.995964
+  },
+  "691 Broadway, New York City, NY": {
+    "lat": 40.728146,
+    "lon": -73.994565
+  },
+  "1 5th Ave, New York, NY": {
+    "lat": 40.731879,
+    "lon": -73.996536
+  },
+  "38 Macdougal St, New York, NY": {
+    "lat": 40.727329,
+    "lon": -74.002652
+  },
+  "55c E 8th St, New York, NY": {
+    "lat": 40.731106,
+    "lon": -73.993476
+  },
+  "38 E 8th St, New York, NY": {
+    "lat": 40.73143,
+    "lon": -73.994553
+  },
+  "33 Greenwich Ave, New York, NY": {
+    "lat": 40.735084,
+    "lon": -74.000301
+  },
+  "80 W 3rd St, New York, NY": {
+    "lat": 40.729699,
+    "lon": -73.998773
+  },
+  "129 Macdougal St, New York, NY": {
+    "lat": 40.73072,
+    "lon": -73.999968
+  },
+  "52 E 8th St, New York, NY": {
+    "lat": 40.731041,
+    "lon": -73.993633
+  },
+  "119 Sullivan Street, New York, NY": {
+    "lat": 40.726098,
+    "lon": -74.002589
+  },
+  "548 Laguardia Pl, New York, NY": {
+    "lat": 40.728882,
+    "lon": -73.998359
+  },
+  "33 University Pl, New York, NY": {
+    "lat": 40.732086,
+    "lon": -73.994275
+  },
+  "116 Macdougal St, New York, NY": {
+    "lat": 40.729764,
+    "lon": -74.000598
+  },
+  "9 Jones Street, New York, NY": {
+    "lat": 40.732303,
+    "lon": -74.001886
+  },
+  "55 Carmine St, New York, NY": {
+    "lat": 40.729866,
+    "lon": -74.00414
+  },
+  "70 W 3rd St, New York, NY": {
+    "lat": 40.729576,
+    "lon": -73.99853
+  },
+  "102 Macdougal St, New York, NY": {
+    "lat": 40.729258,
+    "lon": -74.001025
+  },
+  "76 W 3rd St, New York, NY": {
+    "lat": 40.729605,
+    "lon": -73.998586
+  },
+  "23 Saint Marks Pl, New York, NY": {
+    "lat": 40.729026,
+    "lon": -73.988516
+  },
+  "206 Thompson St, New York, NY": {
+    "lat": 40.728634,
+    "lon": -73.999408
+  },
+  "88 University Pl, New York, NY": {
+    "lat": 40.733644,
+    "lon": -73.99312
+  },
+  "16 W 8th St, New York City, NY": {
+    "lat": 40.732494,
+    "lon": -73.997073
+  },
+  "35 West 13th Street, New York, NY": {
+    "lat": 40.735841,
+    "lon": -73.99522
+  },
+  "502 6th Ave, New York, NY": {
+    "lat": 40.736456,
+    "lon": -73.997409
+  },
+  "205 Thompson St, New York, NY": {
+    "lat": 40.728648,
+    "lon": -73.999577
+  },
+  "470 6th Ave, New York, NY": {
+    "lat": 40.73563,
+    "lon": -73.998013
+  },
+  "108 W Houston St, New York, NY": {
+    "lat": 40.727366,
+    "lon": -74.000654
+  },
+  "81 University Place, New York, NY": {
+    "lat": 40.733321,
+    "lon": -73.993217
+  },
+  "22 W 8th St, New York City, NY": {
+    "lat": 40.732606,
+    "lon": -73.997338
+  },
+  "31 W 8th St, New York, NY": {
+    "lat": 40.732968,
+    "lon": -73.997884
+  },
+  "24 5th Ave, New York, NY": {
+    "lat": 40.733023,
+    "lon": -73.995874
+  },
+  "94 W Houston St, New York, NY 10012, USA, New York, NY": {
+    "lat": 40.727263,
+    "lon": -74.000445
+  },
+  "92 W Houston St, New York, NY": {
+    "lat": 40.727257,
+    "lon": -74.000432
+  },
+  "377 George St, New Brunswick, NJ": {
+    "lat": 40.495529,
+    "lon": -74.443862
+  },
+  "90 Church St, New Brunswick, NJ": {
+    "lat": 40.495927,
+    "lon": -74.443809
+  },
+  "37 Easton Ave, New Brunswick, NJ": {
+    "lat": 40.497759,
+    "lon": -74.448618
+  },
+  "350 George St, New Brunswick, NJ": {
+    "lat": 40.494466,
+    "lon": -74.443783
+  },
+  "78 Albany St, New Brunswick, NJ": {
+    "lat": 40.496676,
+    "lon": -74.443669
+  },
+  "94 Church St, New Brunswick, NJ": {
+    "lat": 40.495918,
+    "lon": -74.443877
+  },
+  "392 George St, New Brunswick, NJ": {
+    "lat": 40.496153,
+    "lon": -74.444151
+  },
+  "378 George St, New Brunswick, NJ": {
+    "lat": 40.495558,
+    "lon": -74.444021
+  },
+  "45 Easton Ave, New Brunswick, NJ": {
+    "lat": 40.497883,
+    "lon": -74.448919
+  },
+  "115 Easton Ave, New Brunswick, NJ": {
+    "lat": 40.499189,
+    "lon": -74.452239
+  },
+  "85 Church Street, New Brunswick, NJ": {
+    "lat": 40.496086,
+    "lon": -74.443482
+  },
+  "105 Easton Ave, New Brunswick, NJ": {
+    "lat": 40.499001,
+    "lon": -74.451756
+  },
+  "106 Albany St, New Brunswick, NJ": {
+    "lat": 40.496621,
+    "lon": -74.4441
+  },
+  "19 Dennis St, New Brunswick, NJ": {
+    "lat": 40.494242,
+    "lon": -74.440753
+  },
+  "88 Albany St, New Brunswick, NJ": {
+    "lat": 40.496656,
+    "lon": -74.443823
+  },
+  "55 Paterson Street, New Brunswick, NJ": {
+    "lat": 40.495027,
+    "lon": -74.445259
+  },
+  "29 Dennis St, New Brunswick, NJ": {
+    "lat": 40.494349,
+    "lon": -74.440785
+  },
+  "391 George St, New Brunswick, NJ": {
+    "lat": 40.496142,
+    "lon": -74.443996
+  },
+  "5151 Stelton Rd, South Plainfield, NJ": {
+    "lat": 40.547821,
+    "lon": -74.428751
+  }
 }

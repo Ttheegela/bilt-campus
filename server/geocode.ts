@@ -1,7 +1,8 @@
 // Map coordinates for Bilt restaurants, for the pins on the Explore map. Bilt's search returns a street address but no
 // coordinates, so the address goes to the Photon geocoder (OpenStreetMap, no key). Only the business address leaves
 // our server. Results are cached in memory, and the recorded restaurants' coordinates are saved in
-// fixtures/merchant-coords.json (made with this geocoder) so the deployed site never waits on Photon.
+// fixtures/merchant-coords.json (made with this geocoder and the U.S. Census geocoder) so the deployed site never
+// waits on a geocoder.
 import saved from "../fixtures/merchant-coords.json" with { type: "json" };
 import { km } from "./schools.ts";
 

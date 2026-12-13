@@ -136,6 +136,936 @@
           ]
         }
       ]
+    },
+    {
+      "name": "The Stress Factory",
+      "merchant_catalog_id": "9b28a5a9-da52-409a-aa2f-f102ff2e9d0d",
+      "markdown_link": "[The Stress Factory](https://www.bilt.com/rewards/merchant/9b28a5a9-da52-409a-aa2f-f102ff2e9d0d)",
+      "category": "DINING",
+      "description": "Live National Comedy, Dining",
+      "address": {
+        "street": "90 Church St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Downtown New Brunswick"
+      },
+      "phone": "7325454242",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at The Stress Factory",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at The Stress Factory",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "O'Bagel & Deli",
+      "merchant_catalog_id": "9fc6d998-3319-43aa-8e22-85fd499ccb1f",
+      "markdown_link": "[O'Bagel & Deli](https://www.bilt.com/rewards/merchant/9fc6d998-3319-43aa-8e22-85fd499ccb1f)",
+      "category": "DINING",
+      "description": "O'Bagel is a family-owned bagel and deli concept known for hand-rolled, kettle-boiled bagels baked fresh each morning. The menu features classic cream cheese spreads, hearty breakfast sandwiches, signature creations, chicken cutlet sandwiches, deli favorites, and fresh coffee. With roots dating back to 1995, O'Bagel combines traditional craftsmanship with creative flavors and a welcoming, community-focused approach.",
+      "address": {
+        "street": "37 Easton Ave",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Rutgers University-New Brunswick"
+      },
+      "phone": "8482021711",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at O'Bagel & Deli",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at O'Bagel & Deli",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fat Cactus",
+      "merchant_catalog_id": "99041bb3-fd25-44c2-8d6f-52d879441c7d",
+      "markdown_link": "[Fat Cactus](https://www.bilt.com/rewards/merchant/99041bb3-fd25-44c2-8d6f-52d879441c7d)",
+      "category": "DINING",
+      "description": "Vibrant Tacos, Guac, Margaritas",
+      "address": {
+        "street": "350 George St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "New Brunswick"
+      },
+      "phone": "+19735857170",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Fat Cactus",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Fat Cactus",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Cuzin's Seafood & Clam Bar-NB",
+      "merchant_catalog_id": "5ed8aea2-90b9-4ba7-8e98-2e2237d4f0e9",
+      "markdown_link": "[Cuzin's Seafood & Clam Bar-NB](https://www.bilt.com/rewards/merchant/5ed8aea2-90b9-4ba7-8e98-2e2237d4f0e9)",
+      "category": "DINING",
+      "description": "Upscale Seafood, Steaks, Cocktails",
+      "address": {
+        "street": "78 Albany St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Downtown New Brunswick"
+      },
+      "phone": "7329792141",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Cuzin's Seafood & Clam Bar-NB",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Cuzin's Seafood & Clam Bar-NB",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Victoria's Tratta Italiano",
+      "merchant_catalog_id": "94960f24-4b99-41db-9e33-03b6f64d799a",
+      "markdown_link": "[Victoria's Tratta Italiano](https://www.bilt.com/rewards/merchant/94960f24-4b99-41db-9e33-03b6f64d799a)",
+      "category": "DINING",
+      "description": "Chef-curated Italian, gluten-free",
+      "address": {
+        "street": "94 Church St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Downtown New Brunswick"
+      },
+      "phone": "7325456161",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Victoria's Tratta Italiano",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Victoria's Tratta Italiano",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Harvest Moon Brewery/Cafe",
+      "merchant_catalog_id": "12cd53e5-403f-41fe-89a2-820f0039c2ff",
+      "markdown_link": "[Harvest Moon Brewery/Cafe](https://www.bilt.com/rewards/merchant/12cd53e5-403f-41fe-89a2-820f0039c2ff)",
+      "category": "DINING",
+      "description": "Brewed beer, curated menu",
+      "address": {
+        "street": "392 George St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "New Brunswick"
+      },
+      "phone": "7322496666",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Harvest Moon Brewery/Cafe",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Harvest Moon Brewery/Cafe",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Casa Ragazzi",
+      "merchant_catalog_id": "923df236-fa75-4bdb-8111-3ab84c1b2e0f",
+      "markdown_link": "[Casa Ragazzi](https://www.bilt.com/rewards/merchant/923df236-fa75-4bdb-8111-3ab84c1b2e0f)",
+      "category": "DINING",
+      "description": "Upscale Italian cuisine, modern ambiance",
+      "address": {
+        "street": "378 George St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Downtown New Brunswick"
+      },
+      "phone": "7323171306",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Casa Ragazzi",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Casa Ragazzi",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Evelyn's",
+      "merchant_catalog_id": "5299ba86-0430-4f49-8237-3e3559e87e76",
+      "markdown_link": "[Evelyn's](https://www.bilt.com/rewards/merchant/5299ba86-0430-4f49-8237-3e3559e87e76)",
+      "category": "DINING",
+      "description": "Mediterranean, Live Music Oasis",
+      "address": {
+        "street": "45 Easton Ave",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Rutgers University-New Brunswick"
+      },
+      "phone": "7322468792",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Evelyn's",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Evelyn's",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fritz's Restaurant",
+      "merchant_catalog_id": "4b036cf8-86b0-4158-99f9-a14e41640a28",
+      "markdown_link": "[Fritz's Restaurant](https://www.bilt.com/rewards/merchant/4b036cf8-86b0-4158-99f9-a14e41640a28)",
+      "category": "DINING",
+      "description": "Scratch-made breakfast, sandwiches, bakery",
+      "address": {
+        "street": "115 Easton Ave",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Rutgers University-New Brunswick"
+      },
+      "phone": "7325430202",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Fritz's Restaurant",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Fritz's Restaurant",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steakhouse 85",
+      "merchant_catalog_id": "0c17b15d-ee9d-4781-8750-631728c9a292",
+      "markdown_link": "[Steakhouse 85](https://www.bilt.com/rewards/merchant/0c17b15d-ee9d-4781-8750-631728c9a292)",
+      "category": "DINING",
+      "description": "Dry-aged Steaks, Award-Winning Wine",
+      "address": {
+        "street": "85 Church Street",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "New Brunswick"
+      },
+      "phone": "7322478585",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Steakhouse 85",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Steakhouse 85",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "King of Gyro",
+      "merchant_catalog_id": "ef3030a3-eb13-4374-a746-11b3d12a0475",
+      "markdown_link": "[King of Gyro](https://www.bilt.com/rewards/merchant/ef3030a3-eb13-4374-a746-11b3d12a0475)",
+      "category": "DINING",
+      "description": "King of Gyro serves authentic halal cuisine with bold flavors and generous portions in a casual, welcoming setting. Its menu features tasty chicken platters, savory lamb platters, mixed chicken and lamb over seasoned rice, and the signature King Platter, each paired with fresh salad. Guests can also enjoy lamb wrapped in warm pita bread and crispy, seasoned French fries. Known for satisfying meals and flavorful meats, King of Gyro offers convenient takeout and delivery for both lunch and dinner.",
+      "address": {
+        "street": "105 Easton Ave",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Rutgers University-New Brunswick"
+      },
+      "phone": "7329643400",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at King of Gyro",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at King of Gyro",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Old Man Rafferty",
+      "merchant_catalog_id": "25a014d5-6141-4ac6-8dc8-1b23a2c2eb1d",
+      "markdown_link": "[Old Man Rafferty](https://www.bilt.com/rewards/merchant/25a014d5-6141-4ac6-8dc8-1b23a2c2eb1d)",
+      "category": "DINING",
+      "description": "New Brunswick's favorite since 1983!\nHome to generously portioned pub classics and iced cold drinks. Pull up a seat and savor the tradition. ",
+      "address": {
+        "street": "106 Albany St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "New Brunswick"
+      },
+      "phone": "+17328466153",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Old Man Rafferty",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Old Man Rafferty",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Delta's Restaurant",
+      "merchant_catalog_id": "fc650a3d-ad1c-48ba-a668-3b818243ea05",
+      "markdown_link": "[Delta's Restaurant](https://www.bilt.com/rewards/merchant/fc650a3d-ad1c-48ba-a668-3b818243ea05)",
+      "category": "DINING",
+      "description": "Award-winning Soul Food, Jazz",
+      "address": {
+        "street": "19 Dennis St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Downtown New Brunswick"
+      },
+      "phone": "7322491551",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Delta's Restaurant",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Delta's Restaurant",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DASHEN ETHIOPIAN CUISINE",
+      "merchant_catalog_id": "c11e5e3b-66c0-43b3-8cd6-87b8904d024f",
+      "markdown_link": "[DASHEN ETHIOPIAN CUISINE](https://www.bilt.com/rewards/merchant/c11e5e3b-66c0-43b3-8cd6-87b8904d024f)",
+      "category": "DINING",
+      "description": "Dashen Ethiopian Cuisine is a vibrant dining destination that showcases the rich flavors and traditions of Ethiopian cooking. The menu features a variety of authentic dishes, including savory stews, tender meats, and flavorful vegetarian options served atop freshly prepared injera. Each dish is crafted with a blend of aromatic spices, creating a bold and memorable dining experience meant to be shared. With its warm and inviting atmosphere, it offers a cultural and culinary journey that celebrates the essence of Ethiopian hospitality.",
+      "address": {
+        "street": "88 Albany St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Downtown New Brunswick"
+      },
+      "phone": "7322490494",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at DASHEN ETHIOPIAN CUISINE",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at DASHEN ETHIOPIAN CUISINE",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clydz",
+      "merchant_catalog_id": "1ad62404-e000-4541-9632-44d21da70269",
+      "markdown_link": "[Clydz](https://www.bilt.com/rewards/merchant/1ad62404-e000-4541-9632-44d21da70269)",
+      "category": "DINING",
+      "description": "Speakeasy cocktails, exotic game",
+      "address": {
+        "street": "55 Paterson Street",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "New Brunswick"
+      },
+      "phone": "7328466521",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Clydz",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Clydz",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "The Frog and the Peach",
+      "merchant_catalog_id": "d2f7eb5d-700d-4bfe-bf72-30c6442b6cf5",
+      "markdown_link": "[The Frog and the Peach](https://www.bilt.com/rewards/merchant/d2f7eb5d-700d-4bfe-bf72-30c6442b6cf5)",
+      "category": "DINING",
+      "description": "Innovative New American fine dining",
+      "address": {
+        "street": "29 Dennis St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "New Brunswick"
+      },
+      "phone": "7328463216",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at The Frog and the Peach",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "The Frog and the Peach",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Salad House of New Brunswick",
+      "merchant_catalog_id": "960a0573-4245-4732-a1fc-25e1e8593c5a",
+      "markdown_link": "[Salad House of New Brunswick](https://www.bilt.com/rewards/merchant/960a0573-4245-4732-a1fc-25e1e8593c5a)",
+      "category": "DINING",
+      "description": "Fresh, Customizable Healthy Meals",
+      "address": {
+        "street": "391 George St",
+        "city": "New Brunswick",
+        "state": "NJ",
+        "neighborhood": "Downtown New Brunswick"
+      },
+      "phone": "7323770430",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Salad House of New Brunswick",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Salad House of New Brunswick",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Meximodo - Metuchen",
+      "merchant_catalog_id": "1d69df9b-e12b-47bb-9295-b9b9cdae663c",
+      "markdown_link": "[Meximodo - Metuchen](https://www.bilt.com/rewards/merchant/1d69df9b-e12b-47bb-9295-b9b9cdae663c)",
+      "category": "DINING",
+      "description": "Record Tequila, Modern Mexican",
+      "address": {
+        "street": "5 Pearl Street",
+        "city": "Metuchen",
+        "state": "NJ",
+        "neighborhood": "Colonia"
+      },
+      "phone": "+17323957767",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Meximodo - Metuchen",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Meximodo - Metuchen",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Hatch 44 Cafe",
+      "merchant_catalog_id": "c48d3000-03b6-4832-91ef-62e850f8cf8e",
+      "markdown_link": "[Hatch 44 Cafe](https://www.bilt.com/rewards/merchant/c48d3000-03b6-4832-91ef-62e850f8cf8e)",
+      "category": "DINING",
+      "description": "Unique Brunch, Instagrammable Cafe",
+      "address": {
+        "street": "25 New St",
+        "city": "Metuchen",
+        "state": "NJ",
+        "neighborhood": "Pumptown"
+      },
+      "phone": "7326627200",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Hatch 44 Cafe",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Hatch 44 Cafe",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "White Castle - South Plainfield",
+      "merchant_catalog_id": "b7c25e52-c6ca-4aa2-a13b-155e42c81103",
+      "markdown_link": "[White Castle - South Plainfield](https://www.bilt.com/rewards/merchant/b7c25e52-c6ca-4aa2-a13b-155e42c81103)",
+      "category": "DINING",
+      "description": "Iconic Sliders, American Classics",
+      "address": {
+        "street": "5151 Stelton Rd",
+        "city": "South Plainfield",
+        "state": "NJ",
+        "neighborhood": "Edison"
+      },
+      "phone": "908-753-0822",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at White Castle - South Plainfield",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "White Castle - South Plainfield",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Dig Inn - Bridgewater",
+      "merchant_catalog_id": "5aa7543a-655f-4027-8ca9-31204bc37ddf",
+      "markdown_link": "[Dig Inn - Bridgewater](https://www.bilt.com/rewards/merchant/5aa7543a-655f-4027-8ca9-31204bc37ddf)",
+      "category": "DINING",
+      "description": "Fast casual eatery serving bowls and plates made with seasonal scratch-cooked vegetables, grains, and proteins.",
+      "address": {
+        "street": "610 Commons Way",
+        "city": "New York",
+        "state": "NJ",
+        "neighborhood": "Bridgewater Center"
+      },
+      "phone": "9088946000",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Dig Inn - Bridgewater",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Dig Inn - Bridgewater",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cai's Cafe",
+      "merchant_catalog_id": "2c6c589a-3156-49d3-9ec7-64bac9bae146",
+      "markdown_link": "[Cai's Cafe](https://www.bilt.com/rewards/merchant/2c6c589a-3156-49d3-9ec7-64bac9bae146)",
+      "category": "DINING",
+      "description": "Award-Winning Metuchen Cafe",
+      "address": {
+        "street": "420 Main St",
+        "city": "Metuchen",
+        "state": "NJ"
+      },
+      "phone": "7322439925",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Cai's Cafe",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Cai's Cafe",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paris Baguette Woodbridge",
+      "merchant_catalog_id": "927005c2-4437-46fe-a0aa-9f9d3607ab26",
+      "markdown_link": "[Paris Baguette Woodbridge](https://www.bilt.com/rewards/merchant/927005c2-4437-46fe-a0aa-9f9d3607ab26)",
+      "category": "DINING",
+      "description": "Paris Baguette is a bakery café known for its elegant selection of fresh pastries, cakes, sandwiches, and handcrafted beverages. Guests can enjoy buttery croissants, fruit tarts, savory breads, and seasonal desserts alongside a full coffee and tea menu. The atmosphere is casual and inviting, perfect for both a quick bite or a relaxed café experience. Their offerings also include catering and custom cakes for special occasions.",
+      "address": {
+        "street": "1010 Saint Georges Ave",
+        "city": "Avenel",
+        "state": "NJ"
+      },
+      "phone": "7324105050",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Paris Baguette Woodbridge",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Paris Baguette Woodbridge",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cafe Paris",
+      "merchant_catalog_id": "f0a32108-bc36-4150-8616-17252e8b2ac5",
+      "markdown_link": "[Cafe Paris](https://www.bilt.com/rewards/merchant/f0a32108-bc36-4150-8616-17252e8b2ac5)",
+      "category": "DINING",
+      "description": "Charming French Bistro, Crepes",
+      "address": {
+        "street": "439 Main St",
+        "city": "Metuchen",
+        "state": "NJ",
+        "neighborhood": "Pumptown"
+      },
+      "phone": "7326039200",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Cafe Paris",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Cafe Paris",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Surrender Cafe",
+      "merchant_catalog_id": "2eb8b4aa-9a62-445b-bf69-7ff8bdcfd43d",
+      "markdown_link": "[Surrender Cafe](https://www.bilt.com/rewards/merchant/2eb8b4aa-9a62-445b-bf69-7ff8bdcfd43d)",
+      "category": "DINING",
+      "description": "Authentic Puerto Rican Latin Flavors",
+      "address": {
+        "street": "691 Amboy Ave",
+        "city": "Woodbridge",
+        "state": "NJ",
+        "neighborhood": "Woodbridge"
+      },
+      "phone": "7326362300",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Surrender Cafe",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Surrender Cafe",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Burns Road Foods",
+      "merchant_catalog_id": "7222c513-3784-45c6-bb4d-f4ec234b9f1a",
+      "markdown_link": "[Burns Road Foods](https://www.bilt.com/rewards/merchant/7222c513-3784-45c6-bb4d-f4ec234b9f1a)",
+      "category": "DINING",
+      "description": "Halal Pakistani, Persian, Afghan Cuisine",
+      "address": {
+        "street": "3151 State Route 27",
+        "city": "Franklin Park",
+        "state": "NJ",
+        "neighborhood": "Franklin Park"
+      },
+      "phone": "8332876773",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Burns Road Foods",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Burns Road Foods",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

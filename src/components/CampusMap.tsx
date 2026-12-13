@@ -1,16 +1,19 @@
 // Real street map behind the Explore sheet: Esri's Light Gray Canvas tiles (OpenStreetMap and partner data), laid out
 // as a grid centered on the student's current location when they allow it (src/lib/location.ts), otherwise on the
-// campus, with a location dot, tappable pins for restaurants and partners, and the required attribution.
+// campus, with a location dot, tappable pins for restaurants and partners, drag to move, +/- to zoom, and the
+// required attribution.
 import { Image } from "expo-image";
-import { ChevronRight, Tag, Utensils } from "lucide-react-native";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronRight, LocateFixed, Minus, Plus, Tag, Utensils } from "lucide-react-native";
+import { useMemo, useState } from "react";
+import { PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 
 export const CAMPUS_CENTER = {
   nyu: { lat: 40.7308, lon: -73.9973 }, // Washington Square Park
   "rutgers-nb": { lat: 40.5008, lon: -74.4474 }, // Voorhees Mall, College Avenue campus
 } as const;
-const ZOOM = 15; // about 1.5 km across a phone: room for the restaurants and partners around campus
+const START_ZOOM = 15; // about 1.5 km across a phone: room for the restaurants and partners around campus
+const MIN_ZOOM = 12;
+const MAX_ZOOM = 18;
 const TILE = 256;
 const PIN = 30;
 
@@ -23,8 +26,8 @@ export interface MapPin {
   onPress: () => void;
 }
 
-function worldPixel(lat: number, lon: number) {
-  const n = 2 ** ZOOM;
+function worldPixel(lat: number, lon: number, zoom: number) {
+  const n = 2 ** zoom;
   const r = (lat * Math.PI) / 180;
   return { x: ((lon + 180) / 360) * n * TILE, y: ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n * TILE };
 }
@@ -43,13 +46,41 @@ export function CampusMap({
 }) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [open, setOpen] = useState<string>();
+  // Drag to move the map, +/- to zoom; "Recenter" puts the dot back in the middle.
+  const [zoom, setZoom] = useState(START_ZOOM);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [drag, setDrag] = useState({ x: 0, y: 0 });
+  const responder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) + Math.abs(g.dy) > 6,
+        onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dx) + Math.abs(g.dy) > 6,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderMove: (_e, g) => setDrag({ x: g.dx, y: g.dy }),
+        onPanResponderRelease: (_e, g) => {
+          setPan((p) => ({ x: p.x - g.dx, y: p.y - g.dy }));
+          setDrag({ x: 0, y: 0 });
+        },
+        onPanResponderTerminate: () => setDrag({ x: 0, y: 0 }),
+      }),
+    [],
+  );
+  const zoomBy = (d: number) => {
+    const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom + d));
+    if (next === zoom) return;
+    const f = 2 ** (next - zoom);
+    setPan((p) => ({ x: p.x * f, y: p.y * f })); // keep the same place in the middle
+    setZoom(next);
+    setOpen(undefined);
+  };
+  const moved = pan.x !== 0 || pan.y !== 0 || zoom !== START_ZOOM;
   const at = center ?? CAMPUS_CENTER[campus];
-  const c = worldPixel(at.lat, at.lon);
+  const c = worldPixel(at.lat, at.lon, zoom);
   // The dot sits in the middle of the open area between the controls and the sheet's top edge.
   const bottom = size.h - 44;
   const dotY = clearTop ? (clearTop + bottom) / 2 : size.h * 0.42;
-  const left = c.x - size.w / 2;
-  const top = c.y - dotY;
+  const left = c.x - size.w / 2 + pan.x - drag.x;
+  const top = c.y - dotY + pan.y - drag.y;
   const tiles: { x: number; y: number }[] = [];
   if (size.w) {
     for (let x = Math.floor(left / TILE); x <= Math.floor((left + size.w) / TILE); x++)
@@ -59,24 +90,28 @@ export function CampusMap({
   const placed = size.w
     ? pins
         .map((p) => {
-          const w = worldPixel(p.lat, p.lon);
+          const w = worldPixel(p.lat, p.lon, zoom);
           return { ...p, x: w.x - left, y: w.y - top };
         })
         .filter((p) => p.x > PIN / 2 && p.x < size.w - PIN / 2 && p.y > Math.max(clearTop, 0) + PIN / 2 && p.y < bottom)
     : [];
   const selected = placed.find((p) => p.id === open);
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: "#EEF0EC" }]} pointerEvents="box-none" onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+    <View
+      style={[StyleSheet.absoluteFill, { backgroundColor: "#EEF0EC" }, { cursor: "grab" } as object]}
+      {...responder.panHandlers}
+      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+    >
       {tiles.map((t) => (
         <Image
           key={`${t.x}-${t.y}`}
-          source={{ uri: `https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${ZOOM}/${t.y}/${t.x}` }}
+          source={{ uri: `https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${zoom}/${t.y}/${t.x}` }}
           style={{ position: "absolute", left: t.x * TILE - left, top: t.y * TILE - top, width: TILE, height: TILE }}
           transition={150}
           pointerEvents="none"
         />
       ))}
-      <View pointerEvents="none" style={[styles.dotHalo, { left: size.w / 2 - 22, top: dotY - 22 }]}>
+      <View pointerEvents="none" style={[styles.dotHalo, { left: size.w / 2 - 22 - pan.x + drag.x, top: dotY - 22 - pan.y + drag.y }]}>
         <View style={styles.dot} />
       </View>
       {placed.map((p) => {
@@ -106,6 +141,27 @@ export function CampusMap({
           <ChevronRight size={16} color="#0C0C0C" />
         </Pressable>
       ) : null}
+      <View style={[styles.controls, { top: Math.max(clearTop, 8) }]}>
+        <Pressable onPress={() => zoomBy(1)} accessibilityRole="button" accessibilityLabel="Zoom in" style={styles.control}>
+          <Plus size={18} color="#0C0C0C" strokeWidth={2.2} />
+        </Pressable>
+        <Pressable onPress={() => zoomBy(-1)} accessibilityRole="button" accessibilityLabel="Zoom out" style={styles.control}>
+          <Minus size={18} color="#0C0C0C" strokeWidth={2.2} />
+        </Pressable>
+        {moved ? (
+          <Pressable
+            onPress={() => {
+              setPan({ x: 0, y: 0 });
+              setZoom(START_ZOOM);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Recenter the map"
+            style={styles.control}
+          >
+            <LocateFixed size={18} color="#0C0C0C" strokeWidth={2.2} />
+          </Pressable>
+        ) : null}
+      </View>
       <Text pointerEvents="none" style={styles.attribution}>
         Esri, HERE, Garmin, © OpenStreetMap contributors
       </Text>
@@ -149,5 +205,19 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   calloutText: { flex: 1, fontSize: 14, fontWeight: "600", color: "#0C0C0C" },
+  controls: { position: "absolute", right: 12, gap: 8 },
+  control: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.16,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
   attribution: { position: "absolute", right: 8, bottom: 32, fontSize: 9, color: "rgba(0,0,0,0.55)" },
 });

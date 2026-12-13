@@ -98,7 +98,7 @@ export async function searchRestaurants(campus: Campus, query = "casual restaura
   const c = CAMPUSES[campus];
   const { recorded, label: _label, ...where } = c;
   const res = await read(`omnisearch:${campus}:${query}`, recorded as { merchants: Merchant[] }, () =>
-    live("omnisearch", { query, categories: ["DINING"], page_size: 10, ...where }),
+    live("omnisearch", { query, categories: ["DINING"], page_size: 25, ...where }),
   );
   const kept = (res.data.merchants ?? [])
     .filter((m) => !ALCOHOL.test(`${m.name} ${m.description ?? ""}`))
@@ -117,7 +117,7 @@ export async function searchRestaurantsNear(at: { lat: number; lon: number }, ca
   const lon = Math.round(at.lon * 100) / 100;
   const recorded = CAMPUSES[campus].recorded as { merchants: Merchant[] };
   const res = await read(`omnisearch:${lat},${lon}:${query}`, recorded, () =>
-    live("omnisearch", { query, categories: ["DINING"], page_size: 10, latitude: lat, longitude: lon }),
+    live("omnisearch", { query, categories: ["DINING"], page_size: 25, latitude: lat, longitude: lon }),
   );
   const kept = (res.data.merchants ?? [])
     .filter((m) => !ALCOHOL.test(`${m.name} ${m.description ?? ""}`))

@@ -8,7 +8,7 @@ const offline = (async () => assert.fail("no network for a saved address")) as u
 
 test("saved recorded addresses need no network; unplaceable ones get no pin", async () => {
   const [placed, unplaced] = await withCoords(
-    [{ address: { street: "68 W 3rd St", city: "New York City", state: "NY" } }, { address: { street: "377 George St", city: "New Brunswick", state: "NJ" } }],
+    [{ address: { street: "68 W 3rd St", city: "New York City", state: "NY" } }, { address: { street: "1 Nowhere Ln", city: "Testville", state: "NJ" } }],
     nyu,
     offline,
   );

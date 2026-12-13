@@ -151,6 +151,1307 @@
           "value_type": "BENEFIT_ACCESS"
         }
       ]
+    },
+    {
+      "name": "OLIO E PIÙ",
+      "merchant_catalog_id": "82b8dd19-9375-4ccf-83c8-9396828c24f5",
+      "markdown_link": "[OLIO E PIÙ](https://www.bilt.com/rewards/merchant/82b8dd19-9375-4ccf-83c8-9396828c24f5)",
+      "category": "DINING",
+      "description": "Inspired by the warmth and comfort of the Italian countryside, Olio e Più brings tradition and authentic Italian cuisine to the West Village. Enjoy fresh, house-made pastas dressed with the highest quality ingredients and a hand-selected collection of excellent wines and cocktails to pair with your dish. An expertly crafted wood-fire oven crackles and glows, cooking house-made dough into perfect, crisp pizza while creating an inviting atmosphere. We look forward to welcoming you!*Please note that kitchen hours may differ.",
+      "address": {
+        "street": "3 Greenwich Ave",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "West Village"
+      },
+      "phone": "+12122436546",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at OLIO E PIÙ",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "OLIO E PIÙ",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Soothr",
+      "merchant_catalog_id": "c8b40ce8-57ab-4d2a-8a4c-90ebc4d97992",
+      "markdown_link": "[Soothr](https://www.bilt.com/rewards/merchant/c8b40ce8-57ab-4d2a-8a4c-90ebc4d97992)",
+      "category": "DINING",
+      "description": "Soothr, properly pronounced “Sood” is the Thai word meaning “Recipe”. This East Village establishment is the vision of close friends who grew up in different regions of Thailand, hoping to share their experiences and recipes with the rest of the world. Raised in distinctive regional cities, each individual brings their own unique relationship with Thai cuisine, with a specific focus on the generational family recipes that have shaped their childhood and time growing up in Thailand. With a specialty in family noodle recipes from throughout Thailand, Soothr offers a culinary experience that is geared towards the comfort and warmth of dining at home. These traditional recipes have brought great comfort and a sense of home for generations, and Soothr at its core is an invitation to sit at the table and enjoy a classic, Thai family meal.",
+      "address": {
+        "street": "204 E 13th St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "East Village"
+      },
+      "phone": "+12128449789",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Soothr",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Soothr",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Roey's",
+      "merchant_catalog_id": "c25e6459-20f5-4138-96d3-47dbdc602f16",
+      "markdown_link": "[Roey's](https://www.bilt.com/rewards/merchant/c25e6459-20f5-4138-96d3-47dbdc602f16)",
+      "category": "DINING",
+      "description": "Located in NYC's West Village, Roey's is a casual eatery inspired by Florentine cafes and Neapolitan pizzerias. A sibling to Rosemary’s, it offers Italian cuisine and sourdough pizzas from its wood-burning oven. ",
+      "address": {
+        "street": "1 Perry St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "West Village"
+      },
+      "phone": "+16468641200",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "2X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Roey's",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 1X Bilt Points at Roey's",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 1 bilt_points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            }
+          ]
+        },
+        {
+          "text": "Earn 1X points at Roey's",
+          "value_type": "REDEEM_DOLLAR_CREDIT"
+        },
+        {
+          "text": "Pay your check with points at Roey's",
+          "earned_with": "when using mobile checkout",
+          "benefit_description": "Use your Bilt Points to pay your meal at neighborhood restaurants with Mobile Checkout",
+          "value_type": "REDEEM_POINTS",
+          "value": "70%"
+        },
+        {
+          "text": "Pay your check with Bilt Cash at Roey's",
+          "earned_with": "up to $25 a month",
+          "benefit_description": "Use your Bilt Points to pay your meal at neighborhood restaurants with Mobile Checkout",
+          "value_type": "REDEEM_POINTS"
+        }
+      ]
+    },
+    {
+      "name": "Fins and Scales",
+      "merchant_catalog_id": "f3a49303-79ea-4bec-abd1-45b3cb5a677f",
+      "markdown_link": "[Fins and Scales](https://www.bilt.com/rewards/merchant/f3a49303-79ea-4bec-abd1-45b3cb5a677f)",
+      "category": "DINING",
+      "description": "Welcome to Sushi By Bou’s Fins & Scales, New York’s most exclusive Kosher Omakase Experience. At F&S We use the highest quality fish, our seasoned Master Sushi Chef creates an intimate multi course experience that is one of a kind.",
+      "address": {
+        "street": "10 E 8th St",
+        "city": "New York City",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "8886705996",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Fins and Scales",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Fins and Scales",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dig Inn - NoHo - NYU",
+      "merchant_catalog_id": "98cd857f-7f8f-4730-901c-833254e09307",
+      "markdown_link": "[Dig Inn - NoHo - NYU](https://www.bilt.com/rewards/merchant/98cd857f-7f8f-4730-901c-833254e09307)",
+      "category": "DINING",
+      "description": "Fresh, seasonal, customizable bowls",
+      "address": {
+        "street": "691 Broadway",
+        "city": "New York City",
+        "state": "NY",
+        "neighborhood": "NoHo"
+      },
+      "phone": "6469052751",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "3X",
+          "components": [
+            {
+              "text": "Earn 2X Bilt Points at Dig Inn - NoHo - NYU",
+              "earned_with": "with any linked card",
+              "benefit_description": "Earn Bilt Points at neighborhood restaurants when paying with any linked card",
+              "value_type": "EARN_POINTS",
+              "value": "2X"
+            },
+            {
+              "text": "Earn 1X Bilt Points at Dig Inn - NoHo - NYU",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "One Fifth",
+      "merchant_catalog_id": "c1c90fe1-838f-4bfc-81b2-fbf63b932688",
+      "markdown_link": "[One Fifth](https://www.bilt.com/rewards/merchant/c1c90fe1-838f-4bfc-81b2-fbf63b932688)",
+      "category": "DINING",
+      "description": "Chef Forgione's Italian Elegance",
+      "address": {
+        "street": "1 5th Ave",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "6464765420",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at One Fifth",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at One Fifth",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shuka",
+      "merchant_catalog_id": "bf167209-66b2-4e5e-8b83-edfcff0e2da0",
+      "markdown_link": "[Shuka](https://www.bilt.com/rewards/merchant/bf167209-66b2-4e5e-8b83-edfcff0e2da0)",
+      "category": "DINING",
+      "description": "North African Mediterranean Flavors",
+      "address": {
+        "street": "38 Macdougal St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Soho"
+      },
+      "phone": "+12124757500",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "2X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Shuka",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 1X Bilt Points at Shuka",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 1 bilt_points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            }
+          ]
+        },
+        {
+          "text": "Pay your check with points at Shuka",
+          "earned_with": "when using mobile checkout",
+          "benefit_description": "Use your Bilt Points to pay your meal at neighborhood restaurants with Mobile Checkout",
+          "value_type": "REDEEM_POINTS",
+          "value": "70%"
+        },
+        {
+          "text": "Pay your check with Bilt Cash at Shuka",
+          "earned_with": "up to $25 a month",
+          "benefit_description": "Use your Bilt Points to pay your meal at neighborhood restaurants with Mobile Checkout",
+          "value_type": "REDEEM_POINTS"
+        },
+        {
+          "text": "Earn 1X points at Shuka",
+          "value_type": "REDEEM_DOLLAR_CREDIT"
+        }
+      ]
+    },
+    {
+      "name": "Ambo",
+      "merchant_catalog_id": "30a94842-9878-4c00-879e-5f004c448855",
+      "markdown_link": "[Ambo](https://www.bilt.com/rewards/merchant/30a94842-9878-4c00-879e-5f004c448855)",
+      "category": "DINING",
+      "description": "Build your Indian bowl",
+      "address": {
+        "street": "55c E 8th St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "6464764214",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Ambo",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Ambo",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Uncle Ted's Modern Chinese Cuisine",
+      "merchant_catalog_id": "c274cd70-14ca-43e2-80ba-8cc7c866ceb3",
+      "markdown_link": "[Uncle Ted's Modern Chinese Cuisine](https://www.bilt.com/rewards/merchant/c274cd70-14ca-43e2-80ba-8cc7c866ceb3)",
+      "category": "DINING",
+      "description": "Classic Chinese, Modern Twist",
+      "address": {
+        "street": "38 E 8th St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "2127771395",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Uncle Ted's Modern Chinese Cuisine",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Uncle Ted's Modern Chinese Cuisine",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "American Bar - New York",
+      "merchant_catalog_id": "b849aa81-27e3-4d1f-ae80-e39dcb30a6b8",
+      "markdown_link": "[American Bar - New York](https://www.bilt.com/rewards/merchant/b849aa81-27e3-4d1f-ae80-e39dcb30a6b8)",
+      "category": "DINING",
+      "description": "Chic American comfort dining",
+      "address": {
+        "street": "33 Greenwich Ave",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "West Village"
+      },
+      "phone": "2123704600",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "2X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at American Bar - New York",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 1X Bilt Points at American Bar - New York",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 1 bilt_points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            }
+          ]
+        },
+        {
+          "text": "Earn 1X points at American Bar - New York",
+          "value_type": "REDEEM_DOLLAR_CREDIT"
+        },
+        {
+          "text": "Pay your check with points at American Bar - New York",
+          "earned_with": "when using mobile checkout",
+          "benefit_description": "Use your Bilt Points to pay your meal at neighborhood restaurants with Mobile Checkout",
+          "value_type": "REDEEM_POINTS",
+          "value": "70%"
+        },
+        {
+          "text": "Pay your check with Bilt Cash at American Bar - New York",
+          "earned_with": "up to $25 a month",
+          "benefit_description": "Use your Bilt Points to pay your meal at neighborhood restaurants with Mobile Checkout",
+          "value_type": "REDEEM_POINTS"
+        }
+      ]
+    },
+    {
+      "name": "Amity Hall",
+      "merchant_catalog_id": "82ff8ce9-1a4e-46dc-aa04-fa6f953fec60",
+      "markdown_link": "[Amity Hall](https://www.bilt.com/rewards/merchant/82ff8ce9-1a4e-46dc-aa04-fa6f953fec60)",
+      "category": "DINING",
+      "description": "Amity Hall is a modern American craft beer hall and sports bar.  We are best known for our large event space which holds up to 200 people.  We have a diverse craft beer selection, handcrafted cocktails, a lively atmosphere, and a kitchen that is open 'round the clock serving brunch, lunch, dinner and late-night meals. Named after the once known Amity Street in the heart of Greenwich Village, Amity Hall was established in 2009. 80 West 3rd Street is our flagship location.  In 2016 we opened Amity Hall Uptown which is located right by Columbia University at 109th & Amsterdam. \n\nOur huge space makes us the perfect destination for your next open bar, birthday party, happy hour, college get together or networking event.  We have a daily rotating draft beer selection and a full liquor & wine selection. Our happy hour is from noon-7pm Monday thru Friday. We have 1/2 off Wings on Mondays, $5 Cheeseburger Tuesdays,  Wine down Wednesdays with half off bottles of wine as well as Trivia starting at 7:30 pm, Beer Tower and $10 Loaded Fry Thursdays, and Slider Night Fridays.  We offer a bottomless brunch every weekend and holidays until 4 pm. Our brunch is perfect for large groups and birthdays.  We also offer pitcher and bucket specials all day every day. Reservations are strongly recommended.\n\nWe are the go-to destination for all sports events as we have 16 high def flat screens a state of the art surround sound system, and one huge 20ft projector screen-the largest in the village.  Always a fan favorite, we are the official bar for the Carolina Panthers and Manchester City Fans. ",
+      "address": {
+        "street": "80 W 3rd St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12126772290",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Amity Hall",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Amity Hall",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "La Lanterna di Vittorio",
+      "merchant_catalog_id": "0c48dae8-b558-4358-9ee9-dd4f32bfdbb4",
+      "markdown_link": "[La Lanterna di Vittorio](https://www.bilt.com/rewards/merchant/0c48dae8-b558-4358-9ee9-dd4f32bfdbb4)",
+      "category": "DINING",
+      "description": "Greenwich village cafe established in 1977 by Carlo Vittorio Antonini features 12 types of lasagna, full bar, fine Italian pastries, espresso by Cafe Domino and a Wine Spectator awarded wine list.",
+      "address": {
+        "street": "129 Macdougal St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+19176393236",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at La Lanterna di Vittorio",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "La Lanterna di Vittorio",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "ROKSTAR CHICKEN",
+      "merchant_catalog_id": "5186d00f-e112-4f9f-b9bb-d89541fbe22f",
+      "markdown_link": "[ROKSTAR CHICKEN](https://www.bilt.com/rewards/merchant/5186d00f-e112-4f9f-b9bb-d89541fbe22f)",
+      "category": "DINING",
+      "description": "New York's Halal Korean Fried Chicken",
+      "address": {
+        "street": "52 E 8th St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Noho"
+      },
+      "phone": "+19298235288",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at ROKSTAR CHICKEN",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "ROKSTAR CHICKEN",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Blue Ribbon Sushi - Sullivan St",
+      "merchant_catalog_id": "71e24a94-ca29-464e-9d48-54a35d2df5c4",
+      "markdown_link": "[Blue Ribbon Sushi - Sullivan St](https://www.bilt.com/rewards/merchant/71e24a94-ca29-464e-9d48-54a35d2df5c4)",
+      "category": "DINING",
+      "description": "SoHo's original fresh sushi",
+      "address": {
+        "street": "119 Sullivan Street",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "SoHo"
+      },
+      "phone": "+12123430404",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Blue Ribbon Sushi - Sullivan St",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Blue Ribbon Sushi - Sullivan St",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "3 Giovani",
+      "merchant_catalog_id": "131a028c-1e79-4d93-b5ff-416fa0d762f6",
+      "markdown_link": "[3 Giovani](https://www.bilt.com/rewards/merchant/131a028c-1e79-4d93-b5ff-416fa0d762f6)",
+      "category": "DINING",
+      "description": "Authentic Tuscan Italian dining",
+      "address": {
+        "street": "548 Laguardia Pl",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "2124757420",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at 3 Giovani",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "3 Giovani",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Knickerbocker Bar & Grill",
+      "merchant_catalog_id": "0ecefd26-3a18-4c65-9d91-0277c168a91c",
+      "markdown_link": "[Knickerbocker Bar & Grill](https://www.bilt.com/rewards/merchant/0ecefd26-3a18-4c65-9d91-0277c168a91c)",
+      "category": "DINING",
+      "description": "Classic NYC Steakhouse, Live Jazz",
+      "address": {
+        "street": "33 University Pl",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "2122288490",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Knickerbocker Bar & Grill",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Knickerbocker Bar & Grill",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Up & Up",
+      "merchant_catalog_id": "16b83d2d-f421-45ec-97ce-4c130d98fea4",
+      "markdown_link": "[The Up & Up](https://www.bilt.com/rewards/merchant/16b83d2d-f421-45ec-97ce-4c130d98fea4)",
+      "category": "DINING",
+      "description": "The Up & Up is an intimate craft cocktail bar in Manhattan's Greenwich Village. The Up & Up formula is simple.  Small, beautiful, comfortable, precise.  We do one thing, and we strive to do it as close to perfect as possible.  We create an atmosphere that is ideal for small, intimate gatherings, dates, before and after-dinner drinks, and nite-caps.  Our aim is to envelope guests in our own curated world while keeping ourselves behind the curtain at all times.  We give our guests a beautiful space, beautiful drinks, and then we fade away to let them enjoy their companions. The Up & Up is an intimate craft cocktail bar tucked into Manhattan’s Greenwich Village. Our formula is simple: small, beautiful, comfortable, and precise. We focus on one thing—and we aim to do it as close to perfectly as possible.\n\nWe’ve created a space ideal for quiet conversations, dates, before-and-after-dinner drinks, or that final nightcap. Our goal is to envelop guests in a carefully curated world—while we stay quietly behind the curtain. We offer a beautiful room, beautiful drinks, and then fade into the background, leaving the spotlight on you and your company.\n\nWith a wink, a nod, and just the right amount of edge, we’re the opposite of pretentious. We take our craft seriously—but never ourselves. It’s high-end without the high-horse. Or, as we like to say: high-end, low-key.",
+      "address": {
+        "street": "116 Macdougal St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12122603000",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at The Up & Up",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "The Up & Up",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "FOURSOME NY",
+      "merchant_catalog_id": "7beceece-e0f6-497c-b186-dea43bea0a44",
+      "markdown_link": "[FOURSOME NY](https://www.bilt.com/rewards/merchant/7beceece-e0f6-497c-b186-dea43bea0a44)",
+      "category": "DINING",
+      "description": "Mediterranean soul, New York spirit.\nFour founders, one vision: to create a space where food, art, cocktails and conversation come together. Foursome offers a seasonal menu rooted in Mediterranean tradition with American touches—plus Turkish tea, coffee, house mezes, and a killer simit. Expect shared dishes, a communal table, and a nod to the city’s landmarks in every corner.",
+      "address": {
+        "street": "9 Jones Street",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+19296972305",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at FOURSOME NY",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "FOURSOME NY",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Top Thai Vintage",
+      "merchant_catalog_id": "3eed71b1-89c4-4235-9f34-430959edd10e",
+      "markdown_link": "[Top Thai Vintage](https://www.bilt.com/rewards/merchant/3eed71b1-89c4-4235-9f34-430959edd10e)",
+      "category": "DINING",
+      "description": "Also known as “Top Thai 55 Carmine”\n\nWe strive to create a \"Homemade Cooking Style\" and use the freshest ingredients available to create a unique Thai taste. We aim to bring out all Five Major Tastes: Sweet, Sour, Salty, Bitter, and Spicy together harmoniously in a meal. We believe that Thai cuisine is adaptable, innovative, and dynamic. Our menu blends all these tastes together serving some dishes that are a marriage of all the tastes.",
+      "address": {
+        "street": "55 Carmine St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+16466091273",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Top Thai Vintage",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Top Thai Vintage",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Negril Village",
+      "merchant_catalog_id": "f377676a-a108-485c-81e9-3af9d7401df6",
+      "markdown_link": "[Negril Village](https://www.bilt.com/rewards/merchant/f377676a-a108-485c-81e9-3af9d7401df6)",
+      "category": "DINING",
+      "description": "Authentic Jamaican flavors, vibrant lounge",
+      "address": {
+        "street": "70 W 3rd St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "2124772804",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Negril Village",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Negril Village",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maestro Pasta",
+      "merchant_catalog_id": "c52db42f-1d51-4659-8211-65c6104481fc",
+      "markdown_link": "[Maestro Pasta](https://www.bilt.com/rewards/merchant/c52db42f-1d51-4659-8211-65c6104481fc)",
+      "category": "DINING",
+      "description": "Handmade pasta, swing seating",
+      "address": {
+        "street": "102 Macdougal St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "(646) 484-6446",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Maestro Pasta",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Maestro Pasta",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "The Half Pint / Ernie's",
+      "merchant_catalog_id": "32322890-d607-41bd-90a9-de745eea6bed",
+      "markdown_link": "[The Half Pint / Ernie's](https://www.bilt.com/rewards/merchant/32322890-d607-41bd-90a9-de745eea6bed)",
+      "category": "DINING",
+      "description": "The Half Pint is a Greenwich Village neighborhood pub, serving up good food, cold drinks, and good times since 2007. Located in the heart of the Village, we’re a go-to spot for brunch, happy hour, dinner, cocktails, and nights out with friends.\n\nThe Half Pint is proud to be the home base for Alabama Alumni and Fans in New York City. Join us for Alabama football watch parties and game days all season long. All Alabama game reservations must be made at least 45 minutes before kickoff.\n\nEnjoy an extensive beer selection, full liquor and wine menu, and handcrafted cocktails. Bottomless brunch is available every weekend and holiday until 3:30 PM.\n\nHosting a celebration? We offer two private spaces, including Ernie’s Bar, a historic bar that occupied this address from the 1940s through the 1960s. Our spaces are available for private dinners, cocktail parties, birthdays, corporate events, watch parties, and group celebrations.\n\nReservations are strongly recommended.",
+      "address": {
+        "street": "76 W 3rd St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12122601088",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at The Half Pint / Ernie's",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "The Half Pint / Ernie's",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Szechuan Mountain House Manhattan",
+      "merchant_catalog_id": "c5a0f137-3c4b-4516-b1a7-c044dda3f18f",
+      "markdown_link": "[Szechuan Mountain House Manhattan](https://www.bilt.com/rewards/merchant/c5a0f137-3c4b-4516-b1a7-c044dda3f18f)",
+      "category": "DINING",
+      "description": "The productions of the modern version of traditional szechuan dishes symbolize the sophistication and creativity of our team. We keep perfecting our craft, creating unique and tasty dishes and constructing our dishes as cultural production.",
+      "address": {
+        "street": "23 Saint Marks Pl",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "East Village"
+      },
+      "phone": "+19173883866",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Szechuan Mountain House Manhattan",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Szechuan Mountain House Manhattan",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "The Spot @ The Malt House",
+      "merchant_catalog_id": "1c4a79f4-38b4-419c-9703-1f482fcff539",
+      "markdown_link": "[The Spot @ The Malt House](https://www.bilt.com/rewards/merchant/1c4a79f4-38b4-419c-9703-1f482fcff539)",
+      "category": "DINING",
+      "description": "The Spot is a craft beer bar located in the heart of New York City's Greenwich Village. With an extensive list of All American craft drafts, as well as by the bottle, the craft beer seeker will always feel right at home at The Malt House. \n\nOur 24 lines rotate constantly to provide a fresh offering on each visit.  Our menu features dishes that are deliciously paired with our craft beers, and our commitment to sourcing our food locally guarantees the freshest sustainable foods.\n\nA higher level of comfort food has earned us rave reviews online and we are known as the place to go for larger groups to dine, especially during our Bottomless Brunch deals on Saturdays and Sundays.  With our outdoor seating you can enjoy a Summer's day as you watch the city pass you by.\n\nWe offer Happy Hour deals from Sunday to Friday 4pm- 8pm. With deals on apps and drinks that start at $6 ea. ",
+      "address": {
+        "street": "206 Thompson St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12122287713",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at The Spot @ The Malt House",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "The Spot @ The Malt House",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Pranakhon",
+      "merchant_catalog_id": "eac14ea0-77de-4b18-884e-f73ee5dfc5fc",
+      "markdown_link": "[Pranakhon](https://www.bilt.com/rewards/merchant/eac14ea0-77de-4b18-884e-f73ee5dfc5fc)",
+      "category": "DINING",
+      "description": "Pranakhon brings the vibrant flavors of Bangkok to New York City’s Greenwich Village. This trendy Thai restaurant captures the essence of Thailand's bustling street food scene with a menu inspired by the diverse offerings found in Bangkok's alleyways. Enjoy classic and innovative dishes like the spicy Krapow Moo Krob and comforting Khao Tom Seafood, all made with fresh, high-quality ingredients and traditional techniques. \n\nStep into a stylish space filled with vibrant colors and intricate Thai artwork, where our friendly staff will guide you through the menu to ensure a memorable experience. Whether you're a Thai food lover or trying it for the first time, Pranakhon has something for everyone. Start with the crispy Gai Manow, battered chicken served with tangy lime mayonnaise, and savor the rich Pad Ped Nuer, a homemade curry stir-fried with tender beef shank. Join us for a culinary journey that transports you straight to Thailand.",
+      "address": {
+        "street": "88 University Pl",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12127866789",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Pranakhon",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Pranakhon",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "South Of The Clouds",
+      "merchant_catalog_id": "8b383718-ba5d-4b57-802d-d51b22338062",
+      "markdown_link": "[South Of The Clouds](https://www.bilt.com/rewards/merchant/8b383718-ba5d-4b57-802d-d51b22338062)",
+      "category": "DINING",
+      "description": "Authentic Yunnan Noodles",
+      "address": {
+        "street": "16 W 8th St",
+        "city": "New York City",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "2128889653",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at South Of The Clouds",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at South Of The Clouds",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Da Andrea - Greenwich Village",
+      "merchant_catalog_id": "ddc716e8-dd30-4b48-9d23-76392441b1c2",
+      "markdown_link": "[Da Andrea - Greenwich Village](https://www.bilt.com/rewards/merchant/ddc716e8-dd30-4b48-9d23-76392441b1c2)",
+      "category": "DINING",
+      "description": "Cozy homemade Italian pasta",
+      "address": {
+        "street": "35 West 13th Street",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "West Village"
+      },
+      "phone": "2123671979",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Da Andrea - Greenwich Village",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Da Andrea - Greenwich Village",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Bar Six",
+      "merchant_catalog_id": "81161495-4112-4dc8-a75e-7a8e52e20bb0",
+      "markdown_link": "[Bar Six](https://www.bilt.com/rewards/merchant/81161495-4112-4dc8-a75e-7a8e52e20bb0)",
+      "category": "DINING",
+      "description": "Bar Six is a French Moroccan bistro in the heart of Greenwich Village serving classic French and North African fare since 1994.",
+      "address": {
+        "street": "502 6th Ave",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12126911363",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Bar Six",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Bar Six",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Floradora",
+      "merchant_catalog_id": "575e7ba8-e5a1-4a8d-b72b-c479448dcc1c",
+      "markdown_link": "[Floradora](https://www.bilt.com/rewards/merchant/575e7ba8-e5a1-4a8d-b72b-c479448dcc1c)",
+      "category": "DINING",
+      "description": "Classic American restaurant and bar",
+      "address": {
+        "street": "205 Thompson St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Floradora",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Floradora",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Steam",
+      "merchant_catalog_id": "26afc414-61bf-44fa-8578-a223b97afb0f",
+      "markdown_link": "[Steam](https://www.bilt.com/rewards/merchant/26afc414-61bf-44fa-8578-a223b97afb0f)",
+      "category": "DINING",
+      "description": "Shanghai Soup Dumplings, Dim Sum",
+      "address": {
+        "street": "470 6th Ave",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "9172620565",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Steam",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Steam",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blue Haven",
+      "merchant_catalog_id": "02829582-d02b-4059-a544-655e466cd76e",
+      "markdown_link": "[Blue Haven](https://www.bilt.com/rewards/merchant/02829582-d02b-4059-a544-655e466cd76e)",
+      "category": "DINING",
+      "description": "Sports bar, gastropub, beer",
+      "address": {
+        "street": "108 W Houston St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "2125053400",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Blue Haven",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Blue Haven",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Village Taverna Greek Grill",
+      "merchant_catalog_id": "6fe16f13-3f74-43ce-b6c3-44ce296fe636",
+      "markdown_link": "[Village Taverna Greek Grill](https://www.bilt.com/rewards/merchant/6fe16f13-3f74-43ce-b6c3-44ce296fe636)",
+      "category": "DINING",
+      "description": "Authentic Greek Greenwich Grill",
+      "address": {
+        "street": "81 University Place",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Union Square"
+      },
+      "phone": "2129823457",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Village Taverna Greek Grill",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Village Taverna Greek Grill",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Amelie Wine Bar West Village",
+      "merchant_catalog_id": "f6d4a5b3-3d22-472b-92c7-eb96d94eab0c",
+      "markdown_link": "[Amelie Wine Bar West Village](https://www.bilt.com/rewards/merchant/f6d4a5b3-3d22-472b-92c7-eb96d94eab0c)",
+      "category": "DINING",
+      "description": "French Wine, Bistro Bites",
+      "address": {
+        "street": "22 W 8th St",
+        "city": "New York City",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "2125332962",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Amelie Wine Bar West Village",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at Amelie Wine Bar West Village",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kazumi Omakase",
+      "merchant_catalog_id": "c8861229-439c-4877-bb1a-f629dd3e4af8",
+      "markdown_link": "[Kazumi Omakase](https://www.bilt.com/rewards/merchant/c8861229-439c-4877-bb1a-f629dd3e4af8)",
+      "category": "DINING",
+      "description": "Kazumi NYC  Omakase menu features different fish and shellfish globally, with a focus on Japanese waters. Highlighting seasonality, Chef's \"New York-mae\" style Omakase offers both classic, and modern interpretations of Edo-mae style Nigiri.",
+      "address": {
+        "street": "31 W 8th St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12128492722",
+      "offers": [
+        {
+          "text": "Earn 1X Bilt Points at Kazumi Omakase",
+          "earned_with": "with your Bilt Blue Card",
+          "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+          "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+          "value_type": "EARN_POINTS",
+          "value": "1X",
+          "is_member_card_rate": true
+        },
+        {
+          "text": "Kazumi Omakase",
+          "earned_with": "modify or cancel anytime",
+          "benefit_description": "Access the concierge to book thousands of restaurants nationwide",
+          "value_type": "BENEFIT_ACCESS"
+        }
+      ]
+    },
+    {
+      "name": "Claudette",
+      "merchant_catalog_id": "2f2b3d11-a03d-476a-99a5-b2d7d8c81984",
+      "markdown_link": "[Claudette](https://www.bilt.com/rewards/merchant/2f2b3d11-a03d-476a-99a5-b2d7d8c81984)",
+      "category": "DINING",
+      "description": "French-Mediterranean Greenwich Village bistro",
+      "address": {
+        "street": "24 5th Ave",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12128682424",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "2X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at Claudette",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 1X Bilt Points at Claudette",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 1 bilt_points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "1X"
+            }
+          ]
+        },
+        {
+          "text": "Earn 1X points at Claudette",
+          "value_type": "REDEEM_DOLLAR_CREDIT"
+        },
+        {
+          "text": "Pay your check with points at Claudette",
+          "earned_with": "when using mobile checkout",
+          "benefit_description": "Use your Bilt Points to pay your meal at neighborhood restaurants with Mobile Checkout",
+          "value_type": "REDEEM_POINTS",
+          "value": "70%"
+        },
+        {
+          "text": "Pay your check with Bilt Cash at Claudette",
+          "earned_with": "up to $25 a month",
+          "benefit_description": "Use your Bilt Points to pay your meal at neighborhood restaurants with Mobile Checkout",
+          "value_type": "REDEEM_POINTS"
+        }
+      ]
+    },
+    {
+      "name": "Madame X",
+      "merchant_catalog_id": "e0dc1962-e042-47b4-b586-49344ce9b5b2",
+      "category": "DINING",
+      "description": "Located in the heart of Greenwich Village, Madame X is a unique and sultry bar and lounge renowned for its distinctive red velvet interiors and intimate atmosphere. A staple in the New York City nightlife scene since 1997, it offers a cozy and inviting setting perfect for a night out or hosting private events. With two floors, two bars, and a charming secret patio, Madame X provides a memorable escape.",
+      "address": {
+        "street": "94 W Houston St, New York, NY 10012, USA",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "+12125390808"
+    },
+    {
+      "name": "The Folly",
+      "merchant_catalog_id": "491e13a6-c658-4d22-8ab9-67c6e3279c8b",
+      "markdown_link": "[The Folly](https://www.bilt.com/rewards/merchant/491e13a6-c658-4d22-8ab9-67c6e3279c8b)",
+      "category": "DINING",
+      "description": "Nautical gastropub, cocktails, seafood",
+      "address": {
+        "street": "92 W Houston St",
+        "city": "New York",
+        "state": "NY",
+        "neighborhood": "Greenwich Village"
+      },
+      "phone": "6467264740",
+      "offers": [
+        {
+          "value_type": "EARN_POINTS",
+          "total_value": "4X",
+          "components": [
+            {
+              "text": "Earn 1X Bilt Points at The Folly",
+              "earned_with": "with your Bilt Blue Card",
+              "benefit_description": "Earn 1X pts on dining, and even more at partner restaurants.",
+              "benefit_disclaimer": "[Bilt Card Offer Terms](https://www.biltrewards.com/terms/bilt-card-offer-terms)",
+              "value_type": "EARN_POINTS",
+              "value": "1X",
+              "is_member_card_rate": true
+            },
+            {
+              "text": "Earn 3X Bilt Points at The Folly",
+              "earned_with": "with any linked card",
+              "benefit_description": "As a Bilt Member, you'll earn 3 bilt_pointsBilt Points when you dine here.",
+              "value_type": "EARN_POINTS",
+              "value": "3X"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
