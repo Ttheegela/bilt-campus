@@ -2,7 +2,7 @@
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, User, X, type LucideIcon } from "lucide-react-native";
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, User, X, type LucideIcon } from "lucide-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -147,12 +147,11 @@ export function Chip({
   );
 }
 
-/** Bilt's header on every tab: the points chip (opens the account sheet) and a round calendar button. */
-export function TopBar({ points, onCalendar }: { points?: number; onCalendar?: () => void }) {
+/** Bilt's header on every tab: the points chip, which opens the account sheet. */
+export function TopBar({ points }: { points?: number }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: space.lg }}>
       <Chip icon={User} label={points == null ? "— pts" : `${compactPoints(points)} pts`} textColor={colors.blue} onPress={() => router.push("/account")} />
-      <CircleButton icon={CalendarDays} label="Rent Day and payments" onPress={onCalendar ?? (() => router.push("/home"))} />
     </View>
   );
 }

@@ -2,8 +2,8 @@
 // "Rental Passport" (objective rent facts the student owns, shares per application and can dispute).
 import { router, useLocalSearchParams } from "expo-router";
 import { Check, Clock, Flag, House, KeyRound, Link2, Receipt, ShieldCheck, Trash2 } from "lucide-react-native";
-import { useState } from "react";
-import { Platform, Share, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, Share, StyleSheet, Text, View } from "react-native";
 import { Badge, Button, Card, ErrorNote, FeatureBox, Field, OutlinedCard, Row, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, TopBar } from "@/components/ui";
 import { ApiError, del, post, useApi } from "@/lib/api";
 import type { BiltHome, Me, Source } from "@/lib/types";
@@ -33,6 +33,10 @@ export default function HomeTab() {
   const home = useApi<BiltHome>("/api/bilt/home");
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(params.tab === "passport" ? "passport" : "rent");
+  // Shortcuts (Explore tiles, the account sheet) open a segment through ?tab=; follow it on every visit.
+  useEffect(() => {
+    if (params.tab === "passport" || params.tab === "rent") setTab(params.tab);
+  }, [params.tab]);
   return (
     <Screen>
       <TopBar points={home.data?.points} />
@@ -96,24 +100,6 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
         <View style={{ height: 1, backgroundColor: colors.stroke }} />
         <Row first icon={Flag} title="Reported months and disputes" onPress={onPassport} />
       </OutlinedCard>
-
-      <SectionHeader title="Credit" subtitle="Updated monthly" action={<SourceBadge source={home.data?.source} />} />
-      {home.error ? (
-        <ErrorNote message="Couldn't load your credit data." onRetry={home.reload} />
-      ) : (
-        <Card style={{ gap: space.sm }}>
-          <Text style={type.small}>Credit score</Text>
-          {home.data ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-              <Text style={type.money}>{home.data.creditScore.credit_score}</Text>
-              <Badge label={home.data.creditScore.score_rating} />
-            </View>
-          ) : (
-            <Skeleton height={44} width={120} />
-          )}
-          <Text style={type.dim}>Each on-time month counts toward your secured card graduating to unsecured.</Text>
-        </Card>
-      )}
 
       <SectionHeader title="Payment history" subtitle="Rent is paid in the Bilt app." action={<SourceBadge source={payments.data?.source} />} />
       <Card style={{ paddingVertical: 4 }}>
@@ -258,28 +244,29 @@ function Passport() {
               const s = await post<{ token: string }>("/api/passport/shares", { recipient });
               setRecipient("");
               await passport.reload();
-              await shareLink(shareUrl(s.token));
-            }, Platform.OS === "web" && typeof navigator.share !== "function" ? "Link created and copied. Paste it to the landlord." : "Link created.")
+              // The link exists now; if the share menu or clipboard is blocked, it's still listed below to copy.
+              await shareLink(shareUrl(s.token)).catch(() => {});
+            }, "Link created. It's listed below.")
           }
         />
         {(passport.data?.shares ?? []).length ? (
           <Card style={{ paddingVertical: 4 }}>
             {passport.data!.shares.map((s, i) => (
-              <Row
-                key={s.id}
-                first={i === 0}
-                icon={Link2}
-                title={s.recipient}
-                detail={`Expires ${new Date(s.expires_at).toLocaleDateString()}`}
-                right={
-                  <View style={{ flexDirection: "row", gap: space.sm }}>
-                    {Platform.OS === "web" ? (
-                      <SoftPill label="Copy" icon={Link2} onPress={() => act(() => navigator.clipboard.writeText(shareUrl(s.token)), "Link copied.")} />
-                    ) : null}
-                    <SoftPill label="Revoke" icon={Trash2} onPress={() => act(async () => (await del(`/api/passport/shares/${s.id}`), passport.reload()), "Link revoked.")} />
-                  </View>
-                }
-              />
+              <View key={s.id} style={[{ paddingVertical: space.md, gap: space.sm }, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+                <Text style={type.label}>{s.recipient}</Text>
+                <Text selectable style={type.small} numberOfLines={1}>
+                  {shareUrl(s.token)}
+                </Text>
+                <Text style={type.small}>Expires {new Date(s.expires_at).toLocaleDateString()}</Text>
+                <View style={{ flexDirection: "row", gap: space.sm }}>
+                  <SoftPill
+                    label="Share"
+                    icon={Link2}
+                    onPress={() => shareLink(shareUrl(s.token)).then(() => setMsg(undefined), () => setMsg("Couldn't open sharing here. Select the link above and copy it."))}
+                  />
+                  <SoftPill label="Revoke" icon={Trash2} onPress={() => act(async () => (await del(`/api/passport/shares/${s.id}`), passport.reload()), "Link revoked.")} />
+                </View>
+              </View>
             ))}
           </Card>
         ) : null}

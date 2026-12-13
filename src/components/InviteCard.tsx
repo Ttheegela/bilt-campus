@@ -22,8 +22,6 @@ const message = (url: string) => `I'm using Bilt Campus to build credit from ren
 
 export function InviteCard({ style }: { style?: object }) {
   const invite = useApi<Invite>("/api/invites");
-  // Bilt's own card referral program, read live from Bilt (Bilt Member MCP).
-  const bilt = useApi<{ biltCardReferrals: { fulfilledCount: number } }>("/api/referrals");
   const [note, setNote] = useState<string>();
 
   async function share(url: string) {
@@ -75,7 +73,6 @@ export function InviteCard({ style }: { style?: object }) {
       ) : null}
       <Button label="Share invite link" icon={Share2} disabled={!d} onPress={() => d && share(url)} />
       {note ? <Text style={type.small}>{note}</Text> : null}
-      {bilt.data ? <Text style={type.small}>Bilt card referrals that earned points (from Bilt): {bilt.data.biltCardReferrals.fulfilledCount}</Text> : null}
     </OutlinedCard>
   );
 }

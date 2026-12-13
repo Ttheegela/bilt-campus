@@ -77,7 +77,8 @@ export function HousingReferralCard({ me, onMemberChange }: { me: Me; onMemberCh
             const r = await post<{ code: string; property: string }>("/api/referrals", { property });
             setProperty("");
             await referrals.reload();
-            await share(r.property, r.code);
+            // The link exists now; if sharing or the clipboard is blocked, it's still listed below with a Share button.
+            await share(r.property, r.code).catch(() => setNote("Referral link created. Use Share below to send it."));
           })
         }
       />

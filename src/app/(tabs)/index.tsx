@@ -1,12 +1,11 @@
 // Explore: the Bilt home layout. Map header with glass chips, then a bottom sheet with "Your benefits near campus"
-// cards, "Concierge services" photo tiles, an editorial headline, campus partners and restaurants.
+// cards, shortcut photo tiles, an editorial headline, campus partners and restaurants.
 import { router } from "expo-router";
-import { CalendarDays, CreditCard, Globe, GraduationCap, KeyRound, MessageSquare, Navigation, User, Utensils } from "lucide-react-native";
+import { CreditCard, GraduationCap, KeyRound, MessageSquare, Navigation, User, Utensils } from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BenefitCard, Carousel, Chip, compactPoints, ErrorNote, Row, Screen, SectionHeader, ServiceTile, Skeleton, SoftPill, Badge, Card } from "@/components/ui";
-import { InviteCard } from "@/components/InviteCard";
 import { CAMPUS_CENTER, CampusMap } from "@/components/CampusMap";
 import { distanceKm, requestLocation, useCurrentLocation } from "@/lib/location";
 import { useBookATable } from "@/lib/restaurants";
@@ -40,6 +39,7 @@ export default function Explore() {
   const signedUp = !!me.data;
   const card = me.data?.card;
   const rentMonths = home.data?.onTimeRentMonths;
+  const reporting = !!me.data?.consents.some((c) => c.type === "rent_reporting");
 
   return (
     <Screen
@@ -50,7 +50,6 @@ export default function Explore() {
           <View style={styles.chips}>
             <Chip icon={User} textColor={colors.blue} label={home.data ? `${compactPoints(home.data.points)} pts` : "— pts"} onPress={() => router.push("/account")} />
             <View style={{ flex: 1 }} />
-            <Chip icon={CalendarDays} onPress={() => router.push("/home")} />
             <Chip
               icon={Navigation}
               label={showingYou ? "Near you" : loc.status === "asking" ? "Finding you…" : "Use my location"}
@@ -98,7 +97,13 @@ export default function Explore() {
           <BenefitCard
             icon={KeyRound}
             title="Turn rent into credit"
-            body={rentMonths == null ? "Your on-time rent on Bilt can be reported to the credit bureaus." : `${rentMonths} on-time rent months on Bilt. Report them to build your credit.`}
+            body={
+              reporting
+                ? "Rent reporting is on. Each on-time month counts toward your credit."
+                : rentMonths == null
+                  ? "Your on-time rent on Bilt can be reported to the credit bureaus."
+                  : `${rentMonths} on-time rent months on Bilt. Report them to build your credit.`
+            }
             photo={photos.keys}
             onPress={() => router.push("/home")}
           />
@@ -109,19 +114,11 @@ export default function Explore() {
             photo={photos.apartment}
             onPress={() => router.push(signedUp ? "/wallet" : "/onboarding")}
           />
-          <BenefitCard
-            icon={Globe}
-            title="No foreign transaction fees"
-            body="Use your Bilt card at home and abroad with no foreign transaction fees."
-            photo={photos.documents}
-            onPress={() => router.push("/points")}
-          />
         </Carousel>
 
         <SectionHeader
-          title="Concierge services"
-          subtitle="Your concierge books for you, and you're rewarded along the way."
-          action={<SoftPill label="Try Text" icon={MessageSquare} onPress={() => router.push("/concierge")} />}
+          title="Shortcuts"
+          action={<SoftPill label="Ask" icon={MessageSquare} onPress={() => router.push("/concierge")} />}
         />
         <Carousel gap={12}>
           <ServiceTile photo={photos.dinner} label={"Book a\ntable"} onPress={() => router.push("/deals")} />
@@ -131,7 +128,6 @@ export default function Explore() {
           <ServiceTile photo={photos.moving} label={"Refer a\nfriend"} onPress={() => router.push({ pathname: "/points", params: { tab: "refer" } })} />
         </Carousel>
 
-        {signedUp ? <InviteCard style={{ marginTop: space.xxl }} /> : null}
 
         <Text style={[type.headline, { marginTop: space.xxl + 8 }]}>Students unlock rewards in their neighborhood</Text>
 
@@ -154,7 +150,6 @@ export default function Explore() {
                 body={`${p.deal.summary}.`}
                 photo={p.image ? imageUrl(p.image) : undefined}
                 tag="Sample partner"
-                onPress={() => router.push("/deals")}
               />
             ))}
           </Carousel>

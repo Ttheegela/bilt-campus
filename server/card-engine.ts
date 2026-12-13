@@ -73,11 +73,13 @@ export function decideSecuredCard(a: CardApplication): CardDecision {
       rent > 0
         ? `${rent} on-time rent payment${rent === 1 ? "" : "s"} on Bilt so far.`
         : "No rent payments on Bilt yet; rent you pay through Bilt will count.",
-      a.isUnder21
-        ? a.hasIndependentIncome
-          ? "Under 21: approved on your own income or assets."
-          : "Under 21: approved with your cosigner."
-        : "Ability to pay confirmed.",
+      ...(a.isUnder21
+        ? [a.hasIndependentIncome ? "Under 21: approved on your own income or assets." : "Under 21: approved with your cosigner."]
+        : a.hasIndependentIncome
+          ? ["You told us you have your own income or savings."]
+          : a.hasCosigner21
+            ? ["You added a cosigner aged 21 or older."]
+            : []),
     ],
     nextStep: `After ${GRADUATION_MONTHS} on-time card payments and ${GRADUATION_MONTHS} on-time rent payments, Bilt's bank reviews you for an unsecured Bilt Blue and returns your deposit.`,
   };

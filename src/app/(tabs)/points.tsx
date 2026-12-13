@@ -1,8 +1,8 @@
 // Points tab, laid out like Bilt's "Points | Credits | Status": points balance and perks, the move-out referral
 // (paid by Bilt in points), and the yes/no property-manager rating.
 import { router, useLocalSearchParams } from "expo-router";
-import { CalendarDays, Coins, Globe, KeyRound, ShoppingBasket, Smartphone, Star, TicketPercent, UserPlus } from "lucide-react-native";
-import { useState } from "react";
+import { Coins, Globe, KeyRound, ShoppingBasket, Smartphone, Star, TicketPercent, UserPlus } from "lucide-react-native";
+import { useEffect, useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { Badge, BenefitCard, Button, Card, Carousel, Field, OutlinedCard, RowCard, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, TopBar, type LucideIcon } from "@/components/ui";
 import { HousingReferralCard } from "@/components/HousingReferralCard";
@@ -18,6 +18,10 @@ export default function PointsTab() {
   const home = useApi<BiltHome>("/api/bilt/home");
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(params.tab === "refer" || params.tab === "rate" ? params.tab : "points");
+  // Shortcuts (Explore tiles, the account sheet) open a segment through ?tab=; follow it on every visit.
+  useEffect(() => {
+    if (params.tab === "points" || params.tab === "refer" || params.tab === "rate") setTab(params.tab);
+  }, [params.tab]);
   return (
     <Screen>
       <TopBar points={home.data?.points} />
@@ -61,7 +65,7 @@ function PointsHome({ go }: { go: (t: Tab) => void }) {
         </View>
       </Card>
 
-      <SectionHeader title="Card perks students use most" subtitle="From Bilt's current offers" />
+      <SectionHeader title="Card perks" subtitle="From Bilt's current offers" />
       <Carousel>
         {perks.length
           ? perks.map((o) => {
@@ -81,13 +85,12 @@ function PointsHome({ go }: { go: (t: Tab) => void }) {
           : [0, 1].map((i) => <Skeleton key={i} width={276} height={340} r={26} />)}
       </Carousel>
 
-      <SectionHeader title="More ways to earn and redeem points" />
+      <SectionHeader title="More for students" />
       <View style={{ gap: 10 }}>
         <RowCard icon={UserPlus} title="Refer classmates" detail="Invite classmates, or pass your place to a Bilt member" onPress={() => go("refer")} />
         <RowCard icon={TicketPercent} title="Campus partner deals" detail="2x or 3x points near campus" onPress={() => router.push("/deals")} />
         <RowCard icon={KeyRound} title="Report your rent" detail="Turn on-time rent into credit" onPress={() => router.push("/home")} />
         <RowCard icon={Star} title="Rate your property manager" detail="Two yes/no questions" onPress={() => go("rate")} />
-        <RowCard icon={CalendarDays} title="Rent Day" detail={deals.data?.rentDay?.rent_day_date_display ?? "The 1st of every month"} />
       </View>
     </View>
   );

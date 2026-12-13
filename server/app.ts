@@ -436,13 +436,6 @@ app.get("/api/passport", async (c) => {
       [id, month],
     );
   }
-  for (const [kind, period] of [["lease_completed", "2025-26 lease"], ["move_out_inspection", "2026-05"]]) {
-    await q(
-      `INSERT INTO rental_passport_items (student_id, kind, source, period, passed) VALUES ($1, $2, 'sample', $3, true)
-       ON CONFLICT (student_id, kind, period) DO NOTHING`,
-      [id, kind, period],
-    );
-  }
   const items = await q(`SELECT ${PASSPORT_COLUMNS} FROM rental_passport_items WHERE student_id = $1 ORDER BY kind = 'on_time_rent' DESC, kind, period DESC`, [id]);
   const shares = await q(
     "SELECT id, recipient, token, created_at, expires_at FROM passport_shares WHERE student_id = $1 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC",

@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { ChevronLeft, Sparkles, Users } from "lucide-react-native";
+import { ChevronLeft, Users } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleButton, ErrorNote, FeatureBox, OutlinedCard, Screen, SectionHeader, Skeleton, SoftPill, SourceBadge } from "@/components/ui";
@@ -40,7 +40,7 @@ export default function Restaurant() {
         <Skeleton height={100} />
       ) : slots.length ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-          {slots.slice(0, 15).map((s) => (
+          {slots.map((s) => (
             <SoftPill key={s.raw_time} label={s.time} onPress={() => s.booking_url && WebBrowser.openBrowserAsync(s.booking_url)} />
           ))}
         </View>
@@ -52,7 +52,6 @@ export default function Restaurant() {
         <FeatureBox
           items={[
             { icon: Users, text: "You confirm on Bilt's booking page; we never book for you" },
-            { icon: Sparkles, text: "Students earn +0.5x points when they book through Bilt (simulated)" },
           ]}
         />
       </OutlinedCard>

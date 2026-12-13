@@ -341,7 +341,7 @@ export default function Onboarding() {
             <Text style={type.cardTitle}>Ability to pay</Text>
             <Checkbox checked={income} onToggle={() => setIncome(!income)} label="I have my own income or savings" detail="Campus job, stipend or savings" />
             <Checkbox checked={cosigner} onToggle={() => setCosigner(!cosigner)} label="I have a cosigner aged 21 or older" />
-            <Text style={type.small}>If you're under 21, the law requires one of these (Reg Z 1026.51(b)).</Text>
+            <Text style={type.small}>If you're under 21, the law requires one of these.</Text>
           </OutlinedCard>
         </View>
       )}
@@ -350,7 +350,7 @@ export default function Onboarding() {
         <View style={{ gap: space.xl }}>
           <Title title="Review your application" />
           <Card style={{ paddingVertical: 4 }}>
-            <Row first icon={CreditCard} title="Secured Bilt Blue" detail="Bilt's most-issued card" />
+            <Row first icon={CreditCard} title="Secured Bilt Blue" />
             <Row icon={Lock} title={`${usd(deposit)} deposit`} detail="Held separately at Bilt's partner bank" />
             <Row icon={KeyRound} title={`${usd(deposit)} credit limit`} detail="Equal to your deposit" />
             <Row icon={TicketPercent} title="No annual fee" detail="Upgrade to Obsidian or Palladium later, only if you choose" />

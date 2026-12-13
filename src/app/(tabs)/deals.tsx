@@ -88,7 +88,7 @@ export default function Deals() {
           {orderStatus === "paid" ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.sm }}>
               <CircleCheck size={20} color={colors.green} />
-              <Text style={[type.label, { color: "#FFFFFF" }]}>Paid. Your pass is ready.</Text>
+              <Text style={[type.label, { color: "#FFFFFF" }]}>Paid. Show this screen at Maple & Steam Café.</Text>
             </View>
           ) : (
             <View style={{ marginTop: space.md }}>

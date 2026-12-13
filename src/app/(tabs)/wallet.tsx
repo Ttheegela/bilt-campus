@@ -6,7 +6,7 @@ import { ArrowUpCircle, Check, CreditCard, FileLock2, Plus, ShieldCheck, Trash2 
 import { useState } from "react";
 import { Alert, Platform, Text, View } from "react-native";
 import { CardArt } from "@/components/CardArt";
-import { Badge, Button, Card, CircleButton, PageHeader, Row, RowCard, Screen, SectionHeader, Skeleton, SourceBadge, TopBar } from "@/components/ui";
+import { Badge, Button, Card, CircleButton, PageHeader, Row, RowCard, Screen, SectionHeader, Skeleton, TopBar } from "@/components/ui";
 import { del, invalidate, useApi } from "@/lib/api";
 import type { BiltHome, Me } from "@/lib/types";
 import { colors, space, type } from "@/lib/theme";
@@ -54,17 +54,11 @@ export default function Wallet() {
   return (
     <Screen>
       <TopBar points={home.data?.points} />
-      <PageHeader title="Wallet" chevron right={<CircleButton icon={Plus} label="Add a card" onPress={() => router.push("/onboarding")} />} />
+      <PageHeader title="Wallet" right={card ? undefined : <CircleButton icon={Plus} label="Open a secured Bilt Blue" onPress={() => router.push("/onboarding")} />} />
 
       <CardArt label={card ? "Default" : ""} sublabel={card ? "SECURED" : "SECURED · NOT OPENED"} dim={!card} />
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.md, marginTop: space.lg }}>
         <Text style={type.label}>Secured Bilt Blue</Text>
-        {card ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.surfaceHigh }}>
-            <CreditCard size={14} color={colors.text} strokeWidth={2} />
-            <Text style={[type.label, { fontSize: 14 }]}>View</Text>
-          </View>
-        ) : null}
       </View>
 
       {me.loading || (me.data && status.loading && !status.data) ? (
@@ -82,7 +76,6 @@ export default function Wallet() {
               </View>
             ))}
           </View>
-          <Text style={type.small}>Set by fixed rules you can read.</Text>
           <View style={{ height: 1, backgroundColor: colors.stroke, marginTop: space.sm }} />
           <Row first icon={ArrowUpCircle} title="Path to unsecured" detail={status.data?.ladder.remaining.join(" · ") || status.data?.ladder.stage} />
           <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceHigh, overflow: "hidden" }}>
@@ -111,22 +104,6 @@ export default function Wallet() {
         <RowCard icon={CreditCard} title="Bilt Obsidian" detail="$95 a year · if eligible, when you choose" iconColor={colors.textDim} />
         <RowCard icon={CreditCard} title="Bilt Palladium" detail="$495 a year · if eligible, when you choose" iconColor={colors.textDim} />
       </View>
-
-      <SectionHeader title="Your Bilt card today" action={<SourceBadge source={home.data?.source} />} />
-      <Card style={{ gap: space.sm }}>
-        <Text style={type.cardTitle}>Current balance</Text>
-        {home.data ? (
-          <>
-            <Text style={type.money}>{home.data.card.currentBalance}</Text>
-            <Text style={[type.small, { color: colors.green }]}>
-              {home.data.card.availableCredit} available of {home.data.card.creditLimit}
-            </Text>
-            <Text style={type.dim}>Payment due {home.data.card.paymentDueDate.split(" at ")[0]}. Pay in the Bilt app.</Text>
-          </>
-        ) : (
-          <Skeleton height={60} />
-        )}
-      </Card>
 
       {me.data ? (
         <>
