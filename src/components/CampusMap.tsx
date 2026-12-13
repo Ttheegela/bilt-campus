@@ -1,10 +1,11 @@
 // Real street map behind the Explore sheet: Esri's Light Gray Canvas tiles (OpenStreetMap and partner data), laid out
-// as a grid centered on the campus, with the student's location dot and the required attribution.
+// as a grid centered on the student's current location when they allow it (src/lib/location.ts), otherwise on the
+// campus, with a location dot and the required attribution.
 import { Image } from "expo-image";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-const CENTER = {
+export const CAMPUS_CENTER = {
   nyu: { lat: 40.7308, lon: -73.9973 }, // Washington Square Park
   "rutgers-nb": { lat: 40.5008, lon: -74.4474 }, // Voorhees Mall, College Avenue campus
 } as const;
@@ -17,9 +18,10 @@ function worldPixel(lat: number, lon: number) {
   return { x: ((lon + 180) / 360) * n * TILE, y: ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n * TILE };
 }
 
-export function CampusMap({ campus }: { campus: keyof typeof CENTER }) {
+export function CampusMap({ campus, center }: { campus: keyof typeof CAMPUS_CENTER; center?: { lat: number; lon: number } }) {
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const c = worldPixel(CENTER[campus].lat, CENTER[campus].lon);
+  const at = center ?? CAMPUS_CENTER[campus];
+  const c = worldPixel(at.lat, at.lon);
   // Keep the dot a little above the sheet's top edge.
   const left = c.x - size.w / 2;
   const top = c.y - size.h * 0.42;

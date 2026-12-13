@@ -7,7 +7,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BenefitCard, Carousel, Chip, compactPoints, ErrorNote, Row, Screen, SectionHeader, ServiceTile, Skeleton, SoftPill, Badge, Card } from "@/components/ui";
 import { InviteCard } from "@/components/InviteCard";
-import { CampusMap } from "@/components/CampusMap";
+import { CAMPUS_CENTER, CampusMap } from "@/components/CampusMap";
+import { distanceKm, requestLocation, useCurrentLocation } from "@/lib/location";
 import { imageUrl, useApi } from "@/lib/api";
 import { photos } from "@/lib/photos";
 import type { BiltHome, Deals, Me } from "@/lib/types";
@@ -20,8 +21,20 @@ export default function Explore() {
   const insets = useSafeAreaInsets();
   const me = useApi<Me>("/api/me");
   const home = useApi<BiltHome>("/api/bilt/home");
-  const [pick, setPick] = useState<"nyu" | "rutgers-nb">();
-  const campus = pick ?? me.data?.student.campus ?? "nyu";
+  // The map follows the student's current location when they allow it, otherwise their campus. Deals use the
+  // campus they're near (within 15 km), else their own campus; the Campus deals tab can switch campuses.
+  const loc = useCurrentLocation();
+  const [askedAgain, setAskedAgain] = useState(false);
+  const here = loc.status === "granted" ? loc.coords : undefined;
+  const nearest = here
+    ? (Object.keys(CAMPUS_CENTER) as (keyof typeof CAMPUS_CENTER)[])
+        .map((k) => ({ k, km: distanceKm(here, CAMPUS_CENTER[k]) }))
+        .sort((a, b) => a.km - b.km)
+        .find((x) => x.km < 15)?.k
+    : undefined;
+  const campus = nearest ?? me.data?.student.campus ?? "nyu";
+  const showingYou = !!here;
+  const locationBlocked = askedAgain && (loc.status === "denied" || loc.status === "unavailable");
   const deals = useApi<Deals>(`/api/deals?campus=${campus}`);
   const signedUp = !!me.data;
   const card = me.data?.card;
@@ -32,12 +45,19 @@ export default function Explore() {
       padded={false}
       header={
         <View style={[styles.map, { paddingTop: insets.top + 10 }]}>
-          <CampusMap campus={campus} />
+          <CampusMap campus={campus} center={here} />
           <View style={styles.chips}>
             <Chip icon={User} textColor={colors.blue} label={home.data ? `${compactPoints(home.data.points)} pts` : "— pts"} onPress={() => router.push("/account")} />
             <View style={{ flex: 1 }} />
             <Chip icon={CalendarDays} onPress={() => router.push("/home")} />
-            <Chip icon={Navigation} label={`Near ${CAMPUS[campus].label}`} chevron onPress={() => setPick(campus === "nyu" ? "rutgers-nb" : "nyu")} />
+            <Chip
+              icon={Navigation}
+              label={showingYou ? "Near you" : loc.status === "asking" ? "Finding you…" : "Use my location"}
+              onPress={() => {
+                setAskedAgain(true);
+                requestLocation();
+              }}
+            />
           </View>
         </View>
       }
@@ -45,9 +65,22 @@ export default function Explore() {
       <View style={styles.sheet}>
         <View style={styles.handle} />
 
+        {locationBlocked ? (
+          <Text style={[type.small, { marginTop: space.md }]}>
+            {loc.status === "denied"
+              ? "Location is blocked for this site. Allow it from the location icon in your browser's address bar (and for your browser in your computer's privacy settings), then tap Use my location."
+              : "Couldn't find your location. Check that location services are on, then tap Use my location."}
+          </Text>
+        ) : null}
         <SectionHeader
           style={{ marginTop: space.lg }}
-          title={signedUp ? `Your benefits near ${CAMPUS[campus].area}` : `Bilt for students at ${CAMPUS[campus].label}`}
+          title={
+            showingYou && !nearest
+              ? "Your benefits near you"
+              : signedUp
+                ? `Your benefits near ${CAMPUS[campus].area}`
+                : `Bilt for students at ${CAMPUS[campus].label}`
+          }
           subtitle={signedUp ? `Curated for you, ${me.data!.student.display_name}` : "Curated by your concierge"}
         />
         <Carousel>

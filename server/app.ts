@@ -19,7 +19,7 @@ import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
 import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
 import Anthropic from "@anthropic-ai/sdk";
-import { askConcierge } from "./concierge.ts";
+import { askConcierge, cleanHistory } from "./concierge.ts";
 import { CheckoutError, createSession, PREPAID_DEAL, readSession } from "./checkout.ts";
 import type { Span } from "./tracing.ts";
 
@@ -536,9 +536,12 @@ const LIMIT_PER_HOUR = 20;
 
 app.post("/api/concierge", async (c) => {
   if (!process.env.ANTHROPIC_API_KEY) throw new ApiError(502, "The concierge isn't switched on yet.");
-  const { question } = await readJson<{ question?: string }>(c);
-  const text = (question ?? "").trim();
+  const body = await readJson<{ question?: string; history?: unknown; origin?: string }>(c);
+  const text = (body.question ?? "").trim();
   if (!text || text.length > 500) throw new ApiError(400, "Ask a question (up to 500 characters).");
+  const history = cleanHistory(body.history);
+  // Links are built on the app's own address, like the share links in the app.
+  const origin = /^https?:\/\/[\w.-]+(:\d+)?$/.test(body.origin ?? "") ? body.origin! : (process.env.URL ?? "https://bilt-campus.netlify.app");
 
   const studentId = await currentStudent(c);
   const who = studentId ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
@@ -548,15 +551,26 @@ app.post("/api/concierge", async (c) => {
   asked.set(who, [...recent, now]);
 
   const student = studentId
-    ? await one<{ campus: Campus }>("SELECT campus FROM students WHERE id = $1", [studentId])
+    ? await one<{ campus: Campus | null; bilt_member: boolean }>("SELECT campus, bilt_member FROM students WHERE id = $1", [studentId])
     : undefined;
   const campus: Campus = student?.campus ?? "nyu";
   const card = studentId
-    ? await one<{ reasons: { reasons: string[]; nextStep: string } }>(
-        "SELECT reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1",
+    ? await one<{ status: string; limit_cents: number; reasons: { reasons: string[]; nextStep: string } }>(
+        "SELECT status, limit_cents, reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1",
         [studentId],
       )
     : undefined;
+  const reporting = studentId
+    ? await one("SELECT 1 FROM consents WHERE student_id = $1 AND type = 'rent_reporting' AND withdrawn_at IS NULL", [studentId])
+    : undefined;
+  const inviteCode = studentId ? await inviteLinkFor(studentId) : null;
+  const invites = studentId ? await inviteSummary(studentId) : undefined;
+  const housing = studentId
+    ? await q<{ property: string; accepted: boolean }>(
+        "SELECT property, accepted_at IS NOT NULL AS accepted FROM referrals WHERE student_id = $1 ORDER BY created_at DESC LIMIT 5",
+        [studentId],
+      )
+    : [];
 
   // Each Bilt read becomes a span in the trace, with its latency and whether it was live or recorded.
   const spans: Span[] = [];
@@ -566,27 +580,47 @@ app.post("/api/concierge", async (c) => {
     spans.push({ name: `bilt.${name}`, start, end: Date.now(), attributes: { "langfuse.observation.type": "tool", source: r.source, ms: r.ms } });
     return r;
   };
-  const [payments, offers, restaurants] = await Promise.all([
+  const [payments, offers, restaurants, loyalty, score] = await Promise.all([
     timed("get_payment_history_v3", readTool("get_payment_history_v3")),
     timed("get_offers", readTool("get_offers")),
     timed("omnisearch", searchRestaurants(campus)),
+    timed("get_loyalty_user", readTool("get_loyalty_user")),
+    timed("get_user_credit_score", readTool("get_user_credit_score")),
   ]);
   const state = await q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state");
   const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
 
   const ask = askConcierge(
     {
+      signedIn: !!studentId,
       campus: CAMPUSES[campus].label,
+      campusArea: campus === "nyu" ? "Washington Square, Greenwich Village, Manhattan" : "College Ave, New Brunswick, New Jersey",
+      today: new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" }),
+      cardStatus: card ? `${card.status}${card.status === "approved" ? `, limit ${usd(card.limit_cents)}` : ""}` : undefined,
       cardReasons: card?.reasons.reasons ?? [],
       cardNextStep: card?.reasons.nextStep,
       onTimeRentMonths: onTimeRentPayments(payments.data).length,
-      partnerDeals: (partnersJson as Partner[]).filter((p) => p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary}`),
+      rentReporting: studentId ? !!reporting : undefined,
+      points: loyalty.data.availablePoints,
+      tier: loyalty.data.currentTierName,
+      biltCashCents: loyalty.data.biltCashCents,
+      creditScore: { score: score.data.credit_score, rating: score.data.score_rating },
+      rentDay: {
+        date: offers.data.rent_day.offers.rent_day_date_display,
+        offers: offers.data.rent_day.offers.offers.map((o) => `${o.benefit_title} (${o.featured_inline_description ?? o.benefit_description})`),
+      },
+      biltMember: student?.bilt_member,
+      inviteLink: inviteCode ? `${origin}/join?ref=${inviteCode}` : undefined,
+      invitesJoined: invites?.joined,
+      housingReferrals: housing,
+      partnerDeals: (partnersJson as Partner[]).filter((p) => p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary} (${p.deal.terms})`),
       restaurants: restaurants.data.merchants.slice(0, 6).map((m) => `${m.name} (${m.description ?? "restaurant"})`),
-      perks: offers.data.cardholder.offers.map((o) => o.benefit_title),
+      perks: offers.data.cardholder.offers.map((o) => `${o.benefit_title}: ${o.benefit_description}${o.default_link ? ` More: ${o.default_link}` : ""}`),
     },
     text,
     createHash("sha256").update(who).digest("hex").slice(0, 16),
     spans,
+    history,
   ).catch((e: unknown) => {
     if (e instanceof Anthropic.APIError) {
       console.warn(`concierge model call failed: HTTP ${e.status}`);
