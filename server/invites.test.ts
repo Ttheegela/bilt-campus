@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { NetlifyDB } from "@netlify/database-dev";
 
 process.env.DATA_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+process.env.SESSION_SECRET = randomBytes(32).toString("base64");
+delete process.env.BILT_MODE;
 
 const { useDatabase, closeDatabase, q, one } = await import("./db.ts");
 const { inviteLinkFor, redeemInvite, inviteSummary, revokeInviteLink, normalizeInviteCode, inviteUrl } = await import("./invites.ts");
@@ -145,5 +147,44 @@ describe("delete my data", () => {
     assert.equal(result!.removed.inviteSignups, 1);
     assert.equal(result!.removed.inviteLinks, 0);
     assert.equal((await inviteSummary(inviter)).joined, 0);
+  });
+});
+
+describe("API: GET /api/invites and onboarding with ref", () => {
+  test("a classmate signs up through the link and the inviter's count goes up", async () => {
+    const { app } = await import("./app.ts");
+    const client = () => {
+      let cookie = "";
+      return async (path: string, body?: unknown) => {
+        const res = await app.request(`http://campus.test${path}`, {
+          method: body ? "POST" : "GET",
+          headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const set = res.headers.get("set-cookie");
+        if (set) cookie = set.split(";")[0]!;
+        return { status: res.status, body: (await res.json()) as any };
+      };
+    };
+    const inviter = client();
+    assert.equal((await inviter("/api/invites")).status, 401, "needs a session");
+    await inviter("/api/onboarding/start", { displayName: "Testinviter", campus: "nyu", acceptPrivacyNotice: true });
+    const mine = await inviter("/api/invites");
+    assert.equal(mine.status, 200);
+    assert.match(mine.body.code, /^BC-[0-9A-F]{8}$/);
+    assert.equal(mine.body.path, `/join?ref=${mine.body.code}`);
+    assert.equal(mine.body.joined, 0);
+
+    const friend = client();
+    const start = await friend("/api/onboarding/start", { displayName: "Testfriend", campus: "nyu", acceptPrivacyNotice: true, ref: mine.body.code });
+    assert.equal(start.status, 200);
+    assert.equal(start.body.invite, "joined");
+    assert.equal((await inviter("/api/invites")).body.joined, 1);
+
+    const noRef = await client()("/api/onboarding/start", { displayName: "Testplain", campus: "nyu", acceptPrivacyNotice: true });
+    assert.equal(noRef.body.invite, null);
+    const badRef = await client()("/api/onboarding/start", { displayName: "Testbad", campus: "nyu", acceptPrivacyNotice: true, ref: "nope" });
+    assert.equal(badRef.status, 200, "a bad code never blocks onboarding");
+    assert.equal(badRef.body.invite, "unknown_code");
   });
 });

@@ -11,6 +11,7 @@ import partnersJson from "../data/partners.json" with { type: "json" };
 import { WhopWebhookError } from "../whop/webhook.ts";
 import { handleWhopWebhook } from "../whop/store.ts";
 import { deleteMyData } from "./retention.ts";
+import { inviteLinkFor, inviteSummary, redeemInvite } from "./invites.ts";
 import { audit, one, q } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
@@ -200,7 +201,7 @@ app.post("/api/whop/webhook", async (c) => {
 
 // ---------- onboarding ----------
 app.post("/api/onboarding/start", async (c) => {
-  const body = await readJson<{ displayName?: string; campus?: string; acceptPrivacyNotice?: boolean }>(c);
+  const body = await readJson<{ displayName?: string; campus?: string; acceptPrivacyNotice?: boolean; ref?: string }>(c);
   const name = (body.displayName ?? "").trim();
   if (!name || name.length > 40) throw new ApiError(400, "Tell us your first name (up to 40 characters).");
   if (!body.campus || !(body.campus in CAMPUSES)) throw new ApiError(400, "Pick your campus.");
@@ -213,6 +214,8 @@ app.post("/api/onboarding/start", async (c) => {
   const id = row!.id;
   await q("INSERT INTO consents (student_id, type, version) VALUES ($1, 'privacy_notice', $2)", [id, CONSENT_VERSION]);
   await audit(id, "student", "onboarding.start", { campus: body.campus });
+  // Signed up through a classmate's invite link (server/invites.ts). A bad code never blocks onboarding.
+  const invite = body.ref ? await redeemInvite(id, body.ref) : null;
   await setSignedCookie(c, SESSION_COOKIE, id, sessionSecret, {
     httpOnly: true,
     secure: isHttps(c),
@@ -220,7 +223,7 @@ app.post("/api/onboarding/start", async (c) => {
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
-  return c.json({ id });
+  return c.json({ id, invite });
 });
 
 app.use("/api/onboarding/status", requireStudent);
@@ -585,6 +588,16 @@ app.post("/api/concierge", async (c) => {
 });
 
 // ---------- referral and ratings ----------
+// Invite classmates: one share link per student, and how many classmates joined through it (never who).
+app.use("/api/invites", requireStudent);
+app.get("/api/invites", async (c) => {
+  const code = await inviteLinkFor(c.var.studentId);
+  if (!code) throw new ApiError(404, "No such student.");
+  const { joined, joinedAllTime } = await inviteSummary(c.var.studentId);
+  // The app adds the site's address: behind Netlify, the request URL here isn't always the public one.
+  return c.json({ code, path: `/join?ref=${code}`, joined, joinedAllTime });
+});
+
 app.use("/api/referrals", requireStudent);
 app.get("/api/referrals", async (c) => {
   const mine = await q("SELECT code, property, status, points, created_at FROM referrals WHERE student_id = $1 ORDER BY created_at DESC", [c.var.studentId]);

@@ -1,6 +1,6 @@
 // Student onboarding: privacy notice, status question, sample documents, secured card. Every decision is the server's.
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Card, Chip, Screen } from "@/components/ui";
@@ -26,6 +26,9 @@ interface SampleSet {
 const STEPS = ["About you", "Status", "Documents", "Card"];
 
 export default function Onboarding() {
+  // Code from a classmate's invite link (/join?ref=...), recorded by the server when the account is created.
+  const { ref } = useLocalSearchParams<{ ref?: string }>();
+  const [invited, setInvited] = useState(false);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -57,7 +60,8 @@ export default function Onboarding() {
 
   const start = () =>
     run(async () => {
-      await post("/api/onboarding/start", { displayName: name, campus, acceptPrivacyNotice: privacy });
+      const res = await post<{ invite: string | null }>("/api/onboarding/start", { displayName: name, campus, acceptPrivacyNotice: privacy, ref });
+      setInvited(res.invite === "joined");
       invalidate("/api/me");
       setStep(1);
     });
@@ -133,6 +137,7 @@ export default function Onboarding() {
 
       {step === 1 && (
         <View style={{ gap: space.md, marginTop: space.md }}>
+          {invited ? <Text style={[type.small, { color: colors.good }]}>You joined through a classmate's invite link.</Text> : null}
           <Text style={type.title}>What's your citizenship or immigration status?</Text>
           <Text style={type.dim}>This decides which documents you'll use. It never affects your limit.</Text>
           {STATUS_OPTIONS.map((o) => (
