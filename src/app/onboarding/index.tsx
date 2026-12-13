@@ -361,6 +361,12 @@ interface School {
   lon: number;
 }
 
+// When the school search is down, the two sample-partner schools can still be picked.
+const FALLBACK_SCHOOLS: School[] = [
+  { name: "New York University", city: "New York", state: "New York", lat: 40.7295, lon: -73.9965 },
+  { name: "Rutgers University–New Brunswick", city: "New Brunswick", state: "New Jersey", lat: 40.5008, lon: -74.4474 },
+];
+
 /** Search-as-you-type school picker over every U.S. college and university (`/api/schools`, OpenStreetMap). */
 function SchoolSearch({
   query,
@@ -424,12 +430,19 @@ function SchoolSearch({
                   />
                 ))
               ) : (
-                <Row
-                  first
-                  icon={Search}
-                  title={searching ? "Searching…" : failed ? "School search is unavailable" : "No school found"}
-                  detail={searching ? undefined : failed ? "Try again in a minute." : "Try its full name, like New York University."}
-                />
+                <>
+                  <Row
+                    first
+                    icon={Search}
+                    title={searching ? "Searching…" : failed ? "School search is unavailable" : "No school found"}
+                    detail={searching ? undefined : failed ? "Try again in a minute, or pick one of these." : "Try its full name, like New York University."}
+                  />
+                  {failed && !searching
+                    ? FALLBACK_SCHOOLS.map((r) => (
+                        <Row key={r.name} icon={GraduationCap} title={r.name} detail={`${r.city}, ${r.state}`} onPress={() => (onSelect(r), onQuery(""))} />
+                      ))
+                    : null}
+                </>
               )}
             </Card>
           ) : (
