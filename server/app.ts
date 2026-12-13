@@ -816,7 +816,7 @@ async function signIn(c: Context, account: Account, method: "phone" | "email") {
   await setSignedCookie(c, SESSION_COOKIE, account.student_id ?? `${STAFF_PREFIX}${account.id}`, sessionSecret, opts);
   await q("UPDATE accounts SET last_sign_in_at = now() WHERE id = $1", [account.id]);
   await audit(account.student_id, "student", "auth.sign_in", { method });
-  return c.json({ signedIn: true, student: !!account.student_id, admin: isAdminEmail(account.email) });
+  return c.json({ signedIn: true, student: !!account.student_id, admin: !account.student_id && isAdminEmail(account.email) });
 }
 
 app.get("/api/auth/me", async (c) => {
@@ -828,7 +828,7 @@ app.get("/api/auth/me", async (c) => {
       login: a.phone ? `Phone ${maskPhone(a.phone)}` : `Email ${maskEmail(a.email!)}`,
       phone: !!a.phone,
       email: !!a.email,
-      admin: isAdminEmail(a.email),
+      admin: !a.student_id && isAdminEmail(a.email),
     },
   });
 });
@@ -937,7 +937,9 @@ app.post("/api/auth/signout", (c) => {
 // Only for logins whose email is in ADMIN_EMAILS; everyone else gets a 404.
 const requireAdmin = async (c: Context, next: () => Promise<void>) => {
   const a = await currentAccount(c);
-  if (!a || !isAdminEmail(a.email)) throw new ApiError(404, "Not found.");
+  // Admin is only a staff login (no student) for an ADMIN_EMAILS address, created from ADMIN_PASSWORD_HASH: a
+  // student login whose email is later added to the list is not an admin.
+  if (!a || a.student_id || !isAdminEmail(a.email)) throw new ApiError(404, "Not found.");
   await next();
 };
 app.use("/api/admin/*", requireAdmin);

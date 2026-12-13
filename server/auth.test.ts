@@ -153,6 +153,16 @@ test("admin dashboard: 404 for students, numbers and demo data for an allow-list
   assert.equal((await shared("/api/me")).status, 401, "the student's session is replaced, not merged");
   assert.equal((await shared("/api/admin/overview")).status, 200);
 
+  // A student login whose email is added to ADMIN_EMAILS later is still not an admin (F21).
+  const early = browser();
+  await join_(early, "Early bird");
+  assert.equal((await early("/api/auth/email/signup", { email: "later@bilt.test", password: "a student password" })).status, 200);
+  const saved = process.env.ADMIN_EMAILS;
+  process.env.ADMIN_EMAILS = `${saved}, later@bilt.test`;
+  assert.equal((await early("/api/admin/overview")).status, 404);
+  assert.equal((await early("/api/auth/me")).body.account.admin, false);
+  process.env.ADMIN_EMAILS = saved;
+
   // Changing ADMIN_PASSWORD_HASH on Netlify changes the admin password, even after the first sign-in.
   process.env.ADMIN_PASSWORD_HASH = await hashPassword("a rotated admin password");
   assert.equal((await browser()("/api/auth/email/signin", { email: "ops@bilt.test", password: "the admin password" })).status, 401);
