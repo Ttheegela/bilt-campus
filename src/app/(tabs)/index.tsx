@@ -5,6 +5,7 @@ import { useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card, Carousel, Chip, ErrorNote, Screen, SectionHeader, Skeleton, SourceBadge, TallCard } from "@/components/ui";
+import { InviteCard } from "@/components/InviteCard";
 import { imageUrl, liveAvailable, useApi, useLive } from "@/lib/api";
 import type { BiltHome, Deals, Me } from "@/lib/types";
 import { colors, radius, space, type } from "@/lib/theme";
@@ -67,6 +68,7 @@ export default function Home() {
             <Ionicons name="chevron-forward" size={20} color={colors.textDim} />
           </Card>
         ) : null}
+        {signedUp ? <InviteCard style={{ marginTop: space.lg }} /> : null}
 
         <SectionHeader title="Your rent is building credit" subtitle="From your Bilt rent history" right={<SourceBadge source={home.data?.source} />} />
         {home.error ? (

@@ -11,7 +11,17 @@ export interface DeleteResult {
   /** True when a card account was opened, so the CIP record is kept (detached) for 5 years after closing. */
   keptCipRecord: boolean;
   kept: { identityChecks: number; cardDecisions: number; depositPledges: number };
-  removed: { consents: number; passportItems: number; passportShares: number; ratings: number; referrals: number };
+  removed: {
+    consents: number;
+    passportItems: number;
+    passportShares: number;
+    ratings: number;
+    referrals: number;
+    /** The student's own invite links (migration 0003). */
+    inviteLinks: number;
+    /** Signups through those links, plus the record of whose link the student joined through. */
+    inviteSignups: number;
+  };
 }
 
 export interface PurgeResult {

@@ -1,6 +1,6 @@
 # Bilt Campus: data model and retention
 
-Sat Dec 12. Schema: `netlify/database/migrations/0001_init.sql` and `0002_retention_and_disputes.sql`. Rules: `docs/compliance-framework.md`. Not legal advice; this is how the product is designed to fit the rules it cites. Retention periods for Reg B and Reg Z were read on consumerfinance.gov on Dec 12.
+Sat Dec 12. Schema: `netlify/database/migrations/0001_init.sql`, `0002_retention_and_disputes.sql` and `0003_invite_links.sql`. Rules: `docs/compliance-framework.md`. Not legal advice; this is how the product is designed to fit the rules it cites. Retention periods for Reg B and Reg Z were read on consumerfinance.gov on Dec 12.
 
 ## Where the data lives
 - **Netlify Database**: managed Postgres, reached only from server code (`server/`), never from the app in the browser or on the phone.
@@ -19,6 +19,7 @@ Sat Dec 12. Schema: `netlify/database/migrations/0001_init.sql` and `0002_retent
 | Passport shares (`passport_shares`) | Share token, recipient, expiry, revoked date | The student shares per application | Expire; revocable | Until the student deletes their data |
 | Ratings (`ratings`) | Tenant-to-property-manager answers (yes/no or day counts) | Tenants rate managers on repairs and deposit returns | Database allows tenant-to-manager only | Until the student deletes their data |
 | Referrals (`referrals`) | Code, property, status, points | Member-get-member reward paid by Bilt, never by the property manager (NY RPL 442) | No friend's contact details | Until the student deletes their data |
+| Invite links (`invite_links`, `invite_signups`) | One active random code per student (`BC-` + 8 characters, no name); which student joined through which link, and when | Students invite classmates; the reward is a Bilt member-get-member reward, paid by Bilt | The inviter sees a count of classmates who joined, never who; a student joins through one link at most, never their own, and only right after signing up | Until either student deletes their data |
 | Orders (`orders`) | Deal, amount, Bilt Checkout reference, status | Prepaid deals sold through Bilt Checkout | Never a card number; Checkout handles payment | Kept as sales records, with the link to the student removed when they delete their data |
 | Partner deals (`partner_deal_state`) | Partner id, on/off, Whop membership id | Whop Campus Partner webhook | Business data, no personal data | While the partner exists |
 | Audit log (`audit_log`) | Who (student, system, Whop...), what, when, counts and outcomes | Shows what happened without exposing anyone | No personal data in `detail`; tests check this | Kept |
@@ -37,7 +38,7 @@ Sat Dec 12. Schema: `netlify/database/migrations/0001_init.sql` and `0002_retent
 `deleteMyData` in `server/retention.ts` runs one database function, so it happens completely or not at all:
 1. Closes any open secured card.
 2. Keeps, with no link to the student, only what the rules above require: card decisions, the deposit pledge behind them, and the identity record if a card account was opened. Each gets its `retain_until` date.
-3. Deletes everything else: profile, other consents, Rental Passport items and shares, ratings, referrals.
+3. Deletes everything else: profile, other consents, Rental Passport items and shares, ratings, referrals, invite links and the record of whose invite link they used.
 4. Writes one audit entry with counts only.
 
 A scheduled function (`netlify/functions/purge-expired.mts`) runs daily and deletes kept records once `retain_until` has passed, unless they are on legal hold.
