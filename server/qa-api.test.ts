@@ -419,3 +419,53 @@ describe("delete my data through the API", () => {
     assert.equal((await api("/api/me")).status, 200);
   });
 });
+
+describe("any school (#17, F10)", () => {
+  const start = (body: Record<string, unknown>) =>
+    client()("/api/onboarding/start", { body: { displayName: "Schooler", acceptPrivacyNotice: true, ...body } });
+
+  test("a school outside the sample-partner areas is stored with its coordinates and no campus", async () => {
+    const api = client();
+    const r = await api("/api/onboarding/start", {
+      body: { displayName: "Buckeye", acceptPrivacyNotice: true, school: { name: "The Ohio State University", lat: 40.0067, lon: -83.0305 } },
+    });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const row = await one<{ campus: string | null; school_name: string; school_lat: number }>("SELECT campus, school_name, school_lat FROM students WHERE id = $1", [r.body.id]);
+    assert.deepEqual({ ...row }, { campus: null, school_name: "The Ohio State University", school_lat: 40.0067 });
+    const me = (await api("/api/me")).body;
+    assert.equal(me.student.school_name, "The Ohio State University");
+    // The rest of the app works for a student with no sample-partner campus.
+    assert.equal((await api("/api/passport")).status, 200);
+    assert.equal((await api("/api/card/status")).status, 200);
+    assert.equal((await api("/api/invites")).status, 200);
+  });
+
+  test("a school inside a sample-partner area gets that campus", async () => {
+    const r = await start({ school: { name: "New York University", lat: 40.7295, lon: -73.9965 } });
+    assert.equal(r.status, 200);
+    const row = await one<{ campus: string }>("SELECT campus FROM students WHERE id = $1", [r.body.id]);
+    assert.equal(row!.campus, "nyu");
+  });
+
+  test("the older { campus } body still works", async () => {
+    const r = await start({ campus: "rutgers-nb" });
+    assert.equal(r.status, 200);
+    const row = await one<{ school_name: string }>("SELECT school_name FROM students WHERE id = $1", [r.body.id]);
+    assert.equal(row!.school_name, "Rutgers University–New Brunswick");
+  });
+
+  test("a malformed school is a 400, never a 500", async () => {
+    for (const school of [
+      { name: "", lat: 40, lon: -83 },
+      { name: "x".repeat(121), lat: 40, lon: -83 },
+      { name: "Somewhere College", lat: 999, lon: -83 },
+      { name: "Somewhere College", lat: 40, lon: "west" },
+      { name: "Somewhere College" },
+      "Ohio State",
+      null,
+    ]) {
+      const r = await start({ school });
+      assert.equal(r.status, 400, `${JSON.stringify(school)} -> ${r.status} ${JSON.stringify(r.body)}`);
+    }
+  });
+});
