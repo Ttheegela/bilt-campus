@@ -1,7 +1,7 @@
 // Explore: the Bilt home layout. Map header with glass chips, then a bottom sheet with "Your benefits near campus"
 // cards, shortcut photo tiles, an editorial headline, campus partners and restaurants.
 import { router } from "expo-router";
-import { CreditCard, GraduationCap, KeyRound, MessageSquare, Navigation, User, Utensils } from "lucide-react-native";
+import { Circle, CircleCheck, CreditCard, GraduationCap, KeyRound, MessageSquare, Navigation, User, Utensils } from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -41,6 +41,13 @@ export default function Explore() {
   const card = me.data?.card;
   const rentMonths = home.data?.onTimeRentMonths;
   const reporting = !!me.data?.consents.some((c) => c.type === "rent_reporting");
+  // "Start here" checklist for a signed-in student, from what the server already knows about them.
+  const steps = [
+    { title: "Verify your documents", detail: "Passport and I-20, or a U.S. ID", done: !!me.data?.identityChecks.some((k) => k.result === "verified"), go: () => router.push("/onboarding") },
+    { title: "Open your secured card", detail: "Choose a deposit", done: card?.status === "approved", go: () => router.push("/onboarding") },
+    { title: "Turn on rent reporting", detail: "On-time rent builds your credit", done: reporting, go: () => router.push("/home") },
+    { title: "Share your Rental Passport", detail: "When you apply for a place", done: false, go: () => router.push({ pathname: "/home", params: { tab: "passport" } }) },
+  ];
 
   return (
     <Screen
@@ -89,6 +96,21 @@ export default function Explore() {
           }
           subtitle={signedUp ? `Curated for you, ${me.data!.student.display_name}` : "Curated by your concierge"}
         />
+        {signedUp && !steps.slice(0, 3).every((x) => x.done) ? (
+          <OutlinedCard style={{ gap: 4, marginBottom: space.xl, paddingVertical: space.md }}>
+            <Text style={[type.cardTitle, { marginBottom: 4, marginTop: 4 }]}>Start here</Text>
+            {steps.map((st, i) => (
+              <Row
+                key={st.title}
+                first={i === 0}
+                icon={st.done ? CircleCheck : Circle}
+                title={st.title}
+                detail={st.done ? "Done" : st.detail}
+                onPress={st.done ? undefined : st.go}
+              />
+            ))}
+          </OutlinedCard>
+        ) : null}
         {!signedUp && !me.loading ? (
           <OutlinedCard style={{ gap: space.md, marginBottom: space.xl }}>
             <Text style={type.cardTitle}>New here? How Bilt Campus works</Text>
@@ -179,7 +201,7 @@ export default function Explore() {
           </Carousel>
         )}
 
-        <SectionHeader title="Book a table" subtitle={tables.nearYou ? "Restaurants on Bilt near you. Availability is live." : "Restaurants on Bilt. Availability is live."} />
+        <SectionHeader title="Book a table" subtitle={tables.nearYou ? "Restaurants on Bilt near you." : "Restaurants on Bilt."} />
         <Card style={{ paddingVertical: 4 }}>
           {!tables.restaurants
             ? [0, 1, 2].map((i) => <Skeleton key={i} height={44} style={{ marginVertical: 10 }} />)

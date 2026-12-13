@@ -30,14 +30,14 @@ Browser ──HTTPS──► Netlify CDN ──► Netlify Server (Hono) ──�
 
 Two modes:
 - **Recorded** (always on Netlify): Bilt reads come from `fixtures/`, real responses recorded Dec 12 and scrubbed by hand (fake names, ids, balances, payment amounts, credit score; Bilt's private `model_guidance` removed). The public site is read only for Bilt data.
-- **Live** (laptop only): `BILT_MODE=live`. The server calls the Bilt MCP with Tarun's sign-in. Each read has a 4 s timeout and falls back to the recording; answers are cached for 60 s. Measured latency is in `docs/bilt-latency.md` (median 100-870 ms per tool). The app's "Live" switch tries the laptop first and falls back to recorded data if the laptop can't be reached.
+- **Live** (laptop only): `BILT_MODE=live`. The server calls the Bilt MCP with Tarun's sign-in. Each read has a 4 s timeout and falls back to the recording; answers are cached for 60 s. Measured latency is in `docs/bilt-latency.md` (median 100-870 ms per tool). The server decides live or recorded; the app has no Live switch and ships no live token. Member data needs a signed-in student either way.
 
 Bilt is never in the path of a tap: screens render from cache or skeletons, and the LLM is only called when the student opens the concierge.
 
 ## 2. Identity
 
 - **In production** Bilt Campus is a section of the Bilt app, so identity is the Bilt account and its existing login.
-- **Demo, members:** "Continue with Bilt" uses Bilt's OAuth (laptop only, because the hackathon client only allows the localhost callback). Tokens stay in `.bilt/tokens.json` on the laptop (gitignored, mode 0600).
+- **Demo, members:** the laptop server signs in to the Bilt Member MCP once with Tarun's Bilt account (OAuth, localhost callback only), and that one demo account's data is shown to signed-in students, labelled "Demo Bilt account". There is no per-student "Continue with Bilt" yet. Tokens stay in `.bilt/tokens.json` on the laptop (gitignored, mode 0600).
 - **Demo, new students:** a server session in an httpOnly, signed (HMAC-SHA256), `SameSite=Lax` cookie that is `Secure` over HTTPS and lasts 30 days. The cookie holds only a random student id.
 
 ## 3. Schema: what we store
@@ -61,7 +61,7 @@ Source of truth: `netlify/database/migrations/`.
 ### Never stored
 Document images, SSNs, nationality or country of origin on the student, birth dates, home addresses, card numbers, Bilt OAuth tokens (outside the laptop), raw Bilt responses (outside the laptop), or anything the student types into the concierge.
 
-### Planned in migration 0002 (Praveer, database lane)
+### Shipped in migration 0002 (Praveer, database lane)
 Consents and card decisions survive "delete my data" for their legal retention period (foreign keys become `ON DELETE SET NULL` with `retain_until`); disputes get an outcome (`open`, `corrected`, `confirmed`); facts a property manager reports about a tenant move into `rental_passport_items` so the tenant can see and dispute them.
 
 ## 4. Security and privacy controls
@@ -80,7 +80,7 @@ Consents and card decisions survive "delete my data" for their legal retention p
 | Headers | Hono `secureHeaders`; `Cache-Control: no-store` on every API response. |
 | Audit | Every onboarding step, consent, card decision, deletion and webhook writes an audit row without personal data. |
 | Public demo | Banner "eeg/hack prototype, not a Bilt product"; sample documents only, no upload field; Bilt data read only and recorded. |
-| Tests | `npm test`: 44 tests, including API tests against an in-memory Postgres with the real migrations (encryption at rest, no nationality column, delete-my-data, Reg B reasons, Reg Z under-21 rule, Whop signature, Passport share never showing status, redaction, live-data guard). CI runs them on every push. |
+| Tests | `npm test` (about 100 tests), including API tests against an in-memory Postgres with the real migrations (encryption at rest, no nationality column, delete-my-data, Reg B reasons, Reg Z under-21 rule, Whop signature, Passport share never showing status, redaction, live-data guard). CI runs them on every push. |
 
 ## 5. Frameworks
 
@@ -112,7 +112,7 @@ Code decides; the model explains. `server/card-engine.ts` computes limit and eli
 ## 8. What production would need
 - A KYC vendor that reads real passports and I-20s, under the partner bank's CIP and OFAC screening.
 - The partner bank to open the secured card, hold the deposit and furnish rent and card data to bureaus.
-- Bilt APIs that don't exist yet: onboarding without an SSN, opening a secured card, awarding points multipliers, rent-reporting opt-in, listing partner businesses, writing referrals and ratings (see `docs/whats-missing.md`, Ankit).
+- Bilt APIs that don't exist yet: onboarding without an SSN, opening a secured card, awarding points multipliers, rent-reporting opt-in, listing partner businesses, writing referrals and ratings.
 - Key management in a KMS instead of an env variable; scheduled purge of records past `retain_until`.
 
 ## 9. Judge Q&A
@@ -133,7 +133,7 @@ Code decides; the model explains. `server/card-engine.ts` computes limit and eli
 
 **What's simulated?** Document checks, the secured-card deposit and limit, points multipliers at partner businesses, rent-reporting setup, ratings and the Rental Passport. Bilt's MCP has no tools for these yet; that list is our "what's missing" page.
 
-**Can a student delete their data?** Yes, one button. Everything goes, except the CIP record if a card was opened, which the law says to keep 5 years after the account closes.
+**Can a student delete their data?** Yes, one button. Their profile, Rental Passport, shares, referrals and ratings are deleted. Records the law requires (the document check, card decisions and the deposit pledge) are detached from the profile and kept only for their retention period. The audit log keeps the student id and the timeline of actions, with no personal data (issue #18 tracks trimming it).
 
 **How do you handle card numbers?** We don't. Purchases go through Bilt Checkout; our server holds only an order reference.
 

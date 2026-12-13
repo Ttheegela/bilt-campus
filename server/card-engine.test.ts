@@ -5,7 +5,7 @@ import { decideSecuredCard, upgradePath, type CardApplication } from "./card-eng
 const base: CardApplication = {
   depositCents: 500_00,
   isUnder21: false,
-  hasIndependentIncome: false,
+  hasIndependentIncome: true,
   hasCosigner21: false,
   identityVerified: true,
   pledgeAccepted: true,
@@ -17,7 +17,7 @@ test("limit equals deposit and the reasons say why", () => {
   assert.equal(d.status, "approved");
   assert.equal(d.limitCents, 500_00);
   assert.equal(d.reasons[0], "$500 limit = your $500 deposit.");
-  assert.equal(d.reasons[1], "3 on-time rent payments on Bilt so far.");
+  assert.equal(d.reasons[1], "3 on-time rent payments on the demo Bilt account so far.");
 });
 
 test("deposit outside the range is declined with a reason", () => {
@@ -39,8 +39,15 @@ test("unverified identity is declined", () => {
   assert.equal(decideSecuredCard({ ...base, identityVerified: false }).status, "declined");
 });
 
+test("ability to pay is checked at every age (Reg Z 1026.51(a))", () => {
+  const d = decideSecuredCard({ ...base, hasIndependentIncome: false });
+  assert.equal(d.status, "declined");
+  assert.match(d.reasons[0]!, /1026\.51\(a\)/);
+  assert.equal(decideSecuredCard({ ...base, hasIndependentIncome: false, hasCosigner21: true }).status, "approved");
+});
+
 test("under 21 needs own income or a cosigner", () => {
-  assert.equal(decideSecuredCard({ ...base, isUnder21: true }).status, "declined");
+  assert.equal(decideSecuredCard({ ...base, isUnder21: true, hasIndependentIncome: false }).status, "declined");
   assert.equal(decideSecuredCard({ ...base, isUnder21: true, hasIndependentIncome: true }).status, "approved");
   assert.equal(decideSecuredCard({ ...base, isUnder21: true, hasCosigner21: true }).status, "approved");
 });

@@ -69,11 +69,11 @@ test("international student onboards, gets a secured card with reasons, then del
   assert.equal(noPledge.body.status, "declined");
 
   assert.equal((await api("/api/consents", { body: { type: "deposit_pledge", accepted: true } })).status, 200);
-  const card = await api("/api/card/apply", { body: { depositCents: 50000 } });
+  const card = await api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } });
   assert.equal(card.body.status, "approved");
   assert.equal(card.body.limitCents, 50000);
   assert.equal(card.body.reasons[0], "$500 limit = your $500 deposit.");
-  assert.equal(card.body.reasons[1], "8 on-time rent payments on Bilt so far.");
+  assert.equal(card.body.reasons[1], "8 on-time rent payments on the demo Bilt account so far.");
 
   const me = await api("/api/me");
   assert.equal(me.body.identityChecks.length, 2);
@@ -133,8 +133,10 @@ test("referral codes and tenant-to-manager ratings", async () => {
   assert.equal((await api("/api/referrals")).body.referrals.length, 1);
   assert.equal((await api("/api/ratings", { body: { propertyManager: "Raritan Property Co", repairsWithin7Days: "yes" } })).status, 400);
   await api("/api/ratings", { body: { propertyManager: "Raritan Property Co", repairsWithin7Days: true, depositReturnedWithin30Days: false } });
+  // A second rating from the same student replaces the first; totals stay hidden below 5 students.
+  await api("/api/ratings", { body: { propertyManager: "raritan property co", repairsWithin7Days: false, depositReturnedWithin30Days: false } });
   const s = await api("/api/ratings/summary?propertyManager=raritan property co");
-  assert.deepEqual(s.body, { n: 1, repairs: 1, deposit: 0 });
+  assert.deepEqual(s.body, { n: 1, repairs: null, deposit: null });
 });
 
 test("Whop webhook: unsigned is rejected, a signed cancellation hides the partner's deal", async () => {
@@ -199,4 +201,17 @@ test("deals and Bilt reads work in recorded mode", async () => {
   assert.equal(home.body.source, "recorded");
   assert.equal(home.body.onTimeRentMonths, 8);
   assert.equal((await api("/api/bilt/nope")).status, 404);
+});
+
+test("bad input gets a clean 4xx, never a 500 (QA BUG-03, BUG-04, BUG-05)", async () => {
+  const api = client();
+  await api("/api/onboarding/start", { body: { displayName: "Ines", campus: "nyu", acceptPrivacyNotice: true } });
+  for (const depositCents of [-50000, 3_000_000_000, 1e308]) {
+    const r = await api("/api/card/apply", { body: { depositCents, hasIndependentIncome: true } });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.status, "declined");
+  }
+  assert.equal((await api("/api/passport/items/not-a-uuid/dispute", { body: { note: "wrong" } })).status, 404);
+  assert.equal((await api("/api/passport/shares/not-a-uuid", { method: "DELETE" })).status, 404);
+  assert.equal((await api("/api/consents", { body: { type: "x".repeat(40 * 1024) } })).status, 413);
 });

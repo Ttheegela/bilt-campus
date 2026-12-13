@@ -3,6 +3,7 @@ import { Hono, type Context } from "hono";
 import { getContext } from "@netlify/server";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
+import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -82,6 +83,7 @@ app.use("/api/*", async (c, next) => {
 
 app.onError((err, c) => {
   if (err instanceof ApiError) return c.json({ error: err.message }, err.status);
+  if (err instanceof HTTPException) return c.json({ error: err.status === 413 ? "That request is too large." : err.message }, err.status);
   console.error(err);
   return c.json({ error: "Something went wrong on our side." }, 500);
 });
@@ -217,7 +219,15 @@ app.post("/api/whop/webhook", async (c) => {
 
 // ---------- onboarding ----------
 // School search for onboarding (server/schools.ts): any U.S. college or university, with coordinates.
+const schoolSearches = new Map<string, number[]>();
 app.get("/api/schools", async (c) => {
+  const ip = clientIp();
+  if (ip) {
+    const now = Date.now();
+    const recent = (schoolSearches.get(ip) ?? []).filter((t) => now - t < 60_000);
+    if (recent.length >= 60) throw new ApiError(429, "Too many searches. Try again in a minute.");
+    schoolSearches.set(ip, [...recent, now]);
+  }
   try {
     return c.json({ schools: await searchSchools(c.req.query("q") ?? "") });
   } catch {
@@ -226,7 +236,7 @@ app.get("/api/schools", async (c) => {
 });
 
 const startsByIp = new Map<string, number[]>();
-const STARTS_PER_HOUR = 30;
+const STARTS_PER_HOUR = 150; // one venue Wi-Fi shares one address
 app.post("/api/onboarding/start", async (c) => {
   // ponytail: in-memory per instance; a shared store if this ever runs on many instances.
   const ip = clientIp();
@@ -371,7 +381,7 @@ app.post("/api/card/apply", async (c) => {
   }
   await q("INSERT INTO secured_cards (student_id, deposit_cents, limit_cents, status, reasons) VALUES ($1, $2, $3, $4, $5::jsonb)", [
     id,
-    Number.isInteger(decision.depositCents) ? decision.depositCents : 0,
+    Number.isInteger(decision.depositCents) && decision.depositCents >= 0 && decision.depositCents <= 100_000_000 ? decision.depositCents : 0,
     decision.limitCents,
     decision.status,
     JSON.stringify({ reasons: decision.reasons, nextStep: decision.nextStep }),
@@ -403,7 +413,10 @@ app.get("/api/me", async (c) => {
     [id],
   );
   const consents = await q("SELECT type, version, accepted_at FROM consents WHERE student_id = $1 AND withdrawn_at IS NULL", [id]);
-  const card = await one("SELECT deposit_cents, limit_cents, status, reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1", [id]);
+  const card = await one(
+    "SELECT deposit_cents, limit_cents, status, reasons FROM secured_cards WHERE student_id = $1 ORDER BY (status = 'approved') DESC, created_at DESC LIMIT 1",
+    [id],
+  );
   return c.json({
     student,
     identityChecks: checks.map((k) => ({
@@ -460,7 +473,9 @@ app.get("/api/passport", async (c) => {
   return c.json({ items, shares, source: payments.source });
 });
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 app.post("/api/passport/items/:itemId/dispute", async (c) => {
+  if (!UUID.test(c.req.param("itemId"))) throw new ApiError(404, "Item not found.");
   const { note } = await readJson<{ note?: string }>(c);
   const text = (note ?? "").trim();
   if (!text || text.length > 500) throw new ApiError(400, "Tell us what's wrong (up to 500 characters).");
@@ -486,6 +501,7 @@ app.post("/api/passport/shares", async (c) => {
 });
 
 app.delete("/api/passport/shares/:shareId", async (c) => {
+  if (!UUID.test(c.req.param("shareId"))) throw new ApiError(404, "Share not found.");
   const row = await one("UPDATE passport_shares SET revoked_at = now() WHERE id = $1 AND student_id = $2 RETURNING id", [
     c.req.param("shareId"),
     c.var.studentId,
@@ -719,7 +735,8 @@ app.post("/api/referrals", async (c) => {
   return c.json(row);
 });
 
-// Tenant -> property manager only: yes/no answers, no free text.
+// Tenant -> property manager only: yes/no answers, no free text. One rating per student per manager.
+const RATING_MIN_SHOWN = 5;
 app.use("/api/ratings", requireStudent);
 app.post("/api/ratings", async (c) => {
   const b = await readJson<{ propertyManager?: string; repairsWithin7Days?: boolean; depositReturnedWithin30Days?: boolean }>(c);
@@ -727,11 +744,15 @@ app.post("/api/ratings", async (c) => {
   if (!pm || pm.length > 80) throw new ApiError(400, "Name the property manager (up to 80 characters).");
   if (typeof b.repairsWithin7Days !== "boolean" || typeof b.depositReturnedWithin30Days !== "boolean")
     throw new ApiError(400, "Answer both questions.");
-  await q("INSERT INTO ratings (student_id, direction, property_manager, answers) VALUES ($1, 'tenant_to_manager', $2, $3::jsonb)", [
-    c.var.studentId,
-    pm,
-    JSON.stringify({ repairsWithin7Days: b.repairsWithin7Days, depositReturnedWithin30Days: b.depositReturnedWithin30Days }),
-  ]);
+  const answers = JSON.stringify({ repairsWithin7Days: b.repairsWithin7Days, depositReturnedWithin30Days: b.depositReturnedWithin30Days });
+  // ponytail: update-then-insert; a unique index (issue #18) makes this race-proof.
+  const updated = await one(
+    "UPDATE ratings SET answers = $3::jsonb WHERE student_id = $1 AND direction = 'tenant_to_manager' AND lower(property_manager) = lower($2) RETURNING id",
+    [c.var.studentId, pm, answers],
+  );
+  if (!updated) {
+    await q("INSERT INTO ratings (student_id, direction, property_manager, answers) VALUES ($1, 'tenant_to_manager', $2, $3::jsonb)", [c.var.studentId, pm, answers]);
+  }
   await audit(c.var.studentId, "student", "rating.create", {});
   return c.json({ ok: true });
 });
@@ -746,6 +767,8 @@ app.get("/api/ratings/summary", async (c) => {
      FROM ratings WHERE direction = 'tenant_to_manager' AND lower(property_manager) = lower($1)`,
     [pm],
   );
+  // Too few answers to be fair or anonymous: show only the count.
+  if (row.n < RATING_MIN_SHOWN) return c.json({ n: row.n, repairs: null, deposit: null });
   return c.json(row);
 });
 

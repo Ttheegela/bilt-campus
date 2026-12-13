@@ -324,7 +324,7 @@ export default function Onboarding() {
             <Text style={type.cardTitle}>Ability to pay</Text>
             <Checkbox checked={income} onToggle={() => setIncome(!income)} label="I have my own income or savings" detail="Campus job, stipend or savings" />
             <Checkbox checked={cosigner} onToggle={() => setCosigner(!cosigner)} label="I have a cosigner aged 21 or older" />
-            <Text style={type.small}>If you're under 21, the law requires one of these.</Text>
+            <Text style={type.small}>The bank has to check you can pay, so tick at least one.</Text>
           </OutlinedCard>
         </View>
       )}

@@ -62,6 +62,12 @@ export function decideSecuredCard(a: CardApplication): CardDecision {
       "Add a campus job, scholarship stipend or savings, or add a cosigner.",
     );
   }
+  if (!a.hasIndependentIncome && !a.hasCosigner21) {
+    return declined(
+      ["A card needs your own income or assets, or a cosigner, so the bank can check you can pay (Reg Z 1026.51(a))."],
+      "Add a campus job, scholarship stipend or savings, or add a cosigner.",
+    );
+  }
 
   const rent = a.onTimeRentPayments;
   return {
@@ -71,7 +77,7 @@ export function decideSecuredCard(a: CardApplication): CardDecision {
     reasons: [
       `${usd(a.depositCents)} limit = your ${usd(a.depositCents)} deposit.`,
       rent > 0
-        ? `${rent} on-time rent payment${rent === 1 ? "" : "s"} on Bilt so far.`
+        ? `${rent} on-time rent payment${rent === 1 ? "" : "s"} on the demo Bilt account so far.`
         : "No rent payments on Bilt yet; rent you pay through Bilt will count.",
       ...(a.isUnder21
         ? [a.hasIndependentIncome ? "Under 21: approved on your own income or assets." : "Under 21: approved with your cosigner."]
