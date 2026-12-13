@@ -651,8 +651,23 @@ app.post("/api/concierge", async (c) => {
       return r;
     };
     const none = Promise.resolve(undefined);
-    const studentRow = studentId ? one<{ campus: Campus | null; bilt_member: boolean }>("SELECT campus, bilt_member FROM students WHERE id = $1", [studentId]) : none;
-    // The database and Bilt reads run together; only the restaurant search waits for the student's campus.
+    const studentRow = studentId
+      ? one<{ campus: Campus | null; bilt_member: boolean; school_name: string | null; school_lat: number | null; school_lon: number | null }>(
+          "SELECT campus, bilt_member, school_name, school_lat, school_lon FROM students WHERE id = $1",
+          [studentId],
+        )
+      : none;
+    // Restaurants on Bilt near the student's school. A sample-partner area (NYU, Rutgers) uses its campus search; any
+    // other school searches at its coordinates, and the recording (which only has the two campuses) gives nothing.
+    // A visitor without a session sees the NYU demo.
+    const nearSchool = async (st: Awaited<typeof studentRow>, query?: string) => {
+      const area = studentId ? (st?.campus ?? null) : "nyu";
+      if (area) return searchRestaurants(area, query);
+      if (st?.school_lat == null || st.school_lon == null) return { source: "recorded", ms: 0, data: { merchants: [] } };
+      const r = await searchRestaurantsNear({ lat: st.school_lat, lon: st.school_lon }, "nyu", query);
+      return r.near === "you" ? r : { ...r, data: { merchants: [] } };
+    };
+    // The database and Bilt reads run together; only the restaurant search waits for the student's school.
     const [student, card, reporting, invites, housing, state, payments, offers, loyalty, score, restaurants] = await Promise.all([
       studentRow,
       studentId
@@ -674,17 +689,18 @@ app.post("/api/concierge", async (c) => {
       timed("get_offers", readTool("get_offers")),
       timed("get_loyalty_user", readTool("get_loyalty_user")),
       timed("get_user_credit_score", readTool("get_user_credit_score")),
-      studentRow.then((st) => timed("omnisearch", searchRestaurants(st?.campus ?? "nyu"))),
+      studentRow.then((st) => timed("omnisearch", nearSchool(st))),
     ]);
-    const campus: Campus = student?.campus ?? "nyu";
+    const campus: Campus | null = studentId ? (student?.campus ?? null) : "nyu"; // sample-partner area, if any
     const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
 
     modelAsked = true;
     const { answer, cards } = await askConcierge(
       {
         signedIn: !!studentId,
-        campus: CAMPUSES[campus].label,
-        campusArea: campus === "nyu" ? "Washington Square, Greenwich Village, Manhattan" : "College Ave, New Brunswick, New Jersey",
+        campus: student?.school_name ?? (campus ? CAMPUSES[campus].label : "not set"),
+        campusArea: campus === "nyu" ? "Washington Square, Greenwich Village, Manhattan" : campus === "rutgers-nb" ? "College Ave, New Brunswick, New Jersey" : undefined,
+        partnerArea: campus ?? undefined,
         today: new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" }),
         cardStatus: card ? `${card.status}${card.status === "approved" ? `, limit ${usd(card.limit_cents)}` : ""}` : undefined,
         cardReasons: card?.reasons.reasons ?? [],
@@ -703,7 +719,7 @@ app.post("/api/concierge", async (c) => {
         biltMember: student?.bilt_member,
         invitesJoined: invites?.joined,
         housingReferrals: housing,
-        partnerDeals: (partnersJson as Partner[]).filter((p) => p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary} (${p.deal.terms})`),
+        partnerDeals: (partnersJson as Partner[]).filter((p) => campus && p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary} (${p.deal.terms})`),
         restaurants: restaurants.data.merchants.slice(0, 6).map((m) => `${m.name} (${m.description ?? "restaurant"}, id ${m.merchant_catalog_id})`),
         perks: offers.data.cardholder.offers.map((o) => `${o.benefit_title}: ${o.benefit_description}${o.default_link ? ` More: ${o.default_link}` : ""}`),
       },
@@ -721,7 +737,7 @@ app.post("/api/concierge", async (c) => {
           return body;
         },
         findRestaurants: async (query) =>
-          (await searchRestaurants(campus, query)).data.merchants.map((m) => ({
+          (await nearSchool(student, query)).data.merchants.map((m) => ({
             id: m.merchant_catalog_id,
             name: m.name,
             description: m.description,
