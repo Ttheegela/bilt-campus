@@ -589,7 +589,8 @@ function Result({ decision, invited, onFix, onDone }: { decision: CardDecision; 
           <View>
             <Text style={[type.title, { marginBottom: space.md }]}>What's next?</Text>
             <View style={{ gap: 10 }}>
-              <Row first icon={KeyRound} title="Report your rent" detail="Turn on-time rent into credit history" onPress={() => router.replace("/home")} />
+              <Row first icon={Lock} title="Save your login" detail="Sign in on another device with your phone or email" onPress={() => router.push("/signin")} />
+              <Row icon={KeyRound} title="Report your rent" detail="Turn on-time rent into credit history" onPress={() => router.replace("/home")} />
               <Row icon={TicketPercent} title="Find deals near campus" detail="2x or 3x points at partners" onPress={() => router.replace("/deals")} />
               <Row icon={Users} title="Invite classmates" detail={invited ? "You joined with a classmate's link" : "Share your link"} onPress={() => router.replace({ pathname: "/points", params: { tab: "refer" } })} />
             </View>

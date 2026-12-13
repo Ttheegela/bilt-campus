@@ -34,6 +34,8 @@ function browser() {
       headers: { "content-type": "application/json", cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+    // Netlify's function runtime keeps only one Set-Cookie per response, so no route may send two.
+    assert.ok(res.headers.getSetCookie().length <= 1, `${path} sent ${res.headers.getSetCookie().length} cookies`);
     for (const set of res.headers.getSetCookie()) {
       const [pair] = set.split(";");
       const [k, ...v] = pair!.split("=");
@@ -82,6 +84,14 @@ test("phone: save the login on one device, sign in with a code on another, same 
   assert.ok(!audit.includes("555"), "no phone number in the audit log");
 });
 
+test("phone: only fictional 555-01xx numbers while the code is shown on screen", async () => {
+  const b = browser();
+  await join_(b, "Victim");
+  assert.equal((await b("/api/auth/phone/start", { phone: "+1 212 555 1234" })).status, 400, "a real-looking number gets no code");
+  assert.equal((await b("/api/auth/phone/start", { phone: "(917) 867-5309" })).status, 400);
+  assert.equal((await b("/api/auth/phone/verify", { phone: "+1 212 555 1234", code: "123456" })).status, 400);
+});
+
 test("phone: wrong codes are counted, and the sixth try is refused", async () => {
   const b = browser();
   await join_(b, "Tomas");
@@ -93,7 +103,7 @@ test("phone: wrong codes are counted, and the sixth try is refused", async () =>
 test("email: save a login, sign in elsewhere, wrong password and duplicates refused", async () => {
   const b = browser();
   await join_(b, "Grace");
-  assert.equal((await b("/api/auth/email/signup", { email: "grace@nyu.test", password: "short" })).status, 400);
+  assert.equal((await b("/api/auth/email/signup", { email: "grace@nyu.test", password: "ninechars" })).status, 400, "10 characters minimum");
   assert.equal((await b("/api/auth/email/signup", { email: "Grace@NYU.test", password: "long enough pw" })).status, 200);
   assert.equal((await browser()("/api/auth/email/signup", { email: "grace@nyu.test", password: "long enough pw" })).status, 409);
 
@@ -119,10 +129,22 @@ test("admin dashboard: 404 for students, numbers and demo data for an allow-list
   const student = browser();
   await join_(student, "Noor");
   assert.equal((await student("/api/admin/overview")).status, 404);
-  assert.equal((await browser()("/api/auth/email/signup", { email: "intruder@bilt.test", password: "long enough pw" })).status, 400, "no staff login without the allow-list");
+  assert.equal((await browser()("/api/auth/email/signup", { email: "intruder@bilt.test", password: "long enough pw" })).status, 400, "no login without a student");
 
+  // An admin email can never self-register, with or without a session.
+  assert.equal((await browser()("/api/auth/email/signup", { email: "ops@bilt.test", password: "a strong password" })).status, 403);
+  assert.equal((await student("/api/auth/email/signup", { email: "SECOND@bilt.test", password: "a strong password" })).status, 403);
+  assert.equal((await student("/api/admin/overview")).status, 404);
+
+  // The admin login comes from ADMIN_PASSWORD_HASH on the server.
   const ops = browser();
-  assert.equal((await ops("/api/auth/email/signup", { email: "ops@bilt.test", password: "a strong password" })).status, 200);
+  assert.equal((await ops("/api/auth/email/signin", { email: "ops@bilt.test", password: "the admin password" })).status, 401, "no hash set: no admin");
+  process.env.ADMIN_PASSWORD_HASH = await hashPassword("the admin password");
+  assert.equal((await ops("/api/auth/email/signin", { email: "ops@bilt.test", password: "a wrong password" })).status, 401);
+  const signedIn = await ops("/api/auth/email/signin", { email: "ops@bilt.test", password: "the admin password" });
+  assert.equal(signedIn.status, 200);
+  assert.equal(signedIn.body.admin, true);
+  assert.equal((await browser()("/api/auth/email/signin", { email: "ops@bilt.test", password: "the admin password" })).status, 200, "the staff login was created and works again");
   const empty = await ops("/api/admin/overview");
   assert.equal(empty.status, 200);
 
@@ -137,6 +159,7 @@ test("admin dashboard: 404 for students, numbers and demo data for an allow-list
   assert.ok(o.bySchool.some((r: any) => r.school === "UCLA"));
   assert.ok(o.accounts.every((a: any) => !/\+1\d{10}|@/.test(a.login) || a.login.includes("•")), "logins are masked");
   assert.equal(JSON.stringify(o).includes("student_visa"), false, "no immigration status on the dashboard");
+  assert.ok((await q("SELECT 1 FROM audit_log WHERE action = 'admin.view'")).length >= 2, "admin views are audited");
 
   // A demo student signs in with their fictional number.
   const maya = browser();

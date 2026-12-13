@@ -34,6 +34,7 @@ const STATUSES = ["us_citizen", "permanent_resident", "student_visa", "other"] a
 const CONSENT_TYPES = ["privacy_notice", "rent_reporting", "deposit_pledge"] as const;
 export const CONSENT_VERSION = "2026-12-12";
 const SESSION_COOKIE = "bc_session";
+const STAFF_PREFIX = "a:"; // bc_session value for a staff login with no student (sign-in section)
 
 const sessionSecret = (() => {
   const s = process.env.SESSION_SECRET;
@@ -43,8 +44,8 @@ const sessionSecret = (() => {
 })();
 
 export class ApiError extends Error {
-  status: 400 | 401 | 404 | 409 | 429 | 502;
-  constructor(status: 400 | 401 | 404 | 409 | 429 | 502, message: string) {
+  status: 400 | 401 | 403 | 404 | 409 | 429 | 502;
+  constructor(status: 400 | 401 | 403 | 404 | 409 | 429 | 502, message: string) {
     super(message);
     this.status = status;
   }
@@ -104,7 +105,7 @@ function isHttps(c: Context) {
 
 async function currentStudent(c: Context): Promise<string | undefined> {
   const id = await getSignedCookie(c, sessionSecret, SESSION_COOKIE);
-  if (!id) return undefined;
+  if (!id || id.startsWith(STAFF_PREFIX)) return undefined; // a staff session has no student
   const row = await one<{ id: string }>("SELECT id FROM students WHERE id = $1", [id]);
   return row?.id;
 }
@@ -793,7 +794,8 @@ app.post("/api/concierge/handoff", async (c) => {
 // Phone number and a one-time code, the way Bilt signs members in, or email and a password. A login belongs to one
 // student; signing up attaches it to the student this browser already has, so nothing done before is lost. Staff
 // (ADMIN_EMAILS) can have an email login with no student. Sign-in sets a fresh session cookie for that student.
-const ACCOUNT_COOKIE = "bc_account";
+// One cookie only: Netlify's function runtime keeps just one Set-Cookie per response. bc_session holds the student
+// id, or "a:<account id>" for a staff login with no student; the login is found from either.
 const authHits = new Map<string, number[]>();
 function authLimit(key: string, max: number) {
   const now = Date.now();
@@ -803,14 +805,15 @@ function authLimit(key: string, max: number) {
 }
 type Account = { id: string; student_id: string | null; phone: string | null; email: string | null };
 async function currentAccount(c: Context): Promise<Account | undefined> {
-  const id = await getSignedCookie(c, sessionSecret, ACCOUNT_COOKIE);
-  return id ? one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE id = $1", [id]) : undefined;
+  const id = await getSignedCookie(c, sessionSecret, SESSION_COOKIE);
+  if (!id) return undefined;
+  return id.startsWith(STAFF_PREFIX)
+    ? one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE id = $1 AND student_id IS NULL", [id.slice(STAFF_PREFIX.length)])
+    : one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE student_id = $1", [id]);
 }
 async function signIn(c: Context, account: Account, method: "phone" | "email") {
   const opts = { httpOnly: true, secure: isHttps(c), sameSite: "Lax" as const, path: "/", maxAge: 60 * 60 * 24 * 30 };
-  await setSignedCookie(c, ACCOUNT_COOKIE, account.id, sessionSecret, opts);
-  if (account.student_id) await setSignedCookie(c, SESSION_COOKIE, account.student_id, sessionSecret, opts);
-  else deleteCookie(c, SESSION_COOKIE, { path: "/" });
+  await setSignedCookie(c, SESSION_COOKIE, account.student_id ?? `${STAFF_PREFIX}${account.id}`, sessionSecret, opts);
   await q("UPDATE accounts SET last_sign_in_at = now() WHERE id = $1", [account.id]);
   await audit(account.student_id, "student", "auth.sign_in", { method });
   return c.json({ signedIn: true, student: !!account.student_id, admin: isAdminEmail(account.email) });
@@ -830,11 +833,20 @@ app.get("/api/auth/me", async (c) => {
   });
 });
 
-// Step 1: a six-digit code for the phone. Prototype: no SMS is sent; the code comes back so the demo can show it.
-app.post("/api/auth/phone/start", async (c) => {
-  const { phone: raw } = await readJson<{ phone?: string }>(c);
+// Step 1: a six-digit code for the phone. Prototype: no SMS is sent and the code comes back so the demo can show it,
+// so a code proves nothing about who holds the number. Phone sign-in therefore takes only the fictional 555-0100 to
+// 555-0199 demo numbers: a real number can never be saved, so no real student's login can be taken this way.
+// Email and password is the real way in until an SMS provider sends the code instead.
+const DEMO_PHONE = /^\+1[2-9]\d{2}55501\d{2}$/;
+const demoPhone = (raw: unknown) => {
   const phone = normalizePhone(raw);
   if (!phone) throw new ApiError(400, "Enter a U.S. mobile number.");
+  if (!DEMO_PHONE.test(phone)) throw new ApiError(400, "In this prototype, use a demo number from 555-0100 to 555-0199, or sign in with email.");
+  return phone;
+};
+app.post("/api/auth/phone/start", async (c) => {
+  const { phone: raw } = await readJson<{ phone?: string }>(c);
+  const phone = demoPhone(raw);
   authLimit(`code-ip:${clientIp() ?? "anon"}`, 20);
   authLimit(`code-phone:${phone}`, 5);
   const code = newCode();
@@ -843,15 +855,16 @@ app.post("/api/auth/phone/start", async (c) => {
      ON CONFLICT (phone) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at, attempts = 0`,
     [phone, hashCode(sessionSecret, phone, code)],
   );
+  await q("DELETE FROM otp_codes WHERE expires_at < now()"); // an unused code doesn't keep a phone number around
   return c.json({ sent: true, demoCode: code });
 });
 
 // Step 2: the code. Signs in the student with this number, or saves this number as the current student's login.
 app.post("/api/auth/phone/verify", async (c) => {
   const b = await readJson<{ phone?: string; code?: string }>(c);
-  const phone = normalizePhone(b.phone);
+  const phone = demoPhone(b.phone);
   const code = (b.code ?? "").replace(/\D/g, "");
-  if (!phone || code.length !== 6) throw new ApiError(400, "Enter the 6-digit code.");
+  if (code.length !== 6) throw new ApiError(400, "Enter the 6-digit code.");
   authLimit(`verify-ip:${clientIp() ?? "anon"}`, 40);
   const otp = await one<{ code_hash: string; expired: boolean; attempts: number }>(
     "SELECT code_hash, expires_at < now() AS expired, attempts FROM otp_codes WHERE phone = $1",
@@ -881,17 +894,19 @@ app.post("/api/auth/email/signup", async (c) => {
   const email = normalizeEmail(b.email);
   const password = typeof b.password === "string" ? b.password : "";
   if (!email) throw new ApiError(400, "Enter a valid email.");
-  if (password.length < 8 || password.length > 128) throw new ApiError(400, "Use a password of 8 to 128 characters.");
+  if (password.length < 10 || password.length > 128) throw new ApiError(400, "Use a password of 10 to 128 characters.");
+  // Staff logins are never self-registered: an admin email signs in with ADMIN_PASSWORD_HASH (see /email/signin).
+  if (isAdminEmail(email)) throw new ApiError(403, "Staff logins are set up by the team.");
   authLimit(`signup-ip:${clientIp() ?? "anon"}`, 10);
   if (await one("SELECT 1 FROM accounts WHERE email = $1", [email])) throw new ApiError(409, "That email already has a login. Sign in instead.");
   const studentId = await currentStudent(c);
-  if (!studentId && !isAdminEmail(email)) throw new ApiError(400, "Join as a student first, then save your login.");
+  if (!studentId) throw new ApiError(400, "Join as a student first, then save your login.");
   const hash = await hashPassword(password);
   const mine = studentId ? await one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE student_id = $1", [studentId]) : undefined;
   if (mine?.email) throw new ApiError(409, "You already have an email login.");
   const account = mine
     ? await one<Account>("UPDATE accounts SET email = $2, password_hash = $3 WHERE id = $1 RETURNING id, student_id, phone, email", [mine.id, email, hash])
-    : await one<Account>("INSERT INTO accounts (student_id, email, password_hash) VALUES ($1, $2, $3) RETURNING id, student_id, phone, email", [studentId ?? null, email, hash]);
+    : await one<Account>("INSERT INTO accounts (student_id, email, password_hash) VALUES ($1, $2, $3) RETURNING id, student_id, phone, email", [studentId, email, hash]);
   return signIn(c, account!, "email");
 });
 
@@ -900,14 +915,18 @@ app.post("/api/auth/email/signin", async (c) => {
   const email = normalizeEmail(b.email);
   const password = typeof b.password === "string" ? b.password : "";
   authLimit(`signin-ip:${clientIp() ?? "anon"}`, 20);
+  if (email) authLimit(`signin-email:${email}`, 10);
   const a = email ? await one<Account & { password_hash: string | null }>("SELECT id, student_id, phone, email, password_hash FROM accounts WHERE email = $1", [email]) : undefined;
-  const ok = await verifyPassword(password, a?.password_hash ?? DUMMY_HASH);
-  if (!a || !ok) throw new ApiError(401, "Wrong email or password.");
-  return signIn(c, a, "email");
+  // The first admin sign-in checks ADMIN_PASSWORD_HASH (a scrypt string set on Netlify; make one with
+  // `node scripts/hash-password.mjs`) and then creates the staff login with that hash.
+  const adminHash = !a && isAdminEmail(email) ? process.env.ADMIN_PASSWORD_HASH?.trim() : undefined;
+  const ok = await verifyPassword(password, a?.password_hash ?? adminHash ?? DUMMY_HASH);
+  if (!ok || (!a && !adminHash)) throw new ApiError(401, "Wrong email or password.");
+  const account = a ?? (await one<Account>("INSERT INTO accounts (email, password_hash) VALUES ($1, $2) RETURNING id, student_id, phone, email", [email, adminHash]))!;
+  return signIn(c, account, "email");
 });
 
 app.post("/api/auth/signout", (c) => {
-  deleteCookie(c, ACCOUNT_COOKIE, { path: "/" });
   deleteCookie(c, SESSION_COOKIE, { path: "/" });
   return c.json({ signedOut: true });
 });
@@ -921,6 +940,7 @@ const requireAdmin = async (c: Context, next: () => Promise<void>) => {
 };
 app.use("/api/admin/*", requireAdmin);
 app.get("/api/admin/overview", async (c) => {
+  await audit(null, "system", "admin.view", {});
   const [overview, card] = await Promise.all([adminOverview(), readTool("get_bilt_card_account_summary")]);
   const b = card.data;
   return c.json({
@@ -930,7 +950,10 @@ app.get("/api/admin/overview", async (c) => {
     generatedAt: new Date().toISOString(),
   });
 });
-app.post("/api/admin/demo-data", async (c) => c.json(await loadDemoData(CONSENT_VERSION)));
+app.post("/api/admin/demo-data", async (c) => {
+  await audit(null, "system", "admin.demo_data", {});
+  return c.json(await loadDemoData(CONSENT_VERSION));
+});
 
 // ---------- referral and ratings ----------
 // Invite classmates: one share link per student, and how many classmates joined through it (never who).
