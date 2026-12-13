@@ -3,6 +3,8 @@
 // in free text; the UI asks students not to type personal details. Upgrade path: a PII detection service.
 const RULES: [RegExp, string][] = [
   [/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]"],
+  // "I'm Priya", "my name is Priya Shah": a capitalized name right after a self-introduction.
+  [/\b(I'm|I am|my name is|this is|call me)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?/g, "$1 [name]"],
   [/\b\d{3}-\d{2}-\d{4}\b/g, "[ssn]"],
   [/\bN\d{10}\b/gi, "[sevis-id]"],
   [/\b(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})\b/g, "[date]"],

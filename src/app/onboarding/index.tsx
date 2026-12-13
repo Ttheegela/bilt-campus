@@ -38,7 +38,7 @@ import { colors, radius, space, TAP, type } from "@/lib/theme";
 
 type Status = "us_citizen" | "permanent_resident" | "student_visa" | "other";
 const STATUS_OPTIONS: { value: Status; label: string; detail: string; icon: LucideIcon }[] = [
-  { value: "student_visa", label: "Passport and I-20 or DS-2019", detail: "F-1 students use an I-20; J-1 students a DS-2019.", icon: Globe },
+  { value: "student_visa", label: "Passport and I-20", detail: "On an F-1 student visa. J-1 (DS-2019) support is coming.", icon: Globe },
   { value: "us_citizen", label: "U.S. driver's license or passport", detail: "U.S. citizen", icon: IdCard },
   { value: "permanent_resident", label: "Green card", detail: "Permanent resident", icon: BookUser },
   { value: "other", label: "Something else", detail: "We'll show you what works.", icon: Users },
@@ -479,7 +479,7 @@ function Intro({ onStart, onClose, invitedBy }: { onStart: () => void; onClose: 
           <Text style={type.cardTitle}>What you'll need</Text>
           <FeatureBox
             items={[
-              { icon: BookUser, text: "F-1 students: passport and I-20. J-1 students: passport and DS-2019." },
+              { icon: BookUser, text: "F-1 students: passport and I-20 (J-1 support is coming)" },
               { icon: IdCard, text: "U.S. students: a driver's license or passport" },
               { icon: Lock, text: "A deposit from $200 to $2,000. It becomes your card limit." },
             ]}

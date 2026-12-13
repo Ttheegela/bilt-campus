@@ -15,6 +15,9 @@ test("redacts identifiers before text leaves the server", () => {
   assert.equal(redact("license S00000000000000"), "license [document-number]");
   assert.equal(redact("acct 000123456789"), "acct [number]");
   for (const dob of ["2004-08-12", "08/12/2004"]) assert.equal(redact(`born ${dob}`), "born [date]");
+  // QA BUG-15: self-introduced names.
+  assert.equal(redact("I'm Priya, new at NYU"), "I'm [name], new at NYU");
+  assert.equal(redact("Hi, my name is Priya Shah."), "Hi, my name is [name].");
 });
 
 test("the concierge prompt carries facts and the redacted question only", () => {
