@@ -15,7 +15,6 @@ import { photos } from "@/lib/photos";
 import type { BiltHome, Deals, Me } from "@/lib/types";
 import { colors, radius, space, type } from "@/lib/theme";
 
-const CAMPUS = { nyu: { label: "NYU", area: "Washington Square" }, "rutgers-nb": { label: "Rutgers", area: "College Ave" } } as const;
 
 
 export default function Explore() {
@@ -80,7 +79,7 @@ export default function Explore() {
             showingYou && !nearest
               ? "Your benefits near you"
               : signedUp
-                ? `Your benefits near ${CAMPUS[campus].area}`
+                ? "Your benefits"
                 : "Bilt for students"
           }
           subtitle={signedUp ? `Curated for you, ${me.data!.student.display_name}` : "Curated by your concierge"}
@@ -152,7 +151,7 @@ export default function Explore() {
                 key={p.id}
                 icon={Utensils}
                 title={p.name}
-                body={`${p.deal.summary}. ${p.area}.`}
+                body={`${p.deal.summary}.`}
                 photo={p.image ? imageUrl(p.image) : undefined}
                 tag="Sample partner"
                 onPress={() => router.push("/deals")}

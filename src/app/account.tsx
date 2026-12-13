@@ -11,7 +11,6 @@ import { useApi } from "@/lib/api";
 import type { BiltHome, Me } from "@/lib/types";
 import { colors, radius, space, type } from "@/lib/theme";
 
-const CAMPUS: Record<string, string> = { nyu: "NYU, Washington Square", "rutgers-nb": "Rutgers, New Brunswick" };
 
 export default function Account() {
   const insets = useSafeAreaInsets();
@@ -45,9 +44,9 @@ export default function Account() {
 
       <Pressable onPress={() => go(me.data ? "/home" : "/onboarding")} style={({ pressed }) => [styles.wide, pressed && { opacity: 0.9 }]} accessibilityRole="button">
         <TileHead icon={<GraduationCap size={22} color={colors.text} strokeWidth={1.8} />} />
-        <Text style={[type.small, { color: colors.text }]}>Your Campus</Text>
+        <Text style={[type.small, { color: colors.text }]}>You</Text>
         <Text style={[type.body, { color: colors.textDim }]}>
-          {me.data ? (me.data.student.campus ? CAMPUS[me.data.student.campus] : "Not a student") : "Join Bilt Campus"}
+          {me.data ? (me.data.student.is_student === false ? "Not a student" : "Student") : "Join Bilt Campus"}
         </Text>
       </Pressable>
 
