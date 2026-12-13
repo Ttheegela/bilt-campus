@@ -44,6 +44,7 @@ const call = async (path, body, headers = {}) => {
   return res.json();
 };
 
+const runStart = new Date(Date.now() - 2000); // the "anon" session repeats across runs, so only look at this run
 const asked = [];
 // 1. Signed out, with personal data in the question.
 // As app.ts does: an HMAC of the student id, or of the socket IP for a visitor ("anon" here, outside Netlify).
@@ -79,9 +80,11 @@ for (const a of asked) {
   for (let i = 0; i < 20 && !obs.length; i++) {
     await new Promise((r) => setTimeout(r, 3000)); // Langfuse ingests asynchronously
     const url = `${host}/api/public/v2/observations?fields=core,basic,usage,io&fromStartTime=${since}&toStartTime=${new Date().toISOString()}&limit=100`;
-    const all = (await (await fetch(url, { headers: auth })).json()).data ?? [];
+    const all = ((await (await fetch(url, { headers: auth })).json()).data ?? []).filter((o) => new Date(o.startTime) >= runStart);
     const root = all.find((o) => o.name === "concierge" && o.sessionId === a.session);
-    if (root) obs = all.filter((o) => o.traceId === root.traceId);
+    const found = root ? all.filter((o) => o.traceId === root.traceId) : [];
+    // Input and output can land a few seconds after the observation itself.
+    if (found.some((o) => o.type === "GENERATION" && o.input)) obs = found;
   }
   console.log(`\n== ${a.who}: ${obs.length ? `trace ${obs[0].traceId}, session ${a.session}` : "NO TRACE FOUND"}`);
   if (!obs.length) {

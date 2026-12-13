@@ -1,6 +1,6 @@
 # QA bug list
 
-Found on branch `qa/tests` against main at `4aa8bf0`; statuses checked against main at `c76ccb6`. Each bug has a test in `server/qa-*.test.ts` marked
+Found on branch `qa/tests` against main at `4aa8bf0`; statuses checked against main at `b87e86f`. Each bug has a test in `server/qa-*.test.ts` marked
 `todo: "BUG-NN ..."`, so the suite stays green while the bug is open. When a fix lands, remove the `todo` and
 the test has to pass.
 
@@ -23,7 +23,7 @@ Status values: **open** (sent to the developer session), **fixed** (test passes 
 | BUG-12 | Medium | Privacy (UI) | After "Delete my data", Explore kept showing the deleted student ("Curated for you, Jordan", documents and card Done). `useApi` kept stale data on a 401 while the tab stayed mounted. | `src/lib/api.ts:60`, `:76` | e2e walk, `docs/qa/screens/*-20-after-delete.png` | fixed in c76ccb6 (walk shows signed-out Explore) |
 | BUG-13 | Medium (if on deploys) | Routing | Every deep link (`/join`, `/deals`, `/concierge`, `/shared/<token>`, `/restaurant/<id>`) returns 404 under `netlify dev` (the shared `:8888` server too). The `[[redirects]]` in `netlify.toml` aren't applied there. On a deploy, invite and Rental Passport share links would break. | `netlify.toml` | `curl` on each path; see `docs/qa/e2e.md` | open: check one deploy preview |
 | BUG-14 | Low | UI | Signed-out Explore showed "Couldn't load your Bilt data. Retry" to every new visitor (`/api/bilt/home` returns 401 since 2427a6e). | `src/app/(tabs)/index.tsx:228` | e2e walk | fixed in c76ccb6 |
-| BUG-15 | Low | Privacy | Names a student types into the concierge ("I'm Priya...") reach the model and Langfuse; `redact()` doesn't catch names (a documented limit). | `server/redact.ts` | `docs/qa/langfuse-check.txt` | open: known limit |
+| BUG-15 | Low | Privacy | Names a student types into the concierge ("I'm Priya...") reach the model and Langfuse; `redact()` doesn't catch names (a documented limit). | `server/redact.ts` | `docs/qa/langfuse-check.txt` | fixed in b87e86f (self-introduced names redacted; confirmed in real Langfuse) |
 
 ## Observations (not filed as bugs)
 
