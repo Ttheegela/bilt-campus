@@ -116,7 +116,7 @@ export default function SignIn() {
                 {demoCode ? (
                   <>
                     <View style={{ padding: space.md, borderRadius: radius.sm, backgroundColor: colors.greenBg }}>
-                      <Text style={[type.small, { color: colors.text }]}>Prototype: no text message is sent. Your code is {demoCode}.</Text>
+                      <Text style={[type.small, { color: colors.text }]}>Demo: the code is shown here instead of a text message. Your code is {demoCode}.</Text>
                     </View>
                     <Field label="6-digit code" value={code} onChangeText={setCode} placeholder="123456" keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} onSubmitEditing={verify} />
                     <Button label={saving ? "Save and sign in" : "Sign in"} loading={busy} disabled={code.replace(/\D/g, "").length !== 6} onPress={verify} />
@@ -129,9 +129,8 @@ export default function SignIn() {
             ) : (
               <View style={{ gap: space.md }}>
                 <Field label="Email" value={email} onChangeText={setEmail} placeholder="you@school.edu" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-                <Field label="Password" value={password} onChangeText={setPassword} placeholder="8 characters or more" secureTextEntry autoComplete={saving ? "new-password" : "current-password"} onSubmitEditing={() => emailIn(saving ? "signup" : "signin")} />
-                <Button label={saving ? "Save and sign in" : "Sign in"} loading={busy} disabled={!email || password.length < 8} onPress={() => emailIn(saving ? "signup" : "signin")} />
-                {!saving ? <Button label="Create a staff login (admins)" variant="ghost" size="sm" disabled={busy || !email || password.length < 8} onPress={() => emailIn("signup")} /> : null}
+                <Field label="Password" value={password} onChangeText={setPassword} placeholder="10 characters or more" secureTextEntry autoComplete={saving ? "new-password" : "current-password"} onSubmitEditing={() => emailIn(saving ? "signup" : "signin")} />
+                <Button label={saving ? "Save and sign in" : "Sign in"} loading={busy} disabled={!email || password.length < 10} onPress={() => emailIn(saving ? "signup" : "signin")} />
               </View>
             )}
 
@@ -139,7 +138,9 @@ export default function SignIn() {
             {!me.data?.student ? (
               <Button label="Join as a student" variant="secondary" onPress={() => router.replace("/onboarding")} />
             ) : null}
-            <Text style={[type.small, { fontSize: 12 }]}>Demo students use fictional numbers: (212) 555-0101 to 555-0110.</Text>
+            <Text style={[type.small, { fontSize: 12 }]}>
+              Prototype: phone sign-in takes only fictional demo numbers, 555-0100 to 555-0199 (demo students are (212) 555-0101 to 555-0110). Use email and password for a real login.
+            </Text>
           </>
         )}
       </ScrollView>
