@@ -84,7 +84,7 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
           <Text style={type.cardTitle}>Rent Reporting</Text>
           {on ? <Badge label="On" /> : null}
         </View>
-        <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>Your on-time rent on Bilt becomes credit history. Opt in, and see exactly what's reported each month.</Text>
+        <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>Your on-time rent on Bilt becomes credit history. Opt in, and see exactly what's reported each month. In this prototype nothing is sent to a credit bureau.</Text>
         <FeatureBox
           items={[
             { icon: KeyRound, text: months == null ? "On-time months from your Bilt rent history" : `${months} on-time rent months on Bilt so far` },

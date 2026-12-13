@@ -77,7 +77,12 @@ export default function Wallet() {
             ))}
           </View>
           <View style={{ height: 1, backgroundColor: colors.stroke, marginTop: space.sm }} />
-          <Row first icon={ArrowUpCircle} title="Path to unsecured" detail={status.data?.ladder.remaining.join(" · ") || status.data?.ladder.stage} />
+          <Row
+            first
+            icon={ArrowUpCircle}
+            title="Path to unsecured"
+            detail={`${status.data?.ladder.remaining.join(" · ") || status.data?.ladder.stage}. Card payments aren't tracked in this prototype yet.`}
+          />
           <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceHigh, overflow: "hidden" }}>
             <View style={{ width: `${Math.min(100, Math.max(6, (done / 6) * 100))}%`, height: 6, backgroundColor: colors.green }} />
           </View>

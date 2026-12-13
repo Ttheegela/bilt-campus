@@ -15,7 +15,7 @@ import { deleteMyData } from "./retention.ts";
 import { inviteLinkFor, inviteSummary, redeemInvite } from "./invites.ts";
 import { searchSchools } from "./schools.ts";
 import { acceptHousingReferral, housingReferralPreview, isBiltMember, setBiltMember } from "./referrals.ts";
-import { audit, one, q } from "./db.ts";
+import { audit, one, q, tx } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
 import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, searchRestaurantsNear, type Campus, type ReadTool } from "./bilt.ts";
@@ -376,16 +376,26 @@ app.post("/api/card/apply", async (c) => {
     pledgeAccepted: await activeConsent(id, "deposit_pledge"),
     onTimeRentPayments: onTimeRentPayments(payments.data).length,
   });
-  if (decision.status === "approved") {
-    await q("UPDATE secured_cards SET status = 'closed', closed_at = now() WHERE student_id = $1 AND status = 'approved'", [id]);
-  }
-  await q("INSERT INTO secured_cards (student_id, deposit_cents, limit_cents, status, reasons) VALUES ($1, $2, $3, $4, $5::jsonb)", [
-    id,
+  await tx(async (tq) => {
+    // Applications from one student run one at a time, so closing the old card and opening the new one can't interleave.
+    await tq("SELECT pg_advisory_xact_lock(hashtext($1))", [id]);
+    // One statement: an approval closes the previous approved card and opens the new one together.
+    await tq(
+      `WITH closed AS (
+         UPDATE secured_cards SET status = 'closed', closed_at = now()
+         WHERE student_id = $1 AND status = 'approved' AND $4 = 'approved' RETURNING id
+       )
+       INSERT INTO secured_cards (student_id, deposit_cents, limit_cents, status, reasons)
+       SELECT $1, $2, $3, $4, $5::jsonb FROM (SELECT count(*) FROM closed) AS done`,
+      [
+      id,
     Number.isInteger(decision.depositCents) && decision.depositCents >= 0 && decision.depositCents <= 100_000_000 ? decision.depositCents : 0,
-    decision.limitCents,
-    decision.status,
-    JSON.stringify({ reasons: decision.reasons, nextStep: decision.nextStep }),
-  ]);
+      decision.limitCents,
+      decision.status,
+      JSON.stringify({ reasons: decision.reasons, nextStep: decision.nextStep }),
+      ],
+    );
+  });
   await audit(id, "system", "card.decision", { status: decision.status, limitCents: decision.limitCents });
   return c.json(decision);
 });
@@ -530,8 +540,16 @@ app.get("/api/passport/shared/:token", async (c) => {
 // ---------- Bilt Checkout: one prepaid student deal ----------
 app.get("/api/checkout/deal", (c) => c.json(PREPAID_DEAL));
 
+const checkoutsByIp = new Map<string, number[]>();
 app.post("/api/checkout", async (c) => {
   const studentId = await currentStudent(c);
+  const ip = clientIp();
+  if (!studentId && ip) {
+    const now = Date.now();
+    const recent = (checkoutsByIp.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= 20) throw new ApiError(429, "Too many checkouts from this network. Try again later.");
+    checkoutsByIp.set(ip, [...recent, now]);
+  }
   // Guest mode: Bilt gets a stable pseudonymous id, never a name or email.
   const customerId = `bc_${createHash("sha256").update(studentId ?? randomBytes(16).toString("hex")).digest("hex").slice(0, 24)}`;
   const order = await one<{ id: string }>(
@@ -554,11 +572,12 @@ app.post("/api/checkout", async (c) => {
 
 // A redirect is not proof of payment: confirm by reading the session from Bilt.
 app.get("/api/checkout/:orderId", async (c) => {
-  const order = await one<{ id: string; checkout_reference: string | null; status: string }>(
-    "SELECT id, checkout_reference, status FROM orders WHERE id = $1",
+  const order = await one<{ id: string; checkout_reference: string | null; status: string; student_id: string | null }>(
+    "SELECT id, checkout_reference, status, student_id FROM orders WHERE id = $1",
     [c.req.param("orderId")],
   ).catch(() => undefined);
   if (!order?.checkout_reference) throw new ApiError(404, "Order not found.");
+  if (order.student_id && order.student_id !== (await currentStudent(c))) throw new ApiError(404, "Order not found.");
   if (order.status === "paid") return c.json({ status: "paid" });
   try {
     const s = await readSession(order.checkout_reference);

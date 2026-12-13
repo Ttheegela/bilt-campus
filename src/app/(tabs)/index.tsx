@@ -78,6 +78,11 @@ export default function Explore() {
       <View style={styles.sheet}>
         <View style={styles.handle} />
 
+        {showingYou ? (
+          <Text style={[type.small, { marginTop: space.md }]}>
+            Your location centers the map (map tiles come from Esri) and finds Bilt restaurants near you. Bilt Campus doesn't store it.
+          </Text>
+        ) : null}
         {locationBlocked ? (
           <Text style={[type.small, { marginTop: space.md }]}>
             {loc.status === "denied"

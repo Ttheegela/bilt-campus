@@ -104,7 +104,7 @@ function Header() {
         <KeyRound size={20} color={colors.text} strokeWidth={1.8} />
         <Text style={type.cardTitle}>Moving out? Refer a Bilt member</Text>
       </View>
-      <Text style={type.dim}>Pass your place to a friend who's on Bilt. You both earn Bilt points, paid by Bilt, not your landlord.</Text>
+      <Text style={type.dim}>Pass your place to a friend who's on Bilt. You both earn Bilt points, paid by Bilt (in production), never by your landlord.</Text>
     </View>
   );
 }

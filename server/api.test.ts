@@ -215,3 +215,29 @@ test("bad input gets a clean 4xx, never a 500 (QA BUG-03, BUG-04, BUG-05)", asyn
   assert.equal((await api("/api/passport/shares/not-a-uuid", { method: "DELETE" })).status, 404);
   assert.equal((await api("/api/consents", { body: { type: "x".repeat(40 * 1024) } })).status, 413);
 });
+
+test("a double tap on Open my card leaves one approved card (QA BUG-11)", async () => {
+  const api = client();
+  const start = await api("/api/onboarding/start", { body: { displayName: "Tomas", campus: "nyu", acceptPrivacyNotice: true } });
+  await api("/api/onboarding/status", { body: { status: "student_visa" } });
+  await api("/api/onboarding/documents", { body: { sampleSet: "f1-student" } });
+  await api("/api/consents", { body: { type: "deposit_pledge", accepted: true } });
+  const results = await Promise.all(
+    Array.from({ length: 5 }, () => api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } })),
+  );
+  assert.ok(results.every((r) => r.status === 200));
+  const [row] = await q<{ n: number }>("SELECT count(*)::int AS n FROM secured_cards WHERE student_id = $1 AND status = 'approved'", [start.body.id]);
+  assert.equal(row!.n, 1);
+});
+
+test("an order made in a session is only readable from that session (Skeptic F11)", async () => {
+  const owner = client();
+  const other = client();
+  const start = await owner("/api/onboarding/start", { body: { displayName: "Ola", campus: "nyu", acceptPrivacyNotice: true } });
+  const [order] = await q<{ id: string }>(
+    "INSERT INTO orders (student_id, deal_id, amount_cents, status, checkout_reference) VALUES ($1, 'coffee-pass', 2000, 'paid', 'cs_test') RETURNING id",
+    [start.body.id],
+  );
+  assert.equal((await owner(`/api/checkout/${order!.id}`)).body.status, "paid");
+  assert.equal((await other(`/api/checkout/${order!.id}`)).status, 404);
+});
