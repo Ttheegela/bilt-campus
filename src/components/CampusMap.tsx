@@ -98,7 +98,7 @@ export function CampusMap({
   const selected = placed.find((p) => p.id === open);
   return (
     <View
-      style={[StyleSheet.absoluteFill, { backgroundColor: "#EEF0EC" }, { cursor: "grab" } as object]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: "#EEF0EC" }, { cursor: "grab", userSelect: "none" } as object]}
       {...responder.panHandlers}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
