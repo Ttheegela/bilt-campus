@@ -24,12 +24,12 @@ test("card numbers with spaces, dashes or none", () => {
   for (const c of ["4111 1111 1111 1111", "4111-1111-1111-1111", "4111111111111111", "3782 822463 10005"]) gone(`card ${c}`, c.slice(-4));
 });
 
-test("long license and account numbers are removed whole", { todo: "BUG-08: the phone rule runs first and eats the last 10 digits, leaving a prefix (\"S0000[phone]\", \"00[phone]\")" }, () => {
+test("long license and account numbers are removed whole (BUG-08, fixed in c378fdb)", () => {
   assert.equal(redact("license S00000000000000"), "license [document-number]");
   assert.ok(!/\d/.test(redact("account 000123456789")), redact("account 000123456789"));
 });
 
-test("dates of birth are removed", { todo: "BUG-08: dates such as 2004-08-12 pass through; a DOB is personal data" }, () => {
+test("dates of birth are removed (BUG-08, fixed in c378fdb)", () => {
   gone("my birthday is 2004-08-12", "2004-08-12");
   gone("born 08/12/2004", "08/12/2004");
 });

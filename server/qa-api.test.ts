@@ -128,7 +128,7 @@ describe("no route returns another student's data", () => {
     const a = await onboard("Amara", { status: "student_visa", sampleSet: "f1-student", pledge: true, biltMember: true });
     const b = await onboard("Bilal", { campus: "rutgers-nb", status: "us_citizen", sampleSet: "us-student" });
 
-    assert.equal((await a.api("/api/card/apply", { body: { depositCents: 75000 } })).body.status, "approved");
+    assert.equal((await a.api("/api/card/apply", { body: { depositCents: 75000, hasIndependentIncome: true } })).body.status, "approved");
     const aPassport = (await a.api("/api/passport")).body;
     const aItem = aPassport.items[0];
     assert.equal((await a.api(`/api/passport/items/${aItem.id}/dispute`, { body: { note: "Amara's own note" } })).status, 200);
@@ -166,7 +166,7 @@ describe("no route returns another student's data", () => {
     assert.notEqual(bInvite.code, aInvite.code);
   });
 
-  test("malformed ids in paths are a 4xx, never a 500", { todo: "BUG-04: a non-UUID item or share id reaches Postgres and returns 500" }, async () => {
+  test("malformed ids in paths are a 4xx, never a 500 (BUG-04, fixed in c378fdb)", async () => {
     const { api } = await onboard("Malformed");
     for (const [method, path] of [
       ["POST", "/api/passport/items/not-a-uuid/dispute"],
@@ -216,7 +216,7 @@ describe("onboarding: start", () => {
     assert.deepEqual(rows, [{ type: "privacy_notice", version: "2026-12-12" }]);
   });
 
-  test("a body over 32 KB is refused with 413", { todo: "BUG-05: app.onError turns the body limit's 413 into a 500" }, async () => {
+  test("a body over 32 KB is refused with 413 (BUG-05, fixed in c378fdb)", async () => {
     const r = await client()("/api/onboarding/start", { body: { ...ok, displayName: "x".repeat(40 * 1024) } });
     assert.equal(r.status, 413);
   });
@@ -291,9 +291,9 @@ describe("onboarding: consents", () => {
 
   test("a withdrawn deposit pledge means the next application is declined", async () => {
     const { api } = await onboard("Pledge", { status: "student_visa", sampleSet: "f1-student", pledge: true });
-    assert.equal((await api("/api/card/apply", { body: { depositCents: 50000 } })).body.status, "approved");
+    assert.equal((await api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } })).body.status, "approved");
     await api("/api/consents", { body: { type: "deposit_pledge", accepted: false } });
-    const d = (await api("/api/card/apply", { body: { depositCents: 50000 } })).body;
+    const d = (await api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } })).body;
     assert.equal(d.status, "declined");
     assert.match(d.reasons[0], /1026\.12\(d\)/);
   });
@@ -313,7 +313,7 @@ describe("card engine through the API", () => {
       ["abc", "declined"],
       [true, "declined"],
     ] as const) {
-      const d = await api("/api/card/apply", { body: { depositCents } });
+      const d = await api("/api/card/apply", { body: { depositCents, hasIndependentIncome: true } });
       assert.equal(d.status, 200, `${depositCents}: ${JSON.stringify(d.body)}`);
       assert.equal(d.body.status, status, `deposit ${depositCents}`);
       if (status === "approved") assert.equal(d.body.limitCents, depositCents);
@@ -321,7 +321,7 @@ describe("card engine through the API", () => {
     }
   });
 
-  test("negative or huge deposits are declined, not a 500", { todo: "BUG-03: the raw deposit is stored; deposit_cents CHECK (>= 0) and integer overflow make it a 500" }, async () => {
+  test("negative or huge deposits are declined, not a 500 (BUG-03, fixed in c378fdb)", async () => {
     const { api } = await onboard("BadDeposit", { status: "student_visa", sampleSet: "f1-student", pledge: true });
     for (const depositCents of [-50_000, 3_000_000_000, 1e308]) {
       const d = await api("/api/card/apply", { body: { depositCents } });
@@ -342,6 +342,13 @@ describe("card engine through the API", () => {
     assert.equal((await api("/api/card/apply", { body: { depositCents: 30000, hasIndependentIncome: "yes", hasCosigner21: 1 } })).body.status, "declined");
   });
 
+  test("over 21 without income or a cosigner is declined with the Reg Z 1026.51(a) reason", async () => {
+    const { api } = await onboard("NoIncome", { status: "student_visa", sampleSet: "f1-student", pledge: true });
+    const d = (await api("/api/card/apply", { body: { depositCents: 50000 } })).body;
+    assert.equal(d.status, "declined");
+    assert.match(d.reasons[0], /1026\.51\(a\)/);
+  });
+
   test("no documents yet: declined for identity, not approved on a missing age", async () => {
     const { api } = await onboard("NoDocs", { pledge: true });
     const d = (await api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } })).body;
@@ -351,24 +358,24 @@ describe("card engine through the API", () => {
 
   test("re-applying keeps exactly one approved card", async () => {
     const { api, id } = await onboard("Twice", { status: "student_visa", sampleSet: "f1-student", pledge: true });
-    await api("/api/card/apply", { body: { depositCents: 30000 } });
-    await api("/api/card/apply", { body: { depositCents: 90000 } });
+    await api("/api/card/apply", { body: { depositCents: 30000, hasIndependentIncome: true } });
+    await api("/api/card/apply", { body: { depositCents: 90000, hasIndependentIncome: true } });
     const approved = await q("SELECT limit_cents FROM secured_cards WHERE student_id = $1 AND status = 'approved'", [id]);
     assert.deepEqual(approved, [{ limit_cents: 90000 }]);
     assert.equal((await api("/api/card/status")).body.card.limit_cents, 90000);
   });
 
-  test("parallel applications (double tap) still leave one approved card", { todo: "BUG-11: close-then-insert isn't atomic and no unique index stops two approved cards (app.ts card/apply, migration 0001)" }, async () => {
+  test("parallel applications (double tap) still leave one approved card (BUG-11, fixed in bc48b98)", async () => {
     const { api, id } = await onboard("DoubleTap", { status: "student_visa", sampleSet: "f1-student", pledge: true });
-    const results = await Promise.all(Array.from({ length: 5 }, () => api("/api/card/apply", { body: { depositCents: 50000 } })));
+    const results = await Promise.all(Array.from({ length: 5 }, () => api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } })));
     assert.ok(results.every((r) => r.status === 200 && r.body.status === "approved"));
     const approved = await q("SELECT 1 FROM secured_cards WHERE student_id = $1 AND status = 'approved'", [id]);
     assert.equal(approved.length, 1, `${approved.length} approved cards for one student`);
   });
 
-  test("an approved card followed by a declined re-application: /api/me and /api/card/status agree", { todo: "BUG-06: /api/me shows the latest decision (declined) while /api/card/status shows the open approved card" }, async () => {
+  test("an approved card followed by a declined re-application: /api/me and /api/card/status agree (BUG-06, fixed in c378fdb)", async () => {
     const { api } = await onboard("Mixed", { status: "student_visa", sampleSet: "f1-student", pledge: true });
-    await api("/api/card/apply", { body: { depositCents: 50000 } });
+    await api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } });
     await api("/api/card/apply", { body: { depositCents: 5 } });
     const me = (await api("/api/me")).body.card;
     const status = (await api("/api/card/status")).body.card;
@@ -379,7 +386,7 @@ describe("card engine through the API", () => {
 describe("delete my data through the API", () => {
   test("deletes, clears the cookie, and the old cookie no longer works anywhere", async () => {
     const { api, id } = await onboard("Delete", { status: "student_visa", sampleSet: "f1-student", pledge: true, biltMember: true });
-    await api("/api/card/apply", { body: { depositCents: 50000 } });
+    await api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } });
     await api("/api/passport");
     const share = (await api("/api/passport/shares", { body: { recipient: "Landlord" } })).body;
     await api("/api/referrals", { body: { property: "Delete Hall" } });

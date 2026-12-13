@@ -109,7 +109,7 @@ async function signedIn(name = "Anna") {
   await api("/api/onboarding/status", { body: { status: "student_visa" } });
   await api("/api/onboarding/documents", { body: { sampleSet: "f1-student" } });
   await api("/api/consents", { body: { type: "deposit_pledge", accepted: true } });
-  await api("/api/card/apply", { body: { depositCents: 50000 } });
+  await api("/api/card/apply", { body: { depositCents: 50000, hasIndependentIncome: true } });
   return api;
 }
 
