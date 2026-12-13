@@ -38,7 +38,7 @@ Bilt is never in the path of a tap: screens render from cache or skeletons, and 
 
 - **In production** Bilt Campus is a section of the Bilt app, so identity is the Bilt account and its existing login.
 - **Demo, members:** the laptop server signs in to the Bilt Member MCP once with Tarun's Bilt account (OAuth, localhost callback only), and that one demo account's data is shown to signed-in students, labelled "Demo Bilt account". There is no per-student "Continue with Bilt" yet. Tokens stay in `.bilt/tokens.json` on the laptop (gitignored, mode 0600).
-- **Demo, new students:** a server session in an httpOnly, signed (HMAC-SHA256), `SameSite=Lax` cookie that is `Secure` over HTTPS and lasts 30 days. The cookie holds only a random student id.
+- **Demo, new students:** a server session in an httpOnly, signed (HMAC-SHA256), `SameSite=Lax` cookie that is `Secure` over HTTPS and lasts 30 days. The cookie holds only a random student id. There is no sign-in yet, so clearing cookies or switching devices starts a new profile; real sign-in (the Bilt login in production) is planned.
 
 ## 3. Schema: what we store
 
