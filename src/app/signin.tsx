@@ -130,7 +130,9 @@ export default function SignIn() {
               <View style={{ gap: space.md }}>
                 <Field label="Email" value={email} onChangeText={setEmail} placeholder="you@school.edu" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
                 <Field label="Password" value={password} onChangeText={setPassword} placeholder="10 characters or more" secureTextEntry autoComplete={saving ? "new-password" : "current-password"} onSubmitEditing={() => emailIn(saving ? "signup" : "signin")} />
-                <Button label={saving ? "Save and sign in" : "Sign in"} loading={busy} disabled={!email || password.length < 10} onPress={() => emailIn(saving ? "signup" : "signin")} />
+                <Button label={saving ? "Save as my login" : "Sign in"} loading={busy} disabled={!email || password.length < 10} onPress={() => emailIn(saving ? "signup" : "signin")} />
+                {/* This browser may already have a student, but the person may have a login (or be staff): let them sign in. */}
+                {saving ? <Button label="I already have a login: sign in" variant="ghost" size="sm" disabled={busy || !email || password.length < 10} onPress={() => emailIn("signin")} /> : null}
               </View>
             )}
 

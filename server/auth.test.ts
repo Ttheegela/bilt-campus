@@ -145,6 +145,13 @@ test("admin dashboard: 404 for students, numbers and demo data for an allow-list
   assert.equal(signedIn.status, 200);
   assert.equal(signedIn.body.admin, true);
   assert.equal((await browser()("/api/auth/email/signin", { email: "ops@bilt.test", password: "the admin password" })).status, 200, "the staff login was created and works again");
+  // An admin signs in from a browser that already has a student session: the session becomes the staff session.
+  const shared = browser();
+  await join_(shared, "Borrowed laptop");
+  const switched = await shared("/api/auth/email/signin", { email: "ops@bilt.test", password: "the admin password" });
+  assert.equal(switched.body.admin, true);
+  assert.equal((await shared("/api/me")).status, 401, "the student's session is replaced, not merged");
+  assert.equal((await shared("/api/admin/overview")).status, 200);
   const empty = await ops("/api/admin/overview");
   assert.equal(empty.status, 200);
 

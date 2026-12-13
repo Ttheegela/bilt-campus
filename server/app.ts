@@ -896,7 +896,7 @@ app.post("/api/auth/email/signup", async (c) => {
   if (!email) throw new ApiError(400, "Enter a valid email.");
   if (password.length < 10 || password.length > 128) throw new ApiError(400, "Use a password of 10 to 128 characters.");
   // Staff logins are never self-registered: an admin email signs in with ADMIN_PASSWORD_HASH (see /email/signin).
-  if (isAdminEmail(email)) throw new ApiError(403, "Staff logins are set up by the team.");
+  if (isAdminEmail(email)) throw new ApiError(403, "This is a staff email. Use \"I already have a login: sign in\" instead.");
   authLimit(`signup-ip:${clientIp() ?? "anon"}`, 10);
   if (await one("SELECT 1 FROM accounts WHERE email = $1", [email])) throw new ApiError(409, "That email already has a login. Sign in instead.");
   const studentId = await currentStudent(c);
