@@ -186,11 +186,11 @@ export default function Explore() {
 
         <Text style={[type.headline, { marginTop: space.xxl + 8 }]}>Students unlock rewards in their neighborhood</Text>
 
-        <SectionHeader title="Earn points at campus partners" subtitle="Pay with your Bilt card near campus." />
+        <SectionHeader title="Earn points at Bilt partners" subtitle="Pay with your Bilt card near campus." />
         {!partnerCampus ? (
           <Text style={type.dim}>No sample partners near {s?.school_name ?? "your school"} yet. Restaurants on Bilt are below.</Text>
         ) : deals.error ? (
-          <ErrorNote message="Couldn't load campus partners." onRetry={deals.reload} />
+          <ErrorNote message="Couldn't load Bilt partners." onRetry={deals.reload} />
         ) : !deals.data ? (
           <Carousel>
             {[0, 1].map((i) => (
