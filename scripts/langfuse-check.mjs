@@ -7,7 +7,7 @@
 // Needs LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_HOST. Writes two traces named "concierge" to that
 // Langfuse project; their session ids are printed so they can be found or deleted.
 import { createServer } from "node:http";
-import { createHash, randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { NetlifyDB } from "@netlify/database-dev";
 
@@ -46,10 +46,11 @@ const call = async (path, body, headers = {}) => {
 
 const asked = [];
 // 1. Signed out, with personal data in the question.
-const session = (who) => createHash("sha256").update(who).digest("hex").slice(0, 16); // as app.ts does
-const ip = `198.51.100.${Math.floor(Math.random() * 250)}`;
+// As app.ts does: an HMAC of the student id, or of the socket IP for a visitor ("anon" here, outside Netlify).
+const session = (who) => createHmac("sha256", process.env.SESSION_SECRET).update(who).digest("hex").slice(0, 16);
+const ip = "anon";
 asked.push({ who: "signed out", question: "I'm Priya, priya@nyu.edu, passport L898902C3. What deals are near campus?", session: session(ip) });
-await call("/api/concierge", { question: asked[0].question }, { "x-forwarded-for": ip });
+await call("/api/concierge", { question: asked[0].question });
 // 2. Signed in with an approved card.
 const { id } = await call("/api/onboarding/start", { displayName: "Priya", campus: "nyu", acceptPrivacyNotice: true });
 await call("/api/onboarding/status", { status: "student_visa" });

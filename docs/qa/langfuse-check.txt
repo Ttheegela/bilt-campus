@@ -1,11 +1,11 @@
-# node --env-file=.env scripts/langfuse-check.mjs   (2026-12-13 01:40 ET, main bc48b98, stub model)
+# node --env-file=.env scripts/langfuse-check.mjs   (2026-12-13 01:50 ET, main c76ccb6, stub model)
 
-== signed out: trace 9ea03cd6168b555cb210c2a801aca814, session 39b15dddaf014cb7
-root input/output: null / null
+== signed out: trace 5a01b895f21a3d56f115b945421b692b, session a0d091e2e89f1dc5
+root input/output: "I'm Priya, [email], passport [document-number]. What deals are near campus?" / "QA check: here are sample partner deals near campus."
 question as traced: "I'm Priya, [email], passport [document-number]. What deals are near campus?"
 answer as traced:   "QA check: here are sample partner deals near campus."
-latency:  10 ms
-observations: anthropic.messages.create (GENERATION), concierge (SPAN), bilt.get_offers (TOOL), bilt.get_user_credit_score (TOOL), bilt.get_payment_history_v3 (TOOL), bilt.get_loyalty_user (TOOL), bilt.omnisearch (TOOL)
+latency:  11 ms
+observations: anthropic.messages.create (GENERATION), concierge (SPAN), bilt.omnisearch (TOOL), bilt.get_offers (TOOL), bilt.get_payment_history_v3 (TOOL), bilt.get_user_credit_score (TOOL), bilt.get_loyalty_user (TOOL)
   PASS one trace with one root span
   PASS question is redacted (email, passport, SEVIS)
   PASS answer is traced
@@ -16,15 +16,15 @@ observations: anthropic.messages.create (GENERATION), concierge (SPAN), bilt.get
   PASS no email anywhere in the trace
   PASS no passport number anywhere in the trace
   PASS no SEVIS id anywhere in the trace
-  FAIL no points anywhere in the trace
-  FAIL no credit score anywhere in the trace
+  PASS no points anywhere in the trace
+  PASS no credit score anywhere in the trace
 
-== signed in: trace 800646da58b1403154b4d7bc628aa1c7, session 45626973f59faa56
-root input/output: null / null
+== signed in: trace c84333aaa13281e527e142aa4f531eb7, session c287e4e3d9d1a245
+root input/output: "Why is my limit $500? My SEVIS is [sevis-id]." / "QA check: here are sample partner deals near campus."
 question as traced: "Why is my limit $500? My SEVIS is [sevis-id]."
 answer as traced:   "QA check: here are sample partner deals near campus."
-latency:  2 ms
-observations: concierge (SPAN), anthropic.messages.create (GENERATION), bilt.get_user_credit_score (TOOL), bilt.get_offers (TOOL), bilt.omnisearch (TOOL), bilt.get_loyalty_user (TOOL), bilt.get_payment_history_v3 (TOOL)
+latency:  3 ms
+observations: anthropic.messages.create (GENERATION), concierge (SPAN), bilt.omnisearch (TOOL), bilt.get_offers (TOOL), bilt.get_user_credit_score (TOOL), bilt.get_loyalty_user (TOOL), bilt.get_payment_history_v3 (TOOL)
   PASS one trace with one root span
   PASS question is redacted (email, passport, SEVIS)
   PASS answer is traced
@@ -35,5 +35,5 @@ observations: concierge (SPAN), anthropic.messages.create (GENERATION), bilt.get
   PASS no email anywhere in the trace
   PASS no passport number anywhere in the trace
   PASS no SEVIS id anywhere in the trace
-  FAIL no points anywhere in the trace
-  FAIL no credit score anywhere in the trace
+  PASS no points anywhere in the trace
+  PASS no credit score anywhere in the trace
