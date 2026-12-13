@@ -917,10 +917,12 @@ app.post("/api/auth/email/signin", async (c) => {
   authLimit(`signin-ip:${clientIp() ?? "anon"}`, 20);
   if (email) authLimit(`signin-email:${email}`, 10);
   const a = email ? await one<Account & { password_hash: string | null }>("SELECT id, student_id, phone, email, password_hash FROM accounts WHERE email = $1", [email]) : undefined;
-  // The first admin sign-in checks ADMIN_PASSWORD_HASH (a scrypt string set on Netlify; make one with
-  // `node scripts/hash-password.mjs`) and then creates the staff login with that hash.
-  const adminHash = !a && isAdminEmail(email) ? process.env.ADMIN_PASSWORD_HASH?.trim() : undefined;
-  const ok = await verifyPassword(password, a?.password_hash ?? adminHash ?? DUMMY_HASH);
+  // Staff (ADMIN_EMAILS) sign in with ADMIN_PASSWORD_HASH, a scrypt string set on Netlify (make one with
+  // `node scripts/hash-password.mjs`). It is always the one checked, so changing it on Netlify changes the password;
+  // the first sign-in creates the staff login.
+  const staff = isAdminEmail(email) && (!a || !a.student_id);
+  const adminHash = staff ? process.env.ADMIN_PASSWORD_HASH?.trim() || undefined : undefined;
+  const ok = await verifyPassword(password, (staff ? adminHash : a?.password_hash) ?? DUMMY_HASH);
   if (!ok || (!a && !adminHash)) throw new ApiError(401, "Wrong email or password.");
   const account = a ?? (await one<Account>("INSERT INTO accounts (email, password_hash) VALUES ($1, $2) RETURNING id, student_id, phone, email", [email, adminHash]))!;
   return signIn(c, account, "email");

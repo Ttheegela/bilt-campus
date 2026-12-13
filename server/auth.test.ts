@@ -152,6 +152,11 @@ test("admin dashboard: 404 for students, numbers and demo data for an allow-list
   assert.equal(switched.body.admin, true);
   assert.equal((await shared("/api/me")).status, 401, "the student's session is replaced, not merged");
   assert.equal((await shared("/api/admin/overview")).status, 200);
+
+  // Changing ADMIN_PASSWORD_HASH on Netlify changes the admin password, even after the first sign-in.
+  process.env.ADMIN_PASSWORD_HASH = await hashPassword("a rotated admin password");
+  assert.equal((await browser()("/api/auth/email/signin", { email: "ops@bilt.test", password: "the admin password" })).status, 401);
+  assert.equal((await browser()("/api/auth/email/signin", { email: "ops@bilt.test", password: "a rotated admin password" })).status, 200);
   const empty = await ops("/api/admin/overview");
   assert.equal(empty.status, 200);
 
