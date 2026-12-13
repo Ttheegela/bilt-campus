@@ -34,6 +34,7 @@ const STATUSES = ["us_citizen", "permanent_resident", "student_visa", "other"] a
 const CONSENT_TYPES = ["privacy_notice", "rent_reporting", "deposit_pledge"] as const;
 export const CONSENT_VERSION = "2026-12-12";
 const SESSION_COOKIE = "bc_session";
+const STAFF_PREFIX = "a:"; // bc_session value for a staff login with no student (sign-in section)
 
 const sessionSecret = (() => {
   const s = process.env.SESSION_SECRET;
@@ -104,7 +105,7 @@ function isHttps(c: Context) {
 
 async function currentStudent(c: Context): Promise<string | undefined> {
   const id = await getSignedCookie(c, sessionSecret, SESSION_COOKIE);
-  if (!id) return undefined;
+  if (!id || id.startsWith(STAFF_PREFIX)) return undefined; // a staff session has no student
   const row = await one<{ id: string }>("SELECT id FROM students WHERE id = $1", [id]);
   return row?.id;
 }
@@ -793,7 +794,8 @@ app.post("/api/concierge/handoff", async (c) => {
 // Phone number and a one-time code, the way Bilt signs members in, or email and a password. A login belongs to one
 // student; signing up attaches it to the student this browser already has, so nothing done before is lost. Staff
 // (ADMIN_EMAILS) can have an email login with no student. Sign-in sets a fresh session cookie for that student.
-const ACCOUNT_COOKIE = "bc_account";
+// One cookie only: Netlify's function runtime keeps just one Set-Cookie per response. bc_session holds the student
+// id, or "a:<account id>" for a staff login with no student; the login is found from either.
 const authHits = new Map<string, number[]>();
 function authLimit(key: string, max: number) {
   const now = Date.now();
@@ -803,14 +805,15 @@ function authLimit(key: string, max: number) {
 }
 type Account = { id: string; student_id: string | null; phone: string | null; email: string | null };
 async function currentAccount(c: Context): Promise<Account | undefined> {
-  const id = await getSignedCookie(c, sessionSecret, ACCOUNT_COOKIE);
-  return id ? one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE id = $1", [id]) : undefined;
+  const id = await getSignedCookie(c, sessionSecret, SESSION_COOKIE);
+  if (!id) return undefined;
+  return id.startsWith(STAFF_PREFIX)
+    ? one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE id = $1 AND student_id IS NULL", [id.slice(STAFF_PREFIX.length)])
+    : one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE student_id = $1", [id]);
 }
 async function signIn(c: Context, account: Account, method: "phone" | "email") {
   const opts = { httpOnly: true, secure: isHttps(c), sameSite: "Lax" as const, path: "/", maxAge: 60 * 60 * 24 * 30 };
-  await setSignedCookie(c, ACCOUNT_COOKIE, account.id, sessionSecret, opts);
-  if (account.student_id) await setSignedCookie(c, SESSION_COOKIE, account.student_id, sessionSecret, opts);
-  else deleteCookie(c, SESSION_COOKIE, { path: "/" });
+  await setSignedCookie(c, SESSION_COOKIE, account.student_id ?? `${STAFF_PREFIX}${account.id}`, sessionSecret, opts);
   await q("UPDATE accounts SET last_sign_in_at = now() WHERE id = $1", [account.id]);
   await audit(account.student_id, "student", "auth.sign_in", { method });
   return c.json({ signedIn: true, student: !!account.student_id, admin: isAdminEmail(account.email) });
@@ -924,7 +927,6 @@ app.post("/api/auth/email/signin", async (c) => {
 });
 
 app.post("/api/auth/signout", (c) => {
-  deleteCookie(c, ACCOUNT_COOKIE, { path: "/" });
   deleteCookie(c, SESSION_COOKIE, { path: "/" });
   return c.json({ signedOut: true });
 });

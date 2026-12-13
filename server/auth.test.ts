@@ -34,6 +34,8 @@ function browser() {
       headers: { "content-type": "application/json", cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+    // Netlify's function runtime keeps only one Set-Cookie per response, so no route may send two.
+    assert.ok(res.headers.getSetCookie().length <= 1, `${path} sent ${res.headers.getSetCookie().length} cookies`);
     for (const set of res.headers.getSetCookie()) {
       const [pair] = set.split(";");
       const [k, ...v] = pair!.split("=");
