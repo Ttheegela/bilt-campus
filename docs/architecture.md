@@ -133,7 +133,7 @@ Code decides; the model explains. `server/card-engine.ts` computes limit and eli
 
 **What's simulated?** Document checks, the secured-card deposit and limit, points multipliers at partner businesses, rent-reporting setup, ratings and the Rental Passport. Bilt's MCP has no tools for these yet; that list is our "what's missing" page.
 
-**Can a student delete their data?** Yes, one button. Their profile, Rental Passport, shares, referrals and ratings are deleted. Records the law requires (the document check, card decisions and the deposit pledge) are detached from the profile and kept only for their retention period. The audit log keeps the student id and the timeline of actions, with no personal data (issue #18 tracks trimming it).
+**Can a student delete their data?** Yes, one button. Their profile, Rental Passport, shares, referrals and ratings are deleted. Records the law requires (the document check, card decisions and the deposit pledge) are detached from the profile and kept only for their retention period. The audit log keeps the timeline of actions with the student id removed, no personal data, and is purged after 25 months.
 
 **How do you handle card numbers?** We don't. Purchases go through Bilt Checkout; our server holds only an order reference.
 

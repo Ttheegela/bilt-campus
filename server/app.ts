@@ -470,7 +470,7 @@ app.get("/api/passport", async (c) => {
   if (months.length) {
     await q(
       `INSERT INTO rental_passport_items (student_id, kind, source, period, passed)
-       SELECT $1, 'on_time_rent', 'bilt_rent_history', m, true FROM unnest($2::text[]) AS m
+       SELECT $1, 'on_time_rent', 'demo_bilt_account', m, true FROM unnest($2::text[]) AS m
        ON CONFLICT (student_id, kind, period) DO NOTHING`,
       [id, months],
     );
@@ -818,14 +818,12 @@ app.post("/api/ratings", async (c) => {
   if (typeof b.repairsWithin7Days !== "boolean" || typeof b.depositReturnedWithin30Days !== "boolean")
     throw new ApiError(400, "Answer both questions.");
   const answers = JSON.stringify({ repairsWithin7Days: b.repairsWithin7Days, depositReturnedWithin30Days: b.depositReturnedWithin30Days });
-  // ponytail: update-then-insert; a unique index (issue #18) makes this race-proof.
-  const updated = await one(
-    "UPDATE ratings SET answers = $3::jsonb WHERE student_id = $1 AND direction = 'tenant_to_manager' AND lower(property_manager) = lower($2) RETURNING id",
+  // One rating per student per manager (unique index, migration 0005): a second rating replaces the first.
+  await q(
+    `INSERT INTO ratings (student_id, direction, property_manager, answers) VALUES ($1, 'tenant_to_manager', $2, $3::jsonb)
+     ON CONFLICT (student_id, direction, lower(property_manager)) DO UPDATE SET answers = EXCLUDED.answers`,
     [c.var.studentId, pm, answers],
   );
-  if (!updated) {
-    await q("INSERT INTO ratings (student_id, direction, property_manager, answers) VALUES ($1, 'tenant_to_manager', $2, $3::jsonb)", [c.var.studentId, pm, answers]);
-  }
   await audit(c.var.studentId, "student", "rating.create", {});
   return c.json({ ok: true });
 });
