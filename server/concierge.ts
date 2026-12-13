@@ -16,8 +16,9 @@ export const MAX_HISTORY_TURNS = 6;
 
 export interface ConciergeFacts {
   signedIn?: boolean;
-  campus: string;
+  campus: string; // the student's school
   campusArea?: string;
+  partnerArea?: string; // "nyu" or "rutgers-nb": sample partners exist only there; also sets the web-search location
   today?: string;
   cardStatus?: string;
   cardReasons: string[];
@@ -271,7 +272,7 @@ export function buildUserTurn(facts: ConciergeFacts, question: string, history: 
     "<facts>",
     f.today ? `Today: ${f.today}` : "",
     f.signedIn === undefined ? "" : f.signedIn ? "The student is signed in." : 'Not signed in yet: account facts are unknown; to start, tap "Join as a student" on Explore.',
-    `Campus: ${f.campus}${f.campusArea ? ` (${f.campusArea})` : ""}`,
+    `School: ${f.campus}${f.campusArea ? ` (${f.campusArea})` : ""}`,
     f.points != null ? `Bilt points: ${f.points.toLocaleString("en-US")}${f.tier ? `, ${f.tier}` : ""}` : "",
     f.biltCashCents != null ? `Bilt Cash: ${usd(f.biltCashCents)}` : "",
     f.creditScore ? `Credit score: ${f.creditScore.score} (${f.creditScore.rating})` : "",
@@ -288,8 +289,8 @@ export function buildUserTurn(facts: ConciergeFacts, question: string, history: 
         ? "Housing referrals: none yet."
         : "",
     f.rentDay ? `Next Bilt Rent Day: ${f.rentDay.date}. Rent Day member offers and events: ${f.rentDay.offers.join("; ") || "none listed"}` : "",
-    `Sample partner deals near campus: ${f.partnerDeals.join("; ") || "none"}`,
-    `Restaurants on Bilt near campus: ${f.restaurants.join("; ") || "none"}`,
+    `Sample partner deals near campus: ${f.partnerDeals.join("; ") || "none near this school yet"}`,
+    `Restaurants on Bilt near campus: ${f.restaurants.join("; ") || "none found"}`,
     `Bilt card perks: ${f.perks.join("; ") || "none"}`,
     "</facts>",
   ];
@@ -315,8 +316,8 @@ export function cleanHistory(input: unknown): ChatTurn[] {
 
 type Location = { city: string; region: string; country: string; timezone: string };
 const LOCATIONS: Record<string, Location> = {
-  NYU: { city: "New York", region: "New York", country: "US", timezone: "America/New_York" },
-  Rutgers: { city: "New Brunswick", region: "New Jersey", country: "US", timezone: "America/New_York" },
+  nyu: { city: "New York", region: "New York", country: "US", timezone: "America/New_York" },
+  "rutgers-nb": { city: "New Brunswick", region: "New Jersey", country: "US", timezone: "America/New_York" },
 };
 
 const factNames = (facts: ConciergeFacts) =>
@@ -356,7 +357,7 @@ export async function askConcierge(
 ): Promise<{ answer: string; cards: ConciergeCard[]; ms: number; searches: number }> {
   client ??= new Anthropic();
   const user = buildUserTurn(facts, question, history);
-  const loc = LOCATIONS[facts.campus];
+  const loc = facts.partnerArea ? LOCATIONS[facts.partnerArea] : undefined; // other schools: no location, the search names the school
   const webSearch = {
     type: "web_search_20260318" as const,
     name: "web_search" as const,
