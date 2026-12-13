@@ -14,7 +14,7 @@ Bilt Campus helps students, including international students, join Bilt with a p
 | **Prateek** | **UI/UX testing on phone and laptop: find every visual, flow and copy problem, file it, re-test the fix (branch `prateek/dev`)** |
 
 ## Why your lane matters
-We enter **Best UI/UX** ("most polished, intuitive experience", judged by Vert's co-founder and CTO), and the Bilt judges score "how much works end to end". The app copies the Bilt app's look: near-black background, dark gray cards, white text, gray secondary text, a map header with pill chips, a bottom sheet with a drag handle, sideways carousels of tall rounded cards, and a floating pill tab bar with a white round concierge button. Anything that breaks that feel, or any flow that dead-ends, costs points.
+We enter **Best UI/UX** ("most polished, intuitive experience", judged by Vert's co-founder and CTO), and the Bilt judges score "how much works end to end". The app copies the logged-in Bilt web app (bilt.com): near-white background, near-black text, gray secondary text, white outlined cards with 24 px corners, light gray pill buttons and a near-black primary pill, a real street map header with pill chips, a bottom sheet with a drag handle, sideways carousels of tall rounded cards, and a floating white pill tab bar (Explore, Home, Deals, Points, Wallet) with a black round concierge button. Open bilt.com next to it when in doubt. Anything that breaks that feel, or any flow that dead-ends, costs points.
 
 ## Where to test
 - **Public site (start here):** https://bilt-campus.netlify.app. Recorded Bilt data, the "eeg/hack prototype, not a Bilt product" banner, real database. Use a phone browser and a laptop browser at 375 px wide (Chrome DevTools > device toolbar > iPhone SE / iPhone 15).
@@ -30,25 +30,25 @@ We enter **Best UI/UX** ("most polished, intuitive experience", judged by Vert's
 ## Flows to test
 | # | Flow | Steps | What "good" looks like |
 |---|---|---|---|
-| 1 | Home | Open the site | Map header with chips (points, Rent Day, Near NYU), banner on top, skeletons then data, carousels scroll sideways and snap, tab bar never covers content |
-| 2 | International student onboarding | Home > Join as a student > name + NYU + privacy notice > "On a student visa" > sample F-1 documents > Verify > $500 deposit > tick pledge > Open my card | Approved, "$500 limit = your $500 deposit" with reasons; back to Home shows "Hi, <name>" |
+| 1 | Explore | Open the site | Real street map of the campus with chips (points, calendar, Near NYU), banner on top, skeletons then data, carousels scroll sideways, tab bar never covers content |
+| 2 | International student onboarding | Explore > Join Bilt as a student > Get started > Continue > first name + NYU + privacy notice > "Student visa (F-1 or J-1)" > sample F-1 documents > Check documents > $500 deposit + own income > Review > tick pledge > Open my card | "Your card is ready" with "$500 limit = your $500 deposit" and reasons; Explore then says "Curated for you, <name>" |
 | 3 | Under-21 path | Same, but status "U.S. citizen" and the "U.S. student, under 21" sample; leave income and cosigner unticked | Declined with the Reg Z under-21 reason; ticking a cosigner then approves |
-| 4 | No pledge | Card step without ticking the pledge | Declined with the pledge reason, can retry |
+| 4 | No pledge | Review step without ticking the pledge | "Open my card" stays disabled until the pledge is ticked |
 | 5 | Deals | Deals tab, switch NYU / Rutgers, open a restaurant | Partner deals say "Sample partner"; restaurant shows table times; tapping a time opens Bilt's booking page |
 | 6 | Checkout | Deals > Buy with Bilt > pay with a staging test card on Bilt's page > return | Back on Deals showing "Paid". Staging only, no real money |
-| 7 | Rent and credit | Rent tab, toggle "Report on-time rent", tap "See each reported month" | Score, on-time months, payments list; toggle sticks after leaving and returning |
-| 8 | Card | Card tab after onboarding | Card art with limit, reasons, path to unsecured, ladder (Blue / Obsidian / Palladium), "Delete my data" |
-| 9 | Rental Passport | Passport tab: dispute an item, create a share link, open it in a private window, revoke it | Disputed item shows a flag; the shared page shows first name and rent facts only (never status or country); after revoke the link says it expired |
-| 10 | Referral and rating | Passport tab: get a referral code; rate a property manager | Code like `ANNA-1A2B3C`; rating needs both yes/no answers |
-| 11 | Concierge | White round button > tap a suggestion and type a question | Answer in a few seconds, short and plain; it never asks for personal details. Test on the public site: in Expo Go on the laptop's Wi-Fi it says "unavailable" (known: Netlify's AI Gateway only runs on the deployed site) |
-| 12 | Delete my data | Card tab > Delete my data > confirm | Back to "Join as a student"; signing up again starts fresh |
+| 7 | Rent and credit | Home tab > My rent: tap "Report my rent", then "Reported months and disputes" | Credit score, on-time months, payment history; reporting stays on after leaving and returning |
+| 8 | Wallet | Wallet tab after onboarding | Card art with "Default" pill, credit limit with reasons, path to unsecured, ladder (Blue / Obsidian / Palladium), current balance, "Delete my data" |
+| 9 | Rental Passport | Home tab > Rental Passport: dispute an item, create a share link, open it in a private window, revoke it | Disputed item shows a flag; the shared page shows first name and rent facts only (never status or country); after revoke the link says it expired |
+| 10 | Referral and rating | Points tab > Refer: get a referral code; Points tab > Rate: rate a property manager | Code like `ANNA-1A2B3C`; rating needs both yes/no answers |
+| 11 | Concierge | Black round bell button > tap a suggestion and type a question | Answer in a few seconds, short and plain; it never asks for personal details. Test on the public site: in Expo Go on the laptop's Wi-Fi it says "unavailable" (known: Netlify's AI Gateway only runs on the deployed site) |
+| 12 | Delete my data | Wallet tab > Delete my data > confirm | Back to "Join as a student"; signing up again starts fresh |
 | 13 | Back navigation | Every screen | Back button or gesture always works; no dead ends |
 
 ## Checklist for every screen
 - Loads in under 1.5 s on a phone; shows gray placeholders, never a blank screen, while data loads.
 - Nothing cut off or overlapping at 375 px wide; long names wrap or truncate cleanly.
 - Every button and chip is at least 44 px tall and easy to hit with a thumb.
-- Text is readable on the dark background (white or light gray on near-black); nothing gray-on-gray.
+- Text is readable on the light background (near-black or gray on white); white text only on photos, never gray-on-gray.
 - Same spacing, corner radius and font weights as the rest of the app; no stray default styles.
 - Copy is plain, short and consistent ("Bilt Blue", "Rental Passport", "Sample partner"); no typos, no jargon, no "AI" claims.
 - Errors are friendly and tell the student what to do next; no raw error codes.

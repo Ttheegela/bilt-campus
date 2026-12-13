@@ -1,12 +1,17 @@
-import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
+// Campus deals, laid out like Bilt's travel tab: points chip, a hero photo card (the prepaid deal sold through
+// Bilt Checkout), campus filter pills, partner cards and restaurants with live tables.
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
+import { router, useLocalSearchParams } from "expo-router";
+import { CircleCheck, Coffee, Lock, MapPin, User, Utensils } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Platform, Text, View } from "react-native";
-import { Button, Card, Chip, ErrorNote, Row, Screen, SectionHeader, Skeleton, SourceBadge } from "@/components/ui";
-import { ApiError, get, post, useApi } from "@/lib/api";
-import type { Campus, Deals as DealsT, Me } from "@/lib/types";
-import { colors, space, type } from "@/lib/theme";
+import { Platform, StyleSheet, Text, View } from "react-native";
+import { Badge, BenefitCard, Button, Card, Carousel, Chip, ErrorNote, Row, Screen, SectionHeader, Skeleton, SoftPill, SourceBadge } from "@/components/ui";
+import { ApiError, get, imageUrl, post, useApi } from "@/lib/api";
+import { photos } from "@/lib/photos";
+import type { BiltHome, Campus, Deals as DealsT, Me } from "@/lib/types";
+import { colors, radius, space, type } from "@/lib/theme";
 
 interface PrepaidDeal {
   id: string;
@@ -17,6 +22,7 @@ interface PrepaidDeal {
 
 export default function Deals() {
   const me = useApi<Me>("/api/me");
+  const home = useApi<BiltHome>("/api/bilt/home");
   const [pick, setPick] = useState<Campus>();
   const campus = pick ?? me.data?.student.campus ?? "nyu";
   const deals = useApi<DealsT>(`/api/deals?campus=${campus}`);
@@ -53,59 +59,77 @@ export default function Deals() {
     }
   }
 
+  const p = prepaid.data;
   return (
     <Screen>
-      <Text style={type.hero}>Campus deals</Text>
-      <View style={{ flexDirection: "row", gap: space.sm, marginTop: space.md }}>
-        <Chip label="NYU" active={campus === "nyu"} onPress={() => setPick("nyu")} />
-        <Chip label="Rutgers" active={campus === "rutgers-nb"} onPress={() => setPick("rutgers-nb")} />
+      <View style={{ flexDirection: "row", marginBottom: space.lg }}>
+        <Chip icon={User} iconColor={colors.blue} label={home.data ? `${(home.data.points / 1000).toFixed(1)}K pts` : "— pts"} onPress={() => router.push("/points")} />
       </View>
 
-      <SectionHeader title="Prepaid student deal" subtitle="Paid through Bilt Checkout. We never see your card." />
-      <Card style={{ gap: space.md }}>
-        {prepaid.data ? (
-          <>
-            <Text style={type.heading}>{prepaid.data.title}</Text>
-            <Text style={type.dim}>
-              ${(prepaid.data.valueCents / 100).toFixed(0)} of coffee for ${(prepaid.data.priceCents / 100).toFixed(0)}. Staging checkout with test cards, no real money.
-            </Text>
-            {orderStatus === "paid" ? (
-              <View style={{ flexDirection: "row", gap: space.sm, alignItems: "center" }}>
-                <Ionicons name="checkmark-circle" size={22} color={colors.good} />
-                <Text style={type.body}>Paid. Your pass is ready.</Text>
-              </View>
-            ) : (
-              <Button label={orderStatus === "created" ? "Payment not finished: try again" : "Buy with Bilt"} icon="lock-closed" onPress={buy} loading={buying} />
-            )}
-            {checkoutError ? <Text style={[type.small, { color: colors.bad }]}>{checkoutError}</Text> : null}
-          </>
-        ) : (
-          <Skeleton height={90} />
-        )}
-      </Card>
+      <View style={styles.hero}>
+        <Image source={photos.cafe} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <LinearGradient colors={["transparent", "rgba(0,0,0,0.85)"]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0.25 }} end={{ x: 0, y: 1 }} />
+        <View style={styles.heroText}>
+          <Text style={[type.title, { fontSize: 24, color: "#FFFFFF" }]}>{p ? "Coffee Pass" : " "}</Text>
+          <Text style={[type.body, { color: "rgba(255,255,255,0.85)" }]}>
+            {p ? `$${p.valueCents / 100} of coffee at Maple & Steam Café for $${p.priceCents / 100}. Sample partner.` : " "}
+          </Text>
+          {orderStatus === "paid" ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.sm }}>
+              <CircleCheck size={20} color={colors.green} />
+              <Text style={[type.label, { color: "#FFFFFF" }]}>Paid. Your pass is ready.</Text>
+            </View>
+          ) : (
+            <View style={{ marginTop: space.md }}>
+              <Button label={orderStatus === "created" ? "Payment not finished, try again" : `Buy with Bilt${p ? ` · $${p.priceCents / 100}` : ""}`} icon={Lock} onPress={buy} loading={buying} disabled={!p} variant="secondary" />
+            </View>
+          )}
+        </View>
+      </View>
+      <Text style={[type.small, { marginTop: space.sm }]}>Bilt Checkout staging: test cards only, no real money. We never see your card.</Text>
+      {checkoutError ? <Text style={[type.small, { color: colors.red, marginTop: 4 }]}>{checkoutError}</Text> : null}
 
-      <SectionHeader title="Partner deals" subtitle="Extra points when you pay with your Bilt card" />
-      {deals.error ? <ErrorNote message="Couldn't load deals." onRetry={deals.reload} /> : null}
-      <Card>
-        {deals.loading && !deals.data
-          ? [0, 1].map((i) => <Skeleton key={i} height={44} style={{ marginVertical: 6 }} />)
-          : deals.data?.partners.map((p) => (
-              <Row key={p.id} icon="pricetag" title={`${p.name} · Sample partner`} detail={`${p.deal.summary} · ${p.deal.terms}`} />
-            ))}
-      </Card>
+      <SectionHeader title="Deals near campus" subtitle="Extra points when you pay with your Bilt card" />
+      <View style={{ flexDirection: "row", gap: space.sm, marginBottom: space.lg }}>
+        <SoftPill label="NYU" icon={MapPin} active={campus === "nyu"} onPress={() => setPick("nyu")} />
+        <SoftPill label="Rutgers" icon={MapPin} active={campus === "rutgers-nb"} onPress={() => setPick("rutgers-nb")} />
+      </View>
+      {deals.error ? (
+        <ErrorNote message="Couldn't load deals." onRetry={deals.reload} />
+      ) : (
+        <Carousel>
+          {deals.data
+            ? deals.data.partners.map((d) => (
+                <BenefitCard key={d.id} icon={Coffee} title={d.name} body={`${d.deal.summary}. ${d.deal.terms}`} photo={d.image ? imageUrl(d.image) : undefined} tag="Sample partner" />
+              ))
+            : [0, 1].map((i) => <Skeleton key={i} width={276} height={340} r={radius.xl} />)}
+        </Carousel>
+      )}
 
-      <SectionHeader title="Book a table" subtitle="Real restaurants from Bilt's search" right={<SourceBadge source={deals.data?.source} />} />
-      <Card>
-        {(deals.data?.restaurants ?? []).map((r) => (
-          <Row
-            key={r.merchant_catalog_id}
-            icon="restaurant"
-            title={r.name}
-            detail={[r.description, r.address?.neighborhood].filter(Boolean).join(" · ")}
-            onPress={() => router.push({ pathname: "/restaurant/[id]", params: { id: r.merchant_catalog_id, name: r.name } })}
-          />
-        ))}
+      <SectionHeader title="Book a table" subtitle="Real restaurants from Bilt's search" action={<SourceBadge source={deals.data?.source} />} />
+      <Card style={{ paddingVertical: 4 }}>
+        {!deals.data
+          ? [0, 1, 2].map((i) => <Skeleton key={i} height={44} style={{ marginVertical: 10 }} />)
+          : deals.data.restaurants.map((r, i) => {
+              const pts = r.offers?.[0]?.total_value ?? r.offers?.[0]?.value;
+              return (
+                <Row
+                  key={r.merchant_catalog_id}
+                  first={i === 0}
+                  icon={Utensils}
+                  title={r.name}
+                  detail={[r.description, r.address?.neighborhood].filter(Boolean).join(" · ")}
+                  right={pts ? <Badge label={`${pts} pts`} /> : undefined}
+                  onPress={() => router.push({ pathname: "/restaurant/[id]", params: { id: r.merchant_catalog_id, name: r.name } })}
+                />
+              );
+            })}
       </Card>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: { height: 360, borderRadius: radius.xl, overflow: "hidden", backgroundColor: colors.surface, justifyContent: "flex-end" },
+  heroText: { padding: space.xl, gap: 6 },
+});

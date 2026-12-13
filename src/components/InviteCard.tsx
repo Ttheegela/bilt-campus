@@ -1,9 +1,9 @@
 // "Invite classmates": the student's share link and how many classmates joined through it (never who).
 // Phones open the share sheet; the web uses the browser's share menu, or copies the link.
-import { Ionicons } from "@expo/vector-icons";
+import { Share2, Users } from "lucide-react-native";
 import { useState } from "react";
 import { Platform, Share, StyleSheet, Text, View } from "react-native";
-import { Button, Card, Skeleton } from "@/components/ui";
+import { Button, OutlinedCard, Skeleton } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { colors, space, type } from "@/lib/theme";
 
@@ -49,13 +49,13 @@ export function InviteCard({ style }: { style?: object }) {
   const url = d ? linkFor(d.path) : "";
 
   return (
-    <Card style={[{ gap: space.md }, style]}>
+    <OutlinedCard style={[{ gap: space.lg }, style]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
         <View style={styles.icon}>
-          <Ionicons name="people" size={22} color={colors.bg} />
+          <Users size={20} color={colors.gold} strokeWidth={1.8} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={type.heading}>Invite classmates</Text>
+          <Text style={type.cardTitle}>Invite classmates</Text>
           {d ? (
             <Text style={type.dim}>
               {joined === 0 ? "Share your link with friends on campus." : `${joined} classmate${joined === 1 ? "" : "s"} joined with your link.`}
@@ -70,13 +70,13 @@ export function InviteCard({ style }: { style?: object }) {
           {url}
         </Text>
       ) : null}
-      <Button label="Share invite link" icon="share-outline" disabled={!d} onPress={() => d && share(url)} />
+      <Button label="Share invite link" icon={Share2} disabled={!d} onPress={() => d && share(url)} />
       {note ? <Text style={type.small}>{note}</Text> : null}
-    </Card>
+    </OutlinedCard>
   );
 }
 
 const styles = StyleSheet.create({
-  icon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.good, alignItems: "center", justifyContent: "center" },
-  link: { backgroundColor: colors.cardHigh, borderRadius: 10, paddingHorizontal: space.md, paddingVertical: space.sm, color: colors.textDim },
+  icon: { width: 44, height: 44, borderRadius: 13, backgroundColor: colors.surfaceHigh, alignItems: "center", justifyContent: "center" },
+  link: { backgroundColor: colors.surfaceHigh, borderRadius: 12, paddingHorizontal: space.md, paddingVertical: space.sm, color: colors.textDim },
 });

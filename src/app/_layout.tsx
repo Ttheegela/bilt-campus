@@ -9,8 +9,8 @@ function DemoBanner() {
   const insets = useSafeAreaInsets();
   if (process.env.EXPO_PUBLIC_DEMO_BANNER !== "1") return null;
   return (
-    <View style={{ paddingTop: insets.top + 4, paddingBottom: 6, backgroundColor: "#2A2410", alignItems: "center" }} accessibilityRole="alert">
-      <Text style={{ color: "#FDE68A", fontSize: 12, fontWeight: "700" }}>eeg/hack prototype, not a Bilt product</Text>
+    <View style={{ paddingTop: insets.top + 4, paddingBottom: 6, backgroundColor: "#FFF4CC", alignItems: "center" }} accessibilityRole="alert">
+      <Text style={{ color: "#5C4600", fontSize: 12, fontWeight: "700" }}>eeg/hack prototype, not a Bilt product</Text>
     </View>
   );
 }
@@ -19,7 +19,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <DemoBanner />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
           <Stack.Screen name="(tabs)" />
