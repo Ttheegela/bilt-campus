@@ -148,6 +148,16 @@ function monthLabel(p: string) {
 const SITE = "https://bilt-campus.netlify.app";
 const shareUrl = (t: string) => `${Platform.OS === "web" ? window.location.origin : SITE}/shared/${t}`;
 
+/** Phones: the share sheet. Web: the browser's share menu, or copy the link. Closing the menu isn't an error. */
+async function shareLink(url: string) {
+  if (Platform.OS !== "web") return void (await Share.share({ message: url }));
+  if (typeof navigator.share === "function") {
+    await navigator.share({ title: "My Rental Passport", url }).catch(() => {});
+    return;
+  }
+  await navigator.clipboard.writeText(url);
+}
+
 function Passport() {
   const me = useApi<Me>("/api/me");
   const passport = useApi<PassportData>(me.data ? "/api/passport" : null);
@@ -248,8 +258,8 @@ function Passport() {
               const s = await post<{ token: string }>("/api/passport/shares", { recipient });
               setRecipient("");
               await passport.reload();
-              if (Platform.OS !== "web") await Share.share({ message: shareUrl(s.token) });
-            }, "Link created.")
+              await shareLink(shareUrl(s.token));
+            }, Platform.OS === "web" && typeof navigator.share !== "function" ? "Link created and copied. Paste it to the landlord." : "Link created.")
           }
         />
         {(passport.data?.shares ?? []).length ? (
@@ -261,7 +271,14 @@ function Passport() {
                 icon={Link2}
                 title={s.recipient}
                 detail={`Expires ${new Date(s.expires_at).toLocaleDateString()}`}
-                right={<SoftPill label="Revoke" icon={Trash2} onPress={() => act(async () => (await del(`/api/passport/shares/${s.id}`), passport.reload()), "Link revoked.")} />}
+                right={
+                  <View style={{ flexDirection: "row", gap: space.sm }}>
+                    {Platform.OS === "web" ? (
+                      <SoftPill label="Copy" icon={Link2} onPress={() => act(() => navigator.clipboard.writeText(shareUrl(s.token)), "Link copied.")} />
+                    ) : null}
+                    <SoftPill label="Revoke" icon={Trash2} onPress={() => act(async () => (await del(`/api/passport/shares/${s.id}`), passport.reload()), "Link revoked.")} />
+                  </View>
+                }
               />
             ))}
           </Card>

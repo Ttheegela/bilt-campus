@@ -3,7 +3,7 @@
 import { router } from "expo-router";
 import { ArrowUp, ConciergeBell, CreditCard, KeyRound, TicketPercent, X, type LucideIcon } from "lucide-react-native";
 import { useRef, useState, type ComponentRef } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type TextStyle } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View, type TextStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleButton } from "@/components/ui";
 import { ApiError, post, useApi } from "@/lib/api";
@@ -21,6 +21,38 @@ interface Turn {
   text: string;
 }
 
+const SITE = "https://bilt-campus.netlify.app";
+const ORIGIN = Platform.OS === "web" ? window.location.origin : SITE;
+const URL_RE = /(https?:\/\/[^\s)]+[^\s).,!?;:'"])/g;
+
+/** Opens links in answers: this app's own pages in the app, anything else in the browser. */
+function openLink(url: string) {
+  if (url.startsWith(ORIGIN) || url.startsWith(SITE)) {
+    const path = url.replace(ORIGIN, "").replace(SITE, "") || "/";
+    router.push(path as never);
+  } else {
+    void Linking.openURL(url);
+  }
+}
+
+/** Answer text with tappable links. */
+function Linked({ text, style }: { text: string; style: TextStyle[] }) {
+  const parts = text.split(URL_RE);
+  return (
+    <Text style={style}>
+      {parts.map((p, i) =>
+        i % 2 === 1 ? (
+          <Text key={i} style={{ textDecorationLine: "underline", color: colors.primary }} onPress={() => openLink(p)} accessibilityRole="link">
+            {p}
+          </Text>
+        ) : (
+          p
+        ),
+      )}
+    </Text>
+  );
+}
+
 export default function Concierge() {
   const insets = useSafeAreaInsets();
   const me = useApi<Me>("/api/me");
@@ -36,7 +68,9 @@ export default function Concierge() {
     setTurns((t) => [...t, { from: "me", text: question }]);
     setBusy(true);
     try {
-      const { answer } = await post<{ answer: string }>("/api/concierge", { question });
+      // The last few turns, so follow-ups like "send me that link" work.
+      const history = turns.slice(-6).map((t) => ({ role: t.from === "me" ? "user" : "assistant", text: t.text }));
+      const { answer } = await post<{ answer: string }>("/api/concierge", { question, history, origin: ORIGIN });
       setTurns((t) => [...t, { from: "concierge", text: answer }]);
     } catch (e) {
       setTurns((t) => [...t, { from: "concierge", text: e instanceof ApiError ? e.message : "I couldn't reach the server. Try again." }]);
@@ -73,7 +107,11 @@ export default function Concierge() {
               paddingVertical: space.md,
             }}
           >
-            <Text style={[type.body, t.from === "me" && { color: colors.onPrimary }]}>{t.text}</Text>
+            {t.from === "me" ? (
+              <Text style={[type.body, { color: colors.onPrimary }]}>{t.text}</Text>
+            ) : (
+              <Linked text={t.text} style={[type.body]} />
+            )}
           </View>
         ))}
         {busy ? <ActivityIndicator color={colors.textDim} style={{ alignSelf: "flex-start" }} /> : null}
