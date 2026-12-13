@@ -132,7 +132,7 @@ describe("concierge, signed out", () => {
     assert.equal(answer, STUB_ANSWER);
   });
 
-  test("the model gets no points, Bilt Cash, credit score, rent or card data", { todo: "BUG-01: app.ts passes the member's points, Bilt Cash, credit score and rent months to askConcierge for signed-out visitors" }, async () => {
+  test("the model gets no points, Bilt Cash, credit score, rent or card data (BUG-01, fixed in 23d8962)", async () => {
     const { prompt } = await ask(client(), "How many points do I have and what's my credit score?");
     for (const re of ACCOUNT_FACTS) assert.ok(!re.test(prompt), `signed-out prompt matches ${re}`);
   });
@@ -141,11 +141,11 @@ describe("concierge, signed out", () => {
 describe("concierge, signed in", () => {
   test("the model gets this student's card and rent facts, never their name, documents or status", async () => {
     const api = await signedIn("Zanele");
-    const { prompt } = await ask(api, "Why is my limit $500?");
+    const { prompt, call } = await ask(api, "Why is my limit $500?");
     assert.match(prompt, /The student is signed in/);
     assert.match(prompt, /Secured Bilt Blue card: approved, limit \$500/);
     assert.match(prompt, /\$500 limit = your \$500 deposit\./);
-    assert.match(prompt, /join\?ref=BC-[0-9A-F]{8}/);
+    assert.ok(call.tools?.some((t: { name: string }) => t.name === "get_invite_link"), "invite link is a tool, not a fact");
     for (const banned of [/Zanele/, /ANNA SAMPLE/, /L898902C3/, /N0012345678/, /student_visa/, /passport/i, /\bF-1\b/, /UTO/]) {
       assert.ok(!banned.test(prompt), `prompt matches ${banned}`);
     }
@@ -199,7 +199,7 @@ describe("Langfuse trace", () => {
     assert.ok(tools.every((s: any) => s.parentSpanId === root.spanId && attr(s, "source") === "recorded"));
 
     const gen = all.find((s: any) => attr(s, "langfuse.observation.type") === "generation");
-    assert.equal(attr(gen, "gen_ai.request.model"), "claude-haiku-5-5");
+    assert.equal(attr(gen, "gen_ai.request.model"), "claude-sonnet-5-5");
     assert.equal(attr(gen, "gen_ai.usage.input_tokens"), 1200);
     assert.equal(attr(gen, "gen_ai.usage.output_tokens"), 40);
   });
@@ -214,7 +214,7 @@ describe("Langfuse trace", () => {
     }
   });
 
-  test("the trace holds no points or credit score", { todo: "BUG-02: the generation span's langfuse.observation.input is the whole prompt, facts included (concierge.ts:226)" }, async () => {
+  test("the trace holds no points or credit score (BUG-02, fixed in 2aa95c7)", async () => {
     const { trace } = await ask(await signedIn(), "hi");
     const payload = JSON.stringify(trace);
     for (const re of ACCOUNT_FACTS) assert.ok(!re.test(payload), `trace matches ${re}`);
@@ -230,20 +230,21 @@ describe("concierge input and limits", () => {
     assert.equal(modelCalls.length, m);
   });
 
-  test("a signed-in student gets 20 questions an hour, then a 409", async () => {
+  test("a signed-in student gets 20 questions an hour, then a 429", async () => {
     const api = await signedIn();
     const statuses: number[] = [];
     for (let i = 0; i < 21; i++) statuses.push((await api("/api/concierge", { body: { question: `q${i}` } })).status);
     assert.deepEqual(statuses.slice(0, 20), Array(20).fill(200));
-    assert.equal(statuses[20], 409);
+    assert.equal(statuses[20], 429);
   });
 
-  test("a signed-out visitor can't reset the hourly limit by changing X-Forwarded-For", { todo: "BUG-07: the limiter keys signed-out visitors on the client-supplied X-Forwarded-For (app.ts:560)" }, async () => {
+  test("a signed-out visitor can't reset the hourly limit by changing X-Forwarded-For (BUG-07, fixed in 23d8962)", async () => {
     const statuses: number[] = [];
     for (let i = 0; i < 25; i++) {
       statuses.push((await client()("/api/concierge", { body: { question: "hi" }, headers: { "x-forwarded-for": `203.0.113.${i}` } })).status);
     }
-    assert.ok(statuses.filter((s) => s === 409).length >= 5, `409s: ${statuses.filter((s) => s === 409).length} of 25`);
+    const limited = statuses.filter((s) => s === 429).length;
+    assert.ok(limited >= 5, `429s: ${limited} of 25`);
   });
 });
 
