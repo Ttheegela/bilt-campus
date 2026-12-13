@@ -89,7 +89,7 @@ export default function Explore() {
             <BenefitCard
               icon={GraduationCap}
               title="Join Bilt as a student"
-              body="Passport and I-20 instead of an SSN. Your rent builds credit from day one."
+              body="Apply with your passport and I-20. Your rent builds credit from day one."
               photo={photos.campus}
               cta="Get started"
               onPress={() => router.push("/onboarding")}

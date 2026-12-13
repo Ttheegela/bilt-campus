@@ -99,7 +99,7 @@ export default function Wallet() {
               </Text>
             ))
           ) : (
-            <Text style={type.dim}>Your deposit becomes your limit. International students apply with a passport and I-20, no SSN.</Text>
+            <Text style={type.dim}>Your deposit becomes your limit. International students apply with a passport and I-20.</Text>
           )}
           <Button label={declined ? "Try again" : me.data ? "Finish setting up" : "Open a secured Bilt Blue"} onPress={() => router.push("/onboarding")} />
         </Card>

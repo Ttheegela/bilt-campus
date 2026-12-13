@@ -10,7 +10,7 @@ import { colors, space, type } from "@/lib/theme";
 
 const POINTS = [
   { icon: KeyRound, text: "Rent you pay through Bilt builds your credit." },
-  { icon: CreditCard, text: "A secured Bilt Blue card on day one. International students: passport and I-20, no SSN." },
+  { icon: CreditCard, text: "A secured Bilt Blue card on day one. International students apply with a passport and I-20." },
   { icon: TicketPercent, text: "Deals at businesses near campus." },
 ];
 

@@ -38,7 +38,7 @@ import { colors, radius, space, TAP, type } from "@/lib/theme";
 
 type Status = "us_citizen" | "permanent_resident" | "student_visa" | "other";
 const STATUS_OPTIONS: { value: Status; label: string; detail: string; icon: LucideIcon }[] = [
-  { value: "student_visa", label: "Passport and I-20", detail: "On an F-1 or J-1 student visa. No SSN needed.", icon: Globe },
+  { value: "student_visa", label: "Passport and I-20", detail: "On an F-1 or J-1 student visa.", icon: Globe },
   { value: "us_citizen", label: "U.S. driver's license or passport", detail: "U.S. citizen", icon: IdCard },
   { value: "permanent_resident", label: "Green card", detail: "Permanent resident", icon: BookUser },
   { value: "other", label: "Something else", detail: "We'll show you what works.", icon: Users },
@@ -210,7 +210,7 @@ export default function Onboarding() {
           <Card style={{ padding: 0 }}>
             {[
               { n: 1, t: "Tell us about you", d: "Your first name, school and documents. Never your nationality." },
-              { n: 2, t: "Verify your identity", d: "Passport and I-20, or a U.S. ID. No SSN needed." },
+              { n: 2, t: "Verify your identity", d: "Passport and I-20, or a U.S. ID." },
               { n: 3, t: "Set up your card", d: "Your deposit becomes your limit. No annual fee." },
             ].map((s, i) => (
               <View key={s.n} style={[styles.stepRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.stroke }]}>
@@ -490,7 +490,7 @@ function Intro({ onStart, onClose, invitedBy }: { onStart: () => void; onClose: 
         <View style={{ gap: space.lg }}>
           {[
             { icon: KeyRound, t: "Rent that builds credit", d: "On-time rent on Bilt counts toward your credit." },
-            { icon: CreditCard, t: "A card on day one", d: "Passport and I-20, no SSN. Your deposit is your limit." },
+            { icon: CreditCard, t: "A card on day one", d: "Passport and I-20. Your deposit is your limit." },
             { icon: TicketPercent, t: "Deals near campus", d: "Extra points at cafés, groceries and gyms." },
           ].map((f) => (
             <View key={f.t} style={{ flexDirection: "row", gap: space.lg, alignItems: "center" }}>
