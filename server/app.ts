@@ -16,7 +16,7 @@ import { acceptHousingReferral, housingReferralPreview, isBiltMember, setBiltMem
 import { audit, one, q } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
-import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
+import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, searchRestaurantsNear, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
 import Anthropic from "@anthropic-ai/sdk";
 import { askConcierge, cleanHistory } from "./concierge.ts";
@@ -150,6 +150,16 @@ app.get("/api/bilt/:resource", async (c) => {
   if (!tool || !(tool in READ_TOOLS)) throw new ApiError(404, "Unknown Bilt resource.");
   const res = await readTool(tool);
   return c.json(res);
+});
+
+// Restaurants near the student's current location. POST so the location isn't in a URL (and so not in request logs).
+app.post("/api/restaurants/near", async (c) => {
+  const b = await readJson<{ lat?: number; lon?: number; campus?: string }>(c);
+  const ok = (v: unknown, max: number): v is number => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max;
+  if (!ok(b.lat, 90) || !ok(b.lon, 180)) throw new ApiError(400, "lat and lon must be numbers.");
+  const campus = (b.campus && b.campus in CAMPUSES ? b.campus : "nyu") as Campus;
+  const r = await searchRestaurantsNear({ lat: b.lat, lon: b.lon }, campus);
+  return c.json({ merchants: r.data.merchants, source: r.source, near: r.near });
 });
 
 app.get("/api/restaurants", async (c) => {
