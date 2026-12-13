@@ -48,7 +48,7 @@ export default function Explore() {
         <View style={[styles.map, { paddingTop: insets.top + 10 }]}>
           <CampusMap campus={campus} center={here} />
           <View style={styles.chips}>
-            <Chip icon={User} textColor={colors.blue} label={home.data ? `${compactPoints(home.data.points)} pts` : "— pts"} onPress={() => router.push("/account")} />
+            <Chip icon={User} textColor={colors.blue} label={home.data ? `${compactPoints(home.data.points)} pts` : "Join"} onPress={() => router.push("/account")} />
             <View style={{ flex: 1 }} />
             <Chip
               icon={Navigation}

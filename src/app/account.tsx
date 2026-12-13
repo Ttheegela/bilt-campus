@@ -6,7 +6,7 @@ import { ChevronRight, Coins, FileLock2, GraduationCap, Layers, ScrollText, User
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CircleButton, Skeleton } from "@/components/ui";
+import { Button, CircleButton, Skeleton } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import type { BiltHome, Me } from "@/lib/types";
 import { colors, radius, space, type } from "@/lib/theme";
@@ -14,8 +14,8 @@ import { colors, radius, space, type } from "@/lib/theme";
 
 export default function Account() {
   const insets = useSafeAreaInsets();
-  const home = useApi<BiltHome>("/api/bilt/home");
   const me = useApi<Me>("/api/me");
+  const home = useApi<BiltHome>(me.data ? "/api/bilt/home" : null);
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const go = (href: Parameters<typeof router.push>[0]) => {
     close();
@@ -28,6 +28,14 @@ export default function Account() {
         <CircleButton icon={X} label="Close" onPress={close} />
       </View>
 
+      {!me.loading && !me.data ? (
+        <View style={{ gap: space.lg }}>
+          <Text style={type.headline}>Join Bilt Campus</Text>
+          <Text style={type.dim}>Sign up to see your points, your secured card and your Rental Passport.</Text>
+          <Button label="Get started" onPress={() => go("/onboarding")} />
+        </View>
+      ) : (
+      <>
       <View style={{ flexDirection: "row", gap: space.md }}>
         <Pressable onPress={() => go("/points")} style={({ pressed }) => [styles.tile, { overflow: "hidden" }, pressed && { opacity: 0.9 }]} accessibilityRole="button">
           <LinearGradient colors={["#8FA6C8", "#4F6E9F"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -58,6 +66,8 @@ export default function Account() {
         <ChevronRight size={20} color={colors.blue} />
       </Pressable>
       <SheetRow icon={<FileLock2 size={20} color={colors.text} strokeWidth={1.8} />} label="Your data" onPress={() => go("/wallet")} />
+      </>
+      )}
     </ScrollView>
   );
 }

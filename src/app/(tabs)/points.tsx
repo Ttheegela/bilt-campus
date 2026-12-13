@@ -47,9 +47,11 @@ const PERK_ICON: [RegExp, LucideIcon, number][] = [
 ];
 
 function PointsHome({ go }: { go: (t: Tab) => void }) {
-  const home = useApi<BiltHome>("/api/bilt/home");
+  const me = useApi<Me>("/api/me");
+  const home = useApi<BiltHome>(me.data ? "/api/bilt/home" : null);
   const deals = useApi<Deals>("/api/deals?campus=nyu");
   const perks = (deals.data?.offers ?? []).filter((o) => PERK_ICON.some(([re]) => re.test(o.benefit_title))).slice(0, 4);
+  if (!me.loading && !me.data) return <JoinFirst what="see your points and perks" />;
 
   return (
     <View>

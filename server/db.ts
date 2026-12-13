@@ -11,7 +11,12 @@ export function useDatabase(connectionString: string) {
 }
 
 function db(): DatabaseConnection {
-  conn ??= getDatabase(override ? { connectionString: override } : undefined);
+  if (!conn) {
+    conn = getDatabase(override ? { connectionString: override } : undefined);
+    // Fail fast (5 s) when every pooled connection is busy, instead of queueing requests without bound.
+    const pool = conn.pool as unknown as { options?: { connectionTimeoutMillis?: number } };
+    if (pool.options) pool.options.connectionTimeoutMillis = 5000;
+  }
   return conn;
 }
 

@@ -208,7 +208,7 @@ function Passport() {
                   first={idx === 0}
                   icon={i.disputed_at ? Flag : Check}
                   title={KIND[i.kind]}
-                  detail={`${i.kind === "lease_completed" ? i.period : monthLabel(i.period)} · ${i.disputed_at ? "Disputed, under review" : i.source === "sample" ? "Sample item" : "From Bilt rent history"}`}
+                  detail={`${i.kind === "lease_completed" ? i.period : monthLabel(i.period)} · ${i.disputed_at ? "Disputed, under review" : i.source === "sample" ? "Sample item" : "From the demo Bilt account"}`}
                   right={i.disputed_at ? <Badge label="Disputed" tone="gold" /> : <SoftPill label="Dispute" onPress={() => setDisputing(disputing === i.id ? undefined : i.id)} />}
                 />
                 {disputing === i.id ? (

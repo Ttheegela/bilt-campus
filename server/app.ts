@@ -40,8 +40,8 @@ const sessionSecret = (() => {
 })();
 
 export class ApiError extends Error {
-  status: 400 | 401 | 404 | 409 | 502;
-  constructor(status: 400 | 401 | 404 | 409 | 502, message: string) {
+  status: 400 | 401 | 404 | 409 | 429 | 502;
+  constructor(status: 400 | 401 | 404 | 409 | 429 | 502, message: string) {
     super(message);
     this.status = status;
   }
@@ -71,8 +71,10 @@ app.use("/api/*", (c, next) => {
   const tokenOk = !!token && given.length === token.length && timingSafeEqual(Buffer.from(given), Buffer.from(token));
   return liveScope.run(tokenOk || isPrivateNet(clientIp()), next);
 });
-// Only Bilt read endpoints may be called cross-origin: the public site's "Live" toggle reads the laptop's server.
-app.use("/api/bilt/*", cors({ origin: (o) => o, allowMethods: ["GET"], maxAge: 600 }));
+// Cross-origin reads only from our own front ends (the public site, its deploy previews, local dev). Any other page
+// gets no CORS header, so a browser won't let it read member data from a laptop running the live server.
+const ALLOWED_ORIGIN = /^(https:\/\/([a-z0-9-]+--)?bilt-campus\.netlify\.app|http:\/\/(localhost|127\.0\.0\.1):(8888|8081|19006))$/;
+app.use("/api/bilt/*", cors({ origin: (o) => (ALLOWED_ORIGIN.test(o) ? o : null), allowMethods: ["GET"], maxAge: 600 }));
 app.use("/api/*", async (c, next) => {
   await next();
   c.header("Cache-Control", "no-store");
@@ -115,6 +117,8 @@ const requireStudent = async (c: Context<Vars>, next: () => Promise<void>) => {
 app.get("/api/health", (c) => c.json({ ok: true, biltMode: isLive() ? "live" : "recorded" }));
 
 // ---------- Bilt member data (read only) ----------
+// Member data (points, credit score, rent, card) is only for a signed-in student, never for anonymous visitors.
+app.use("/api/bilt/*", requireStudent);
 const BILT_ROUTES: Record<string, ReadTool> = {
   loyalty: "get_loyalty_user",
   leases: "list_my_leases",
@@ -221,7 +225,17 @@ app.get("/api/schools", async (c) => {
   }
 });
 
+const startsByIp = new Map<string, number[]>();
+const STARTS_PER_HOUR = 30;
 app.post("/api/onboarding/start", async (c) => {
+  // ponytail: in-memory per instance; a shared store if this ever runs on many instances.
+  const ip = clientIp();
+  if (ip) {
+    const now = Date.now();
+    const recent = (startsByIp.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= STARTS_PER_HOUR) throw new ApiError(429, "Too many sign-ups from this network. Try again later.");
+    startsByIp.set(ip, [...recent, now]);
+  }
   const body = await readJson<{
     displayName?: string;
     campus?: string;
@@ -429,11 +443,13 @@ app.use("/api/passport/shares/*", requireStudent);
 app.get("/api/passport", async (c) => {
   const id = c.var.studentId;
   const payments = await readTool("get_payment_history_v3");
-  for (const month of onTimeRentPayments(payments.data)) {
+  const months = onTimeRentPayments(payments.data);
+  if (months.length) {
     await q(
-      `INSERT INTO rental_passport_items (student_id, kind, source, period, passed) VALUES ($1, 'on_time_rent', 'bilt_rent_history', $2, true)
+      `INSERT INTO rental_passport_items (student_id, kind, source, period, passed)
+       SELECT $1, 'on_time_rent', 'bilt_rent_history', m, true FROM unnest($2::text[]) AS m
        ON CONFLICT (student_id, kind, period) DO NOTHING`,
-      [id, month],
+      [id, months],
     );
   }
   const items = await q(`SELECT ${PASSPORT_COLUMNS} FROM rental_passport_items WHERE student_id = $1 ORDER BY kind = 'on_time_rent' DESC, kind, period DESC`, [id]);
