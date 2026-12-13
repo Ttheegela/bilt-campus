@@ -30,7 +30,7 @@ export interface PurgeResult {
   cardDecisions: number;
   /** Detached audit rows older than 25 months (migration 0005). */
   auditEntries: number;
-  /** Orders never paid (created, failed, cancelled) older than a day (migration 0005). */
+  /** Abandoned orders (migration 0006): failed, cancelled or never sent to Checkout after a day; a Checkout order never confirmed after 30 days. */
   unpaidOrders: number;
   /** The date the purge compared retain_until against, YYYY-MM-DD. */
   asOf: string;

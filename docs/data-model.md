@@ -1,6 +1,6 @@
 # Bilt Campus: data model and retention
 
-Sat Dec 12, updated Sun Dec 13 for 0005. Schema: `netlify/database/migrations/0001_init.sql`, `0002_retention_and_disputes.sql`, `0003_invite_links.sql`, `0004_referral_systems.sql` and `0005_data_review.sql`. Rules: `docs/compliance-framework.md`. Not legal advice; this is how the product is designed to fit the rules it cites. Retention periods for Reg B and Reg Z were read on consumerfinance.gov on Dec 12.
+Sat Dec 12, updated Sun Dec 13 for 0005 and 0006. Schema: `netlify/database/migrations/0001_init.sql`, `0002_retention_and_disputes.sql`, `0003_invite_links.sql`, `0004_referral_systems.sql`, `0005_data_review.sql` and `0006_order_purge.sql`. Rules: `docs/compliance-framework.md`. Not legal advice; this is how the product is designed to fit the rules it cites. Retention periods for Reg B and Reg Z were read on consumerfinance.gov on Dec 12.
 
 ## Where the data lives
 - **Netlify Database**: managed Postgres, reached only from server code (`server/`), never from the app in the browser or on the phone.
@@ -20,7 +20,7 @@ Sat Dec 12, updated Sun Dec 13 for 0005. Schema: `netlify/database/migrations/00
 | Ratings (`ratings`) | Tenant-to-property-manager answers (yes/no or day counts) | Tenants rate managers on repairs and deposit returns | Database allows tenant-to-manager only, and one rating per student per manager (a second one replaces the first) | Until the student deletes their data |
 | Housing referrals (`referrals`) | Code, the building the referrer named, status, points; who accepted it and when | A Bilt member moving out refers another existing Bilt member to rent their place. Both must be Bilt members, so it stays a member-get-member reward paid by Bilt, never by the property manager (NY RPL 442) | One person per code; never your own place; the referrer sees "accepted", not who; no friend's contact details | Until the referrer deletes their data. If the friend deletes theirs, the referral stays taken with the link to them removed |
 | Invite links (`invite_links`, `invite_signups`), for anyone new to Bilt, students or not | One active random code per student (`BC-` + 8 characters, no name); which student joined through which link, and when | Students invite classmates; the reward is a Bilt member-get-member reward, paid by Bilt | The inviter sees a count of classmates who joined, never who; a student joins through one link at most, never their own, and only right after signing up | Until either student deletes their data |
-| Orders (`orders`) | Deal, amount, Bilt Checkout reference, status | Prepaid deals sold through Bilt Checkout | Never a card number; Checkout handles payment | Paid orders: kept as sales records, with the link to the student removed when they delete their data. Orders never paid (created, failed, cancelled): deleted a day after they were made |
+| Orders (`orders`) | Deal, amount, Bilt Checkout reference, status | Prepaid deals sold through Bilt Checkout | Never a card number; Checkout handles payment | Paid orders: kept as sales records, with the link to the student removed when they delete their data. Orders that failed, were cancelled or never reached Bilt Checkout: deleted a day after they were made. An order sent to Checkout but never confirmed (the student may have paid and closed the tab): kept 30 days so it can still be confirmed |
 | Partner deals (`partner_deal_state`) | Partner id, on/off, Whop membership id | Whop Campus Partner webhook | Business data, no personal data | While the partner exists |
 | Audit log (`audit_log`) | Who (student, system, Whop...), what, when, counts and outcomes | Shows what happened without exposing anyone | No personal data in `detail`; tests check this. When a student deletes their data, their rows are detached (no student id), so they can't re-link the kept card decision or identity record to them | While the student exists; detached rows 25 months, the same as the card decisions they describe |
 
@@ -42,7 +42,7 @@ Sat Dec 12, updated Sun Dec 13 for 0005. Schema: `netlify/database/migrations/00
 4. Detaches their audit-log rows (removes the student id).
 5. Writes one audit entry with counts only.
 
-A scheduled function (`netlify/functions/purge-expired.mts`) runs daily and deletes kept records once `retain_until` has passed, unless they are on legal hold. It also deletes detached audit-log rows older than 25 months and orders that were never paid, a day after they were made.
+A scheduled function (`netlify/functions/purge-expired.mts`) runs daily and deletes kept records once `retain_until` has passed, unless they are on legal hold. It also deletes detached audit-log rows older than 25 months and abandoned orders (see Orders above).
 
 ## Judge questions
 

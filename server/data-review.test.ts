@@ -206,20 +206,28 @@ describe("delete my data and the daily purge", () => {
     assert.equal((await q("SELECT 1 FROM audit_log WHERE student_id = $1", [id])).length, 0);
   });
 
-  test("unpaid orders older than a day are purged; paid and recent ones stay", async () => {
-    const order = async (status: string, age: string) =>
+  test("abandoned orders are purged; one that may have been paid is kept 30 days (F18)", async () => {
+    const order = async (status: string, age: string, reference: string | null = null) =>
       (await one<{ id: string }>(
-        `INSERT INTO orders (deal_id, amount_cents, status, created_at) VALUES ('coffee-pass', 1500, $1, now() - $2::interval) RETURNING id`,
-        [status, age],
+        `INSERT INTO orders (deal_id, amount_cents, status, checkout_reference, created_at) VALUES ('coffee-pass', 1500, $1, $3, now() - $2::interval) RETURNING id`,
+        [status, age, reference],
       ))!.id;
-    const stale = await order("created", "3 days");
-    const failed = await order("failed", "2 days");
-    const paid = await order("paid", "30 days");
+    const neverReachedCheckout = await order("created", "3 days");
+    const failed = await order("failed", "2 days", "cs_failed");
+    const cancelled = await order("cancelled", "2 days", "cs_cancelled");
+    // Paid on Bilt Checkout, tab closed before the app confirmed it: still 'created', with a reference.
+    const maybePaid = await order("created", "3 days", "cs_maybe_paid");
+    const maybePaidLongAgo = await order("created", "31 days", "cs_old");
+    const paid = await order("paid", "400 days", "cs_paid");
     const fresh = await order("created", "1 hour");
     const r = await purgeExpired();
-    assert.ok(r.unpaidOrders >= 2);
+    assert.ok(r.unpaidOrders >= 4);
     const left = new Set((await q<{ id: string }>("SELECT id FROM orders")).map((o) => o.id));
-    assert.deepEqual([left.has(stale), left.has(failed), left.has(paid), left.has(fresh)], [false, false, true, true]);
+    const kept = (id: string) => left.has(id);
+    assert.deepEqual(
+      { neverReachedCheckout: kept(neverReachedCheckout), failed: kept(failed), cancelled: kept(cancelled), maybePaid: kept(maybePaid), maybePaidLongAgo: kept(maybePaidLongAgo), paid: kept(paid), fresh: kept(fresh) },
+      { neverReachedCheckout: false, failed: false, cancelled: false, maybePaid: true, maybePaidLongAgo: false, paid: true, fresh: true },
+    );
   });
 
   test("detached audit rows go after 25 months; rows of live students never do", async () => {
