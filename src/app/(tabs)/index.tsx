@@ -5,14 +5,15 @@ import { CreditCard, GraduationCap, KeyRound, MessageSquare, Navigation, User, U
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BenefitCard, Carousel, Chip, compactPoints, ErrorNote, Row, Screen, SectionHeader, ServiceTile, Skeleton, SoftPill, Badge, Card } from "@/components/ui";
+import { BenefitCard, Button, Carousel, Chip, compactPoints, OutlinedCard, ErrorNote, Row, Screen, SectionHeader, ServiceTile, Skeleton, SoftPill, Badge, Card } from "@/components/ui";
 import { CAMPUS_CENTER, CampusMap } from "@/components/CampusMap";
+import { Logo } from "@/components/Logo";
 import { distanceKm, requestLocation, useCurrentLocation } from "@/lib/location";
 import { useBookATable } from "@/lib/restaurants";
 import { imageUrl, useApi } from "@/lib/api";
 import { photos } from "@/lib/photos";
 import type { BiltHome, Deals, Me } from "@/lib/types";
-import { colors, radius, space, type } from "@/lib/theme";
+import { colors, radius, shadow, space, type } from "@/lib/theme";
 
 
 
@@ -47,8 +48,13 @@ export default function Explore() {
       header={
         <View style={[styles.map, { paddingTop: insets.top + 10 }]}>
           <CampusMap campus={campus} center={here} />
+          <View style={styles.logoRow}>
+            <View style={styles.logoPill}>
+              <Logo size={22} />
+            </View>
+          </View>
           <View style={styles.chips}>
-            <Chip icon={User} textColor={colors.blue} label={home.data ? `${compactPoints(home.data.points)} pts` : "— pts"} onPress={() => router.push("/account")} />
+            <Chip icon={User} textColor={colors.blue} label={home.data ? `${compactPoints(home.data.points)} pts` : "Join"} onPress={() => router.push("/account")} />
             <View style={{ flex: 1 }} />
             <Chip
               icon={Navigation}
@@ -83,6 +89,24 @@ export default function Explore() {
           }
           subtitle={signedUp ? `Curated for you, ${me.data!.student.display_name}` : "Curated by your concierge"}
         />
+        {!signedUp && !me.loading ? (
+          <OutlinedCard style={{ gap: space.md, marginBottom: space.xl }}>
+            <Text style={type.cardTitle}>New here? How Bilt Campus works</Text>
+            {[
+              "Verify with your passport and I-20, or a U.S. ID",
+              "Choose a deposit; it becomes your card's limit",
+              "Pay rent through Bilt to build credit and earn points",
+            ].map((t, i) => (
+              <View key={t} style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
+                <View style={styles.guideNum}>
+                  <Text style={[type.label, { fontSize: 13 }]}>{i + 1}</Text>
+                </View>
+                <Text style={[type.dim, { flex: 1, color: colors.text }]}>{t}</Text>
+              </View>
+            ))}
+            <Button size="sm" label="Get started" onPress={() => router.push("/onboarding")} />
+          </OutlinedCard>
+        ) : null}
         <Carousel>
           {!signedUp ? (
             <BenefitCard
@@ -182,6 +206,9 @@ export default function Explore() {
 
 const styles = StyleSheet.create({
   map: { height: 290, backgroundColor: "#EEF0EC", overflow: "hidden" },
+  guideNum: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
+  logoRow: { flexDirection: "row", paddingHorizontal: space.xl, marginBottom: space.sm },
+  logoPill: { height: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.bg, justifyContent: "center", ...shadow.chip },
   chips: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: space.xl },
   sheet: { marginTop: -26, backgroundColor: colors.sheet, borderTopLeftRadius: 30, borderTopRightRadius: 32, paddingHorizontal: space.page, paddingTop: 10, minHeight: 700 },
   handle: { alignSelf: "center", width: 38, height: 5, borderRadius: 3, backgroundColor: "rgba(0,0,0,0.15)" },

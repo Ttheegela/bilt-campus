@@ -173,7 +173,9 @@ test("live mode without the laptop token serves the recording, never the member'
   process.env.BILT_MODE = "live";
   process.env.LIVE_ACCESS_TOKEN = "laptop-only-token";
   try {
-    const r = await client()("/api/bilt/home");
+    const api = client();
+    await api("/api/onboarding/start", { body: { displayName: "Ravi", campus: "nyu", acceptPrivacyNotice: true } });
+    const r = await api("/api/bilt/home");
     assert.equal(r.body.source, "recorded");
     assert.equal((await client()("/api/health")).body.biltMode, "recorded");
   } finally {
@@ -189,6 +191,10 @@ test("deals and Bilt reads work in recorded mode", async () => {
   assert.ok(deals.body.partners.every((p: { sample: boolean }) => p.sample));
   assert.ok(deals.body.restaurants.length > 0);
   assert.ok(!deals.body.restaurants.some((r: { name: string }) => /bar|pub/i.test(r.name)));
+  // Member data (points, credit score, rent) is never served to an anonymous visitor.
+  assert.equal((await api("/api/bilt/home")).status, 401);
+  assert.equal((await api("/api/bilt/credit-score")).status, 401);
+  await api("/api/onboarding/start", { body: { displayName: "Sam", campus: "nyu", acceptPrivacyNotice: true } });
   const home = await api("/api/bilt/home");
   assert.equal(home.body.source, "recorded");
   assert.equal(home.body.onTimeRentMonths, 8);

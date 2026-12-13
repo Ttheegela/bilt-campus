@@ -151,7 +151,7 @@ export function Chip({
 export function TopBar({ points }: { points?: number }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: space.lg }}>
-      <Chip icon={User} label={points == null ? "— pts" : `${compactPoints(points)} pts`} textColor={colors.blue} onPress={() => router.push("/account")} />
+      <Chip icon={User} label={points == null ? "Join" : `${compactPoints(points)} pts`} textColor={colors.blue} onPress={() => router.push("/account")} />
     </View>
   );
 }
@@ -452,7 +452,7 @@ export function SourceBadge({ source }: { source?: "live" | "recorded" | string 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: live ? colors.green : colors.textFaint }} />
-      <Text style={type.small}>{live ? "Live" : "Recorded"}</Text>
+      <Text style={type.small}>{live ? "Demo Bilt account · live" : "Demo Bilt account"}</Text>
     </View>
   );
 }

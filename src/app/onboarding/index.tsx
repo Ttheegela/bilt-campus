@@ -2,7 +2,6 @@
 // one question per screen, a sticky primary button, a step overview, a document picker and a "checking" screen,
 // a big deposit amount, an application summary, and a "card is ready" result. Every decision is the server's.
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ArrowRight,
@@ -29,6 +28,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CardArt } from "@/components/CardArt";
+import { Logo } from "@/components/Logo";
 import { SCHOOLS, searchSchools } from "@/lib/campuses";
 import { Badge, Button, Card, Checkbox, CircleButton, FeatureBox, Field, IconTile, OutlinedCard, Row, SoftPill } from "@/components/ui";
 import { ApiError, get, invalidate, post, useApi } from "@/lib/api";
@@ -207,23 +207,6 @@ export default function Onboarding() {
         <View style={{ gap: space.xl }}>
           <CardArt label="" width={240} />
           <Text style={[type.display, { textAlign: "center" }]}>Bilt Blue for students</Text>
-          <Card style={{ padding: 0 }}>
-            {[
-              { n: 1, t: "Tell us about you", d: "Your first name, school and documents. Never your nationality." },
-              { n: 2, t: "Verify your identity", d: "Passport and I-20, or a U.S. ID." },
-              { n: 3, t: "Set up your card", d: "Your deposit becomes your limit. No annual fee." },
-            ].map((s, i) => (
-              <View key={s.n} style={[styles.stepRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.stroke }]}>
-                <View style={[styles.stepNum, i === 0 && { backgroundColor: colors.text }]}>
-                  <Text style={[type.label, { color: i === 0 ? colors.onPrimary : colors.text }]}>{s.n}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={type.label}>{s.t}</Text>
-                  <Text style={[type.small, { marginTop: 2 }]}>{s.d}</Text>
-                </View>
-              </View>
-            ))}
-          </Card>
           <OutlinedCard style={{ gap: space.md }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
               <ShieldCheck size={18} color={colors.text} />
@@ -470,40 +453,57 @@ function Shell({
   );
 }
 
+/** First-run welcome: what Bilt Campus is, what you'll need, and what happens next. */
 function Intro({ onStart, onClose, invitedBy }: { onStart: () => void; onClose: () => void; invitedBy: boolean }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ height: "48%" }}>
-        <Image source={photos.campus} style={StyleSheet.absoluteFill} contentFit="cover" />
-        <LinearGradient colors={["rgba(253,254,255,0)", "rgba(253,254,255,0.6)", colors.bg]} locations={[0.55, 0.8, 1]} style={[StyleSheet.absoluteFill, { bottom: -2 }]} />
-        <View style={{ position: "absolute", top: insets.top + 8, right: space.xl }}>
-          <CircleButton icon={X} label="Close" onPress={onClose} onPhoto size={44} />
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: space.page, paddingBottom: 140, gap: space.xl }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Logo size={28} />
+          <CircleButton icon={X} label="Close" onPress={onClose} />
         </View>
-      </View>
-      <View style={{ flex: 1, paddingHorizontal: space.xl, gap: space.xl, marginTop: -40 }}>
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: 8, marginTop: space.lg }}>
           {invitedBy ? <Badge label="A classmate invited you" /> : null}
-          <Text style={[type.display, { fontSize: 34, lineHeight: 40 }]}>Bilt for students</Text>
-          <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>Built for students, including international students.</Text>
+          <Text style={[type.display, { fontSize: 32, lineHeight: 38 }]}>Welcome to Bilt Campus</Text>
+          <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>
+            Bilt for students, including international students: rent that builds credit, a card on day one, and deals near campus.
+          </Text>
         </View>
-        <View style={{ gap: space.lg }}>
+
+        <OutlinedCard style={{ gap: space.md }}>
+          <Text style={type.cardTitle}>What you'll need</Text>
+          <FeatureBox
+            items={[
+              { icon: BookUser, text: "F-1 or J-1 students: your passport and I-20" },
+              { icon: IdCard, text: "U.S. students: a driver's license or passport" },
+              { icon: Lock, text: "A deposit from $200 to $2,000. It becomes your card limit." },
+            ]}
+          />
+          <Text style={type.small}>This demo uses sample documents. Nothing is uploaded.</Text>
+        </OutlinedCard>
+
+        <View style={{ gap: space.md }}>
+          <Text style={type.cardTitle}>What happens next</Text>
           {[
-            { icon: KeyRound, t: "Rent that builds credit", d: "On-time rent on Bilt counts toward your credit." },
-            { icon: CreditCard, t: "A card on day one", d: "Passport and I-20. Your deposit is your limit." },
-            { icon: TicketPercent, t: "Deals near campus", d: "Extra points at cafés, groceries and gyms." },
-          ].map((f) => (
-            <View key={f.t} style={{ flexDirection: "row", gap: space.lg, alignItems: "center" }}>
-              <IconTile icon={f.icon} size={44} color={colors.gold} />
+            { n: 1, t: "Tell us about you", d: "Your first name and school." },
+            { n: 2, t: "Verify your identity", d: "We check your documents' type and dates." },
+            { n: 3, t: "Open your card", d: "Choose a deposit and get a secured Bilt Blue." },
+          ].map((s) => (
+            <View key={s.n} style={{ flexDirection: "row", gap: space.lg, alignItems: "center" }}>
+              <View style={styles.stepNum}>
+                <Text style={type.label}>{s.n}</Text>
+              </View>
               <View style={{ flex: 1 }}>
-                <Text style={type.label}>{f.t}</Text>
-                <Text style={type.small}>{f.d}</Text>
+                <Text style={type.label}>{s.t}</Text>
+                <Text style={type.small}>{s.d}</Text>
               </View>
             </View>
           ))}
+          <Text style={type.small}>Then report your rent to build credit and find deals near campus. About 2 minutes.</Text>
         </View>
-      </View>
-      <View style={[styles.footer, { paddingBottom: insets.bottom + space.lg, position: "relative" }]}>
+      </ScrollView>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + space.lg }]}>
         <Button label="Get started" trailing={ArrowRight} onPress={onStart} />
       </View>
     </View>
