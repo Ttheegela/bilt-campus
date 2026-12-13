@@ -70,32 +70,43 @@ const banned = [
   ["credit score", new RegExp(`Credit score|\\b${score.credit_score}\\b`)],
 ];
 
+// Langfuse Cloud retired GET /api/public/traces (v3) on Nov 19, 2026; read observations from the v2 API instead.
+const since = new Date(Date.now() - 5 * 60_000).toISOString();
 let failed = false;
 for (const a of asked) {
-  let trace;
-  for (let i = 0; i < 20 && !trace; i++) {
+  let obs = [];
+  for (let i = 0; i < 20 && !obs.length; i++) {
     await new Promise((r) => setTimeout(r, 3000)); // Langfuse ingests asynchronously
-    const list = await (await fetch(`${host}/api/public/traces?sessionId=${a.session}&limit=5`, { headers: auth })).json();
-    const t = list.data?.[0];
-    if (t) trace = await (await fetch(`${host}/api/public/traces/${t.id}`, { headers: auth })).json();
+    const url = `${host}/api/public/v2/observations?fields=core,basic,usage,io&fromStartTime=${since}&toStartTime=${new Date().toISOString()}&limit=100`;
+    const all = (await (await fetch(url, { headers: auth })).json()).data ?? [];
+    const root = all.find((o) => o.name === "concierge" && o.sessionId === a.session);
+    if (root) obs = all.filter((o) => o.traceId === root.traceId);
   }
-  console.log(`\n== ${a.who}: ${trace ? `trace ${trace.id}, session ${trace.sessionId}` : "NO TRACE FOUND"}`);
-  if (!trace) {
+  console.log(`\n== ${a.who}: ${obs.length ? `trace ${obs[0].traceId}, session ${a.session}` : "NO TRACE FOUND"}`);
+  if (!obs.length) {
     failed = true;
     continue;
   }
-  const obs = trace.observations ?? [];
-  console.log(`input:    ${JSON.stringify(trace.input)}`);
-  console.log(`output:   ${JSON.stringify(trace.output)}`);
-  console.log(`latency:  ${trace.latency ?? "?"} s`);
+  const root = obs.find((o) => o.name === "concierge");
+  const tools = obs.filter((o) => o.type === "TOOL" && o.name.startsWith("bilt."));
+  const gens = obs.filter((o) => o.type === "GENERATION");
+  // The root span's trace-level input/output (langfuse.trace.*) aren't returned by the v2 API; the generation carries
+  // the prompt (facts + redacted question) and the answer.
+  const gen = gens[0] ?? {};
+  const question = String(gen.input ?? "").split("Student question: ").pop();
+  console.log(`root input/output: ${JSON.stringify(root.input)} / ${JSON.stringify(root.output)}`);
+  console.log(`question as traced: ${JSON.stringify(question)}`);
+  console.log(`answer as traced:   ${JSON.stringify(gen.output)}`);
+  console.log(`latency:  ${new Date(root.endTime) - new Date(root.startTime)} ms`);
   console.log(`observations: ${obs.map((o) => `${o.name} (${o.type})`).join(", ")}`);
-  const tools = obs.filter((o) => o.name?.startsWith("bilt."));
   const checks = [
-    ["redacted input", !/priya@|L898902C3|N0012345678/.test(JSON.stringify(trace.input))],
-    ["output is the answer", JSON.stringify(trace.output).includes(ANSWER)],
+    ["one trace with one root span", obs.filter((o) => o.name === "concierge").length === 1],
+    ["question is redacted (email, passport, SEVIS)", !/priya@|L898902C3|N0012345678/.test(question)],
+    ["answer is traced", JSON.stringify(gen.output ?? "").includes(ANSWER)],
+    ["latency recorded", new Date(root.endTime) >= new Date(root.startTime)],
     ["5 Bilt tool spans", tools.length === 5],
-    ["1 generation", obs.filter((o) => o.type === "GENERATION").length === 1],
-    ...banned.map(([what, re]) => [`no ${what} anywhere in the trace`, !re.test(JSON.stringify(trace))]),
+    ["1 generation", gens.length === 1],
+    ...banned.map(([what, re]) => [`no ${what} anywhere in the trace`, !re.test(JSON.stringify(obs))]),
   ];
   for (const [what, ok] of checks) {
     console.log(`  ${ok ? "PASS" : "FAIL"} ${what}`);
