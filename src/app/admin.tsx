@@ -138,7 +138,7 @@ export default function Admin() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, flexWrap: "wrap" }}>
         <View style={{ flex: 1, minWidth: 260 }}>
           <Text style={type.headline}>Bilt Campus admin</Text>
-          <Text style={type.small}>Updated {new Date(d.generatedAt).toLocaleTimeString("en-US")} · logins masked · no immigration status or documents shown</Text>
+          <Text style={type.small}>Updated {new Date(d.generatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</Text>
         </View>
         <Button size="sm" variant="secondary" label="Refresh" onPress={() => o.reload()} />
         <Button size="sm" variant="secondary" label="Load demo data" loading={busy} onPress={loadDemo} />
