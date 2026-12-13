@@ -40,7 +40,7 @@ process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${(model.address() as Address
 delete process.env.LANGFUSE_PUBLIC_KEY;
 delete process.env.BILT_MODE;
 
-const { useDatabase, closeDatabase } = await import("./db.ts");
+const { useDatabase, closeDatabase, q } = await import("./db.ts");
 const { app } = await import("./app.ts");
 const db = new NetlifyDB({ logger: () => {} });
 before(async () => {
@@ -83,4 +83,14 @@ test("an NYU student still gets NYU's sample partners and a New York search loca
   assert.match(prompt, /School: New York University/);
   assert.ok(prompt.includes(partners.find((p) => p.campus === "nyu")!.name));
   assert.equal(webSearch.user_location.city, "New York");
+});
+
+test("each answer records its token spend for the admin dashboard, with no question text", async () => {
+  await askAs({ campus: "nyu" }, "a question about my rent");
+  const rows = await q<Record<string, unknown>>("SELECT * FROM concierge_usage ORDER BY id DESC LIMIT 1");
+  assert.equal(rows[0]!.input_tokens, 10);
+  assert.equal(rows[0]!.output_tokens, 5);
+  assert.equal(rows[0]!.cost_microusd, 10 * 2 + 5 * 10);
+  assert.equal(rows[0]!.school_name, "New York University");
+  assert.ok(!JSON.stringify(rows).includes("rent"));
 });

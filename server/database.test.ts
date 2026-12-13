@@ -71,7 +71,7 @@ const count = async (table: string, where: string, params: unknown[]) =>
 
 describe("migration 0002", () => {
   test("every migration applies, in order, on an empty database", () => {
-    assert.deepEqual(applied, ["0001_init", "0002_retention_and_disputes", "0003_invite_links", "0004_referral_systems", "0005_data_review", "0006_order_purge"]);
+    assert.deepEqual(applied, ["0001_init", "0002_retention_and_disputes", "0003_invite_links", "0004_referral_systems", "0005_data_review", "0006_order_purge", "0007_accounts_admin"]);
   });
 
   test("consents and card decisions are detached, not deleted, with their student", async () => {

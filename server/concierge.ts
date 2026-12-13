@@ -9,6 +9,8 @@ import { redact } from "./redact.ts";
 import { sendTrace, type Span } from "./tracing.ts";
 
 export const CONCIERGE_MODEL = "claude-sonnet-5-5"; // reasons and uses tools well enough to get tasks done
+/** Estimated cost in millionths of a dollar at Sonnet 5.5 list price ($2 in, $10 out per million tokens). */
+export const costMicroUsd = (inputTokens: number, outputTokens: number) => inputTokens * 2 + outputTokens * 10;
 const EFFORT = "medium"; // Anthropic's starting point for multistep tool use; "low" if answers are too slow
 const MAX_SEARCHES = 2;
 const MAX_STEPS = 6; // model requests per question: tool rounds and web-search continuations
@@ -354,7 +356,7 @@ export async function askConcierge(
   deps: ToolDeps,
   toolSpans: Span[] = [],
   history: ChatTurn[] = [],
-): Promise<{ answer: string; cards: ConciergeCard[]; ms: number; searches: number }> {
+): Promise<{ answer: string; cards: ConciergeCard[]; ms: number; searches: number; inputTokens: number; outputTokens: number; toolCalls: number }> {
   client ??= new Anthropic();
   const user = buildUserTurn(facts, question, history);
   const loc = facts.partnerArea ? LOCATIONS[facts.partnerArea] : undefined; // other schools: no location, the search names the school
@@ -371,6 +373,7 @@ export async function askConcierge(
   let outputTokens = 0;
   let stop: string | null | undefined;
   let searches = 0;
+  let toolCalls = 0;
   let error = false;
 
   const run = async (withSearch: boolean) => {
@@ -400,6 +403,7 @@ export async function askConcierge(
       if (res.stop_reason === "pause_turn") continue; // a server-side web search paused; resume it
       // Run this round's tool calls together and send every result back in one message.
       const calls = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+      toolCalls += calls.length;
       const results = await Promise.all(
         calls.map(async (call): Promise<Anthropic.ToolResultBlockParam> => {
           const t0 = Date.now();
@@ -437,7 +441,7 @@ export async function askConcierge(
     if (!answer) answer = cards.length ? "Here you go:" : "Sorry, I didn't catch that. Could you ask again in a different way?";
     // The same card twice (a tool called twice) shows once.
     cards = cards.filter((card, i) => cards.findIndex((o) => JSON.stringify(o) === JSON.stringify(card)) === i);
-    return { answer, cards, ms: Date.now() - start, searches };
+    return { answer, cards, ms: Date.now() - start, searches, inputTokens, outputTokens, toolCalls };
   } catch (e) {
     error = true;
     throw e;

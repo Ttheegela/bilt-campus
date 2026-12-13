@@ -21,7 +21,9 @@ import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
 import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, searchRestaurantsNear, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
 import Anthropic from "@anthropic-ai/sdk";
-import { askConcierge, cleanHistory, HELP_TOPICS, traceUnanswered, type HelpTopic } from "./concierge.ts";
+import { askConcierge, cleanHistory, CONCIERGE_MODEL, costMicroUsd, HELP_TOPICS, traceUnanswered, type HelpTopic } from "./concierge.ts";
+import { DUMMY_HASH, hashCode, hashPassword, isAdminEmail, maskEmail, maskPhone, newCode, normalizeEmail, normalizePhone, sameHash, verifyPassword } from "./auth.ts";
+import { adminOverview, loadDemoData } from "./admin.ts";
 import { CheckoutError, createSession, PREPAID_DEAL, readSession } from "./checkout.ts";
 import type { Span } from "./tracing.ts";
 
@@ -695,7 +697,7 @@ app.post("/api/concierge", async (c) => {
     const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
 
     modelAsked = true;
-    const { answer, cards } = await askConcierge(
+    const { answer, cards, inputTokens, outputTokens, toolCalls } = await askConcierge(
       {
         signedIn: !!studentId,
         campus: student?.school_name ?? (campus ? CAMPUSES[campus].label : "not set"),
@@ -749,6 +751,11 @@ app.post("/api/concierge", async (c) => {
       spans,
       history,
     );
+    // Token spend for the admin dashboard: counts only, never the question or the answer.
+    await q(
+      "INSERT INTO concierge_usage (student_id, school_name, model, input_tokens, output_tokens, cost_microusd, tool_calls) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+      [studentId ?? null, student?.school_name ?? null, CONCIERGE_MODEL, inputTokens, outputTokens, costMicroUsd(inputTokens, outputTokens), toolCalls],
+    ).catch((e: unknown) => console.warn(`concierge usage not recorded: ${(e as Error).message}`));
     return c.json({ answer, cards });
   } catch (e) {
     if (!modelAsked) traceUnanswered(text, sessionHash, started, spans, e instanceof ApiError ? e.message : "error before the model call");
@@ -781,6 +788,149 @@ app.post("/api/concierge/handoff", async (c) => {
   await audit(c.var.studentId, "student", "concierge.handoff", { channel, topic, at, ref });
   return c.json({ ref, channel, at });
 });
+
+// ---------- sign-in (F13 in issue #19) ----------
+// Phone number and a one-time code, the way Bilt signs members in, or email and a password. A login belongs to one
+// student; signing up attaches it to the student this browser already has, so nothing done before is lost. Staff
+// (ADMIN_EMAILS) can have an email login with no student. Sign-in sets a fresh session cookie for that student.
+const ACCOUNT_COOKIE = "bc_account";
+const authHits = new Map<string, number[]>();
+function authLimit(key: string, max: number) {
+  const now = Date.now();
+  const recent = (authHits.get(key) ?? []).filter((t) => now - t < 3_600_000);
+  if (recent.length >= max) throw new ApiError(429, "Too many tries. Wait a bit and try again.");
+  authHits.set(key, [...recent, now]);
+}
+type Account = { id: string; student_id: string | null; phone: string | null; email: string | null };
+async function currentAccount(c: Context): Promise<Account | undefined> {
+  const id = await getSignedCookie(c, sessionSecret, ACCOUNT_COOKIE);
+  return id ? one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE id = $1", [id]) : undefined;
+}
+async function signIn(c: Context, account: Account, method: "phone" | "email") {
+  const opts = { httpOnly: true, secure: isHttps(c), sameSite: "Lax" as const, path: "/", maxAge: 60 * 60 * 24 * 30 };
+  await setSignedCookie(c, ACCOUNT_COOKIE, account.id, sessionSecret, opts);
+  if (account.student_id) await setSignedCookie(c, SESSION_COOKIE, account.student_id, sessionSecret, opts);
+  else deleteCookie(c, SESSION_COOKIE, { path: "/" });
+  await q("UPDATE accounts SET last_sign_in_at = now() WHERE id = $1", [account.id]);
+  await audit(account.student_id, "student", "auth.sign_in", { method });
+  return c.json({ signedIn: true, student: !!account.student_id, admin: isAdminEmail(account.email) });
+}
+
+app.get("/api/auth/me", async (c) => {
+  const a = await currentAccount(c);
+  const student = await currentStudent(c);
+  return c.json({
+    student: !!student,
+    account: a && {
+      login: a.phone ? `Phone ${maskPhone(a.phone)}` : `Email ${maskEmail(a.email!)}`,
+      phone: !!a.phone,
+      email: !!a.email,
+      admin: isAdminEmail(a.email),
+    },
+  });
+});
+
+// Step 1: a six-digit code for the phone. Prototype: no SMS is sent; the code comes back so the demo can show it.
+app.post("/api/auth/phone/start", async (c) => {
+  const { phone: raw } = await readJson<{ phone?: string }>(c);
+  const phone = normalizePhone(raw);
+  if (!phone) throw new ApiError(400, "Enter a U.S. mobile number.");
+  authLimit(`code-ip:${clientIp() ?? "anon"}`, 20);
+  authLimit(`code-phone:${phone}`, 5);
+  const code = newCode();
+  await q(
+    `INSERT INTO otp_codes (phone, code_hash, expires_at, attempts) VALUES ($1, $2, now() + interval '10 minutes', 0)
+     ON CONFLICT (phone) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at, attempts = 0`,
+    [phone, hashCode(sessionSecret, phone, code)],
+  );
+  return c.json({ sent: true, demoCode: code });
+});
+
+// Step 2: the code. Signs in the student with this number, or saves this number as the current student's login.
+app.post("/api/auth/phone/verify", async (c) => {
+  const b = await readJson<{ phone?: string; code?: string }>(c);
+  const phone = normalizePhone(b.phone);
+  const code = (b.code ?? "").replace(/\D/g, "");
+  if (!phone || code.length !== 6) throw new ApiError(400, "Enter the 6-digit code.");
+  authLimit(`verify-ip:${clientIp() ?? "anon"}`, 40);
+  const otp = await one<{ code_hash: string; expired: boolean; attempts: number }>(
+    "SELECT code_hash, expires_at < now() AS expired, attempts FROM otp_codes WHERE phone = $1",
+    [phone],
+  );
+  if (!otp || otp.expired) throw new ApiError(400, "That code expired. Send a new one.");
+  if (otp.attempts >= 5) throw new ApiError(429, "Too many wrong codes. Send a new one.");
+  if (!sameHash(otp.code_hash, hashCode(sessionSecret, phone, code))) {
+    await q("UPDATE otp_codes SET attempts = attempts + 1 WHERE phone = $1", [phone]);
+    throw new ApiError(400, "That code isn't right.");
+  }
+  await q("DELETE FROM otp_codes WHERE phone = $1", [phone]);
+
+  const existing = await one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE phone = $1", [phone]);
+  if (existing) return signIn(c, existing, "phone");
+  const studentId = await currentStudent(c);
+  if (!studentId) throw new ApiError(404, "No account with this number yet. Join as a student first, then save your login.");
+  const mine = await one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE student_id = $1", [studentId]);
+  const account = mine
+    ? await one<Account>("UPDATE accounts SET phone = $2 WHERE id = $1 RETURNING id, student_id, phone, email", [mine.id, phone])
+    : await one<Account>("INSERT INTO accounts (student_id, phone) VALUES ($1, $2) RETURNING id, student_id, phone, email", [studentId, phone]);
+  return signIn(c, account!, "phone");
+});
+
+app.post("/api/auth/email/signup", async (c) => {
+  const b = await readJson<{ email?: string; password?: string }>(c);
+  const email = normalizeEmail(b.email);
+  const password = typeof b.password === "string" ? b.password : "";
+  if (!email) throw new ApiError(400, "Enter a valid email.");
+  if (password.length < 8 || password.length > 128) throw new ApiError(400, "Use a password of 8 to 128 characters.");
+  authLimit(`signup-ip:${clientIp() ?? "anon"}`, 10);
+  if (await one("SELECT 1 FROM accounts WHERE email = $1", [email])) throw new ApiError(409, "That email already has a login. Sign in instead.");
+  const studentId = await currentStudent(c);
+  if (!studentId && !isAdminEmail(email)) throw new ApiError(400, "Join as a student first, then save your login.");
+  const hash = await hashPassword(password);
+  const mine = studentId ? await one<Account>("SELECT id, student_id, phone, email FROM accounts WHERE student_id = $1", [studentId]) : undefined;
+  if (mine?.email) throw new ApiError(409, "You already have an email login.");
+  const account = mine
+    ? await one<Account>("UPDATE accounts SET email = $2, password_hash = $3 WHERE id = $1 RETURNING id, student_id, phone, email", [mine.id, email, hash])
+    : await one<Account>("INSERT INTO accounts (student_id, email, password_hash) VALUES ($1, $2, $3) RETURNING id, student_id, phone, email", [studentId ?? null, email, hash]);
+  return signIn(c, account!, "email");
+});
+
+app.post("/api/auth/email/signin", async (c) => {
+  const b = await readJson<{ email?: string; password?: string }>(c);
+  const email = normalizeEmail(b.email);
+  const password = typeof b.password === "string" ? b.password : "";
+  authLimit(`signin-ip:${clientIp() ?? "anon"}`, 20);
+  const a = email ? await one<Account & { password_hash: string | null }>("SELECT id, student_id, phone, email, password_hash FROM accounts WHERE email = $1", [email]) : undefined;
+  const ok = await verifyPassword(password, a?.password_hash ?? DUMMY_HASH);
+  if (!a || !ok) throw new ApiError(401, "Wrong email or password.");
+  return signIn(c, a, "email");
+});
+
+app.post("/api/auth/signout", (c) => {
+  deleteCookie(c, ACCOUNT_COOKIE, { path: "/" });
+  deleteCookie(c, SESSION_COOKIE, { path: "/" });
+  return c.json({ signedOut: true });
+});
+
+// ---------- admin dashboard ----------
+// Only for logins whose email is in ADMIN_EMAILS; everyone else gets a 404.
+const requireAdmin = async (c: Context, next: () => Promise<void>) => {
+  const a = await currentAccount(c);
+  if (!a || !isAdminEmail(a.email)) throw new ApiError(404, "Not found.");
+  await next();
+};
+app.use("/api/admin/*", requireAdmin);
+app.get("/api/admin/overview", async (c) => {
+  const [overview, card] = await Promise.all([adminOverview(), readTool("get_bilt_card_account_summary")]);
+  const b = card.data;
+  return c.json({
+    ...overview,
+    // Every student shares the one demo Bilt account (F1), so this is that account's card, labelled as such.
+    biltCard: { source: card.source, balance: b.currentBalance, availableCredit: b.availableCredit, creditLimit: b.creditLimit, paymentDueDate: b.paymentDueDate },
+    generatedAt: new Date().toISOString(),
+  });
+});
+app.post("/api/admin/demo-data", async (c) => c.json(await loadDemoData(CONSENT_VERSION)));
 
 // ---------- referral and ratings ----------
 // Invite classmates: one share link per student, and how many classmates joined through it (never who).
