@@ -36,9 +36,13 @@ export default function Deals() {
         .sort((a, b) => a.km - b.km)
         .find((x) => x.km < 15)?.k
     : undefined;
-  const campus: Campus = nearestCampus ?? me.data?.student.campus ?? "nyu";
+  const s = me.data?.student;
+  const schoolPoint = s?.school_lat != null && s.school_lon != null ? { lat: s.school_lat, lon: s.school_lon } : undefined;
+  // Sample partners exist only around NYU and Rutgers–New Brunswick; any other school has none yet.
+  const partnerCampus: Campus | null = nearestCampus ?? s?.campus ?? (schoolPoint ? null : "nyu");
+  const campus: Campus = partnerCampus ?? "nyu";
   const deals = useApi<DealsT>(`/api/deals?campus=${campus}`);
-  const tables = useBookATable(campus, here, deals.data?.restaurants);
+  const tables = useBookATable(campus, here ?? schoolPoint, deals.data?.restaurants);
   const prepaid = useApi<PrepaidDeal>("/api/checkout/deal");
   const { order } = useLocalSearchParams<{ order?: string }>();
   const [buying, setBuying] = useState(false);
@@ -101,7 +105,9 @@ export default function Deals() {
       {checkoutError ? <Text style={[type.small, { color: colors.red, marginTop: 4 }]}>{checkoutError}</Text> : null}
 
       <SectionHeader title="Deals near you" subtitle="Extra points when you pay with your Bilt card" />
-      {deals.error ? (
+      {!partnerCampus ? (
+        <Text style={type.dim}>No sample partners near {s?.school_name ?? "your school"} yet.</Text>
+      ) : deals.error ? (
         <ErrorNote message="Couldn't load deals." onRetry={deals.reload} />
       ) : (
         <Carousel>

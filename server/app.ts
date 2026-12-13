@@ -13,7 +13,7 @@ import { WhopWebhookError } from "../whop/webhook.ts";
 import { handleWhopWebhook } from "../whop/store.ts";
 import { deleteMyData } from "./retention.ts";
 import { inviteLinkFor, inviteSummary, redeemInvite } from "./invites.ts";
-import { searchSchools } from "./schools.ts";
+import { partnerArea, searchSchools } from "./schools.ts";
 import { acceptHousingReferral, housingReferralPreview, isBiltMember, setBiltMember } from "./referrals.ts";
 import { audit, one, q, tx } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
@@ -249,6 +249,7 @@ app.post("/api/onboarding/start", async (c) => {
   const body = await readJson<{
     displayName?: string;
     campus?: string;
+    school?: { name?: unknown; lat?: unknown; lon?: unknown };
     student?: boolean;
     biltMember?: boolean;
     acceptPrivacyNotice?: boolean;
@@ -256,15 +257,27 @@ app.post("/api/onboarding/start", async (c) => {
   }>(c);
   const name = (body.displayName ?? "").trim();
   if (!name || name.length > 40) throw new ApiError(400, "Tell us your first name (up to 40 characters).");
-  // Anyone can join through an invite link; only students pick a campus (migration 0004).
+  // A student picks any school from the search (issue #17, migration 0005). `campus` is only the sample-partner area,
+  // derived from the school's coordinates; the older two-campus field still works (the trigger fills the school).
   const isStudent = body.student !== false;
-  if (isStudent && (!body.campus || !(body.campus in CAMPUSES))) throw new ApiError(400, "Pick your campus.");
-  const campus = isStudent ? body.campus! : null;
+  let school: { name: string; lat: number; lon: number } | null = null;
+  let campus: Campus | null = null;
+  if (isStudent && body.school) {
+    const { name: schoolName, lat, lon } = body.school;
+    const ok = typeof schoolName === "string" && schoolName.trim().length >= 1 && schoolName.trim().length <= 120;
+    if (!ok || typeof lat !== "number" || typeof lon !== "number" || Math.abs(lat) > 90 || Math.abs(lon) > 180)
+      throw new ApiError(400, "Pick your school from the list.");
+    school = { name: schoolName.trim(), lat, lon };
+    campus = partnerArea({ lat, lon });
+  } else if (isStudent) {
+    if (!body.campus || !(body.campus in CAMPUSES)) throw new ApiError(400, "Pick your school.");
+    campus = body.campus as Campus;
+  }
   if (body.acceptPrivacyNotice !== true) throw new ApiError(400, "Please read and accept the privacy notice.");
 
   const row = await one<{ id: string }>(
-    "INSERT INTO students (display_name, campus, is_student, bilt_member) VALUES ($1, $2, $3, $4) RETURNING id",
-    [name, campus, isStudent, body.biltMember === true],
+    "INSERT INTO students (display_name, campus, is_student, bilt_member, school_name, school_lat, school_lon) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
+    [name, campus, isStudent, body.biltMember === true, school?.name ?? null, school?.lat ?? null, school?.lon ?? null],
   );
   const id = row!.id;
   await q("INSERT INTO consents (student_id, type, version) VALUES ($1, 'privacy_notice', $2)", [id, CONSENT_VERSION]);
@@ -417,7 +430,10 @@ app.get("/api/card/status", async (c) => {
 app.use("/api/me", requireStudent);
 app.get("/api/me", async (c) => {
   const id = c.var.studentId;
-  const student = await one("SELECT display_name, campus, is_student, status, is_under_21, status_recheck_on, bilt_member, created_at FROM students WHERE id = $1", [id]);
+  const student = await one(
+    "SELECT display_name, campus, school_name, school_lat, school_lon, is_student, status, is_under_21, status_recheck_on, bilt_member, created_at FROM students WHERE id = $1",
+    [id],
+  );
   const checks = await q<{ doc_type: string; document_number_enc: string; result: string; verified_at: string; expires_on: string }>(
     "SELECT doc_type, document_number_enc, result, verified_at, expires_on FROM identity_checks WHERE student_id = $1 ORDER BY verified_at",
     [id],

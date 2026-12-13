@@ -241,3 +241,18 @@ test("an order made in a session is only readable from that session (Skeptic F11
   assert.equal((await owner(`/api/checkout/${order!.id}`)).body.status, "paid");
   assert.equal((await other(`/api/checkout/${order!.id}`)).status, 404);
 });
+
+test("a student can pick any school; the sample-partner area comes from its coordinates (issue #17)", async () => {
+  const api = client();
+  assert.equal((await api("/api/onboarding/start", { body: { displayName: "Ana", school: { name: "", lat: 1, lon: 1 }, acceptPrivacyNotice: true } })).status, 400);
+  const start = await api("/api/onboarding/start", {
+    body: { displayName: "Ana", school: { name: "Columbia University", lat: 40.8077, lon: -73.9625 }, acceptPrivacyNotice: true },
+  });
+  assert.equal(start.status, 200);
+  const me = (await api("/api/me")).body.student;
+  assert.equal(me.school_name, "Columbia University");
+  assert.equal(me.campus, null); // no sample partners near Columbia
+  const nyu = client();
+  await nyu("/api/onboarding/start", { body: { displayName: "Ben", school: { name: "New York University", lat: 40.7295, lon: -73.9965 }, acceptPrivacyNotice: true } });
+  assert.equal((await nyu("/api/me")).body.student.campus, "nyu");
+});
