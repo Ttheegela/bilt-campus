@@ -358,6 +358,14 @@ describe("card engine through the API", () => {
     assert.equal((await api("/api/card/status")).body.card.limit_cents, 90000);
   });
 
+  test("parallel applications (double tap) still leave one approved card", async () => {
+    const { api, id } = await onboard("DoubleTap", { status: "student_visa", sampleSet: "f1-student", pledge: true });
+    const results = await Promise.all(Array.from({ length: 5 }, () => api("/api/card/apply", { body: { depositCents: 50000 } })));
+    assert.ok(results.every((r) => r.status === 200 && r.body.status === "approved"));
+    const approved = await q("SELECT 1 FROM secured_cards WHERE student_id = $1 AND status = 'approved'", [id]);
+    assert.equal(approved.length, 1, `${approved.length} approved cards for one student`);
+  });
+
   test("an approved card followed by a declined re-application: /api/me and /api/card/status agree", { todo: "BUG-06: /api/me shows the latest decision (declined) while /api/card/status shows the open approved card" }, async () => {
     const { api } = await onboard("Mixed", { status: "student_visa", sampleSet: "f1-student", pledge: true });
     await api("/api/card/apply", { body: { depositCents: 50000 } });

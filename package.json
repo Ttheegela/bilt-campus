@@ -51,6 +51,7 @@
     "@netlify/database-dev": "^1.0.2",
     "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
+    "autocannon": "^9.0.0",
     "typescript": "~6.0.3"
   }
 }

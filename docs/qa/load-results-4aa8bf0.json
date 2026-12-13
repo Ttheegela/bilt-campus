@@ -1,0 +1,326 @@
+[
+  {
+    "name": "GET /api/health",
+    "connections": 100,
+    "requests": 166867,
+    "rps": 5563,
+    "p50": 16,
+    "p95": 22,
+    "p99": 58,
+    "max": 300,
+    "non2xx": 0,
+    "codes": {
+      "200": 166867
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1052
+  },
+  {
+    "name": "GET /api/health",
+    "connections": 250,
+    "requests": 172028,
+    "rps": 5735,
+    "p50": 42,
+    "p95": 52,
+    "p99": 78,
+    "max": 1417,
+    "non2xx": 0,
+    "codes": {
+      "200": 172028
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1091
+  },
+  {
+    "name": "GET /api/health",
+    "connections": 500,
+    "requests": 164901,
+    "rps": 5497,
+    "p50": 88,
+    "p95": 110,
+    "p99": 131,
+    "max": 6474,
+    "non2xx": 0,
+    "codes": {
+      "200": 164901
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1115
+  },
+  {
+    "name": "GET /api/deals",
+    "connections": 100,
+    "requests": 135702,
+    "rps": 4524,
+    "p50": 21,
+    "p95": 25,
+    "p99": 40,
+    "max": 238,
+    "non2xx": 0,
+    "codes": {
+      "200": 135702
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1334
+  },
+  {
+    "name": "GET /api/deals",
+    "connections": 250,
+    "requests": 130838,
+    "rps": 4362,
+    "p50": 55,
+    "p95": 72,
+    "p99": 108,
+    "max": 518,
+    "non2xx": 0,
+    "codes": {
+      "200": 130838
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1584
+  },
+  {
+    "name": "GET /api/deals",
+    "connections": 500,
+    "requests": 129613,
+    "rps": 4321,
+    "p50": 112,
+    "p95": 145,
+    "p99": 165,
+    "max": 979,
+    "non2xx": 0,
+    "codes": {
+      "200": 129613
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1649
+  },
+  {
+    "name": "GET /api/schools?q=rut",
+    "connections": 100,
+    "requests": 170149,
+    "rps": 5672,
+    "p50": 16,
+    "p95": 21,
+    "p99": 36,
+    "max": 354,
+    "non2xx": 0,
+    "codes": {
+      "200": 170149
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1814
+  },
+  {
+    "name": "GET /api/schools?q=rut",
+    "connections": 250,
+    "requests": 168725,
+    "rps": 5625,
+    "p50": 43,
+    "p95": 50,
+    "p99": 74,
+    "max": 1613,
+    "non2xx": 0,
+    "codes": {
+      "200": 168725
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1921
+  },
+  {
+    "name": "GET /api/schools?q=rut",
+    "connections": 500,
+    "requests": 160271,
+    "rps": 5343,
+    "p50": 90,
+    "p95": 112,
+    "p99": 157,
+    "max": 6862,
+    "non2xx": 0,
+    "codes": {
+      "200": 160271
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1980
+  },
+  {
+    "name": "POST /api/onboarding/start",
+    "connections": 100,
+    "requests": 50227,
+    "rps": 1674,
+    "p50": 57,
+    "p95": 66,
+    "p99": 90,
+    "max": 721,
+    "non2xx": 0,
+    "codes": {
+      "200": 50227
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 3068
+  },
+  {
+    "name": "POST /api/onboarding/start",
+    "connections": 250,
+    "requests": 46151,
+    "rps": 1538,
+    "p50": 147,
+    "p95": 178,
+    "p99": 708,
+    "max": 1522,
+    "non2xx": 0,
+    "codes": {
+      "200": 46151
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 3155
+  },
+  {
+    "name": "POST /api/onboarding/start",
+    "connections": 500,
+    "requests": 46329,
+    "rps": 1544,
+    "p50": 302,
+    "p95": 373,
+    "p99": 1103,
+    "max": 1146,
+    "non2xx": 0,
+    "codes": {
+      "200": 46329
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2949
+  },
+  {
+    "name": "GET /api/me",
+    "connections": 100,
+    "requests": 40229,
+    "rps": 1341,
+    "p50": 73,
+    "p95": 80,
+    "p99": 98,
+    "max": 372,
+    "non2xx": 0,
+    "codes": {
+      "200": 40229
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 1800
+  },
+  {
+    "name": "GET /api/me",
+    "connections": 250,
+    "requests": 38388,
+    "rps": 1280,
+    "p50": 188,
+    "p95": 208,
+    "p99": 472,
+    "max": 700,
+    "non2xx": 0,
+    "codes": {
+      "200": 38388
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2277
+  },
+  {
+    "name": "GET /api/me",
+    "connections": 500,
+    "requests": 38667,
+    "rps": 1289,
+    "p50": 378,
+    "p95": 412,
+    "p99": 796,
+    "max": 818,
+    "non2xx": 0,
+    "codes": {
+      "200": 38667
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2853
+  },
+  {
+    "name": "GET /api/passport",
+    "connections": 100,
+    "requests": 17524,
+    "rps": 584,
+    "p50": 163,
+    "p95": 190,
+    "p99": 655,
+    "max": 900,
+    "non2xx": 0,
+    "codes": {
+      "200": 17524
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2554
+  },
+  {
+    "name": "GET /api/passport",
+    "connections": 250,
+    "requests": 17832,
+    "rps": 594,
+    "p50": 405,
+    "p95": 484,
+    "p99": 888,
+    "max": 949,
+    "non2xx": 0,
+    "codes": {
+      "200": 17832
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2543
+  },
+  {
+    "name": "GET /api/passport",
+    "connections": 500,
+    "requests": 17427,
+    "rps": 581,
+    "p50": 820,
+    "p95": 928,
+    "p99": 1484,
+    "max": 1513,
+    "non2xx": 0,
+    "codes": {
+      "200": 17427
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2860
+  },
+  {
+    "name": "POST /api/concierge",
+    "connections": 20,
+    "requests": 60,
+    "rps": 60,
+    "p50": 6,
+    "p95": 660,
+    "p99": 661,
+    "max": 661,
+    "non2xx": 42,
+    "codes": {
+      "200": 18,
+      "409": 42
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 2266
+  }
+]
