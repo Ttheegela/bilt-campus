@@ -57,6 +57,11 @@ export function useApi<T>(path: string | null) {
       setData(d);
       setError(undefined);
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        // Signed out (or the data was deleted): don't keep showing the previous student's data.
+        cache.delete(path);
+        setData(undefined);
+      }
       setError(e as Error);
     } finally {
       setLoading(false);

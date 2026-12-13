@@ -97,7 +97,7 @@ export default function Deals() {
           )}
         </View>
       </View>
-      <Text style={[type.small, { marginTop: space.sm }]}>Bilt Checkout staging: test cards only, no real money. We never see your card.</Text>
+      <Text style={[type.small, { marginTop: space.sm }]}>Test payment through Bilt Checkout: use a test card, no real money moves. We never see your card.</Text>
       {checkoutError ? <Text style={[type.small, { color: colors.red, marginTop: 4 }]}>{checkoutError}</Text> : null}
 
       <SectionHeader title="Deals near you" subtitle="Extra points when you pay with your Bilt card" />
