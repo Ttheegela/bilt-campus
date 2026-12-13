@@ -32,11 +32,15 @@ export default function Explore() {
         .sort((a, b) => a.km - b.km)
         .find((x) => x.km < 15)?.k
     : undefined;
-  const campus = nearest ?? me.data?.student.campus ?? "nyu";
+  const s = me.data?.student;
+  const schoolPoint = s?.school_lat != null && s.school_lon != null ? { lat: s.school_lat, lon: s.school_lon } : undefined;
+  // Sample partners exist only around NYU and Rutgers–New Brunswick; any other school has none yet.
+  const partnerCampus = nearest ?? s?.campus ?? (schoolPoint ? null : "nyu");
+  const campus = partnerCampus ?? "nyu";
   const showingYou = !!here;
   const locationBlocked = askedAgain && (loc.status === "denied" || loc.status === "unavailable");
   const deals = useApi<Deals>(`/api/deals?campus=${campus}`);
-  const tables = useBookATable(campus, here, deals.data?.restaurants);
+  const tables = useBookATable(campus, here ?? schoolPoint, deals.data?.restaurants);
   const signedUp = !!me.data;
   const card = me.data?.card;
   const rentMonths = home.data?.onTimeRentMonths;
@@ -54,7 +58,7 @@ export default function Explore() {
       padded={false}
       header={
         <View style={[styles.map, { paddingTop: insets.top + 10 }]}>
-          <CampusMap campus={campus} center={here} />
+          <CampusMap campus={campus} center={here ?? schoolPoint} />
           <View style={styles.logoRow}>
             <View style={styles.logoPill}>
               <Logo size={22} />
@@ -183,7 +187,9 @@ export default function Explore() {
         <Text style={[type.headline, { marginTop: space.xxl + 8 }]}>Students unlock rewards in their neighborhood</Text>
 
         <SectionHeader title="Earn points at campus partners" subtitle="Pay with your Bilt card near campus." />
-        {deals.error ? (
+        {!partnerCampus ? (
+          <Text style={type.dim}>No sample partners near {s?.school_name ?? "your school"} yet. Restaurants on Bilt are below.</Text>
+        ) : deals.error ? (
           <ErrorNote message="Couldn't load campus partners." onRetry={deals.reload} />
         ) : !deals.data ? (
           <Carousel>

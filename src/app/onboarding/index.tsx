@@ -29,11 +29,10 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CardArt } from "@/components/CardArt";
 import { Logo } from "@/components/Logo";
-import { SCHOOLS, searchSchools } from "@/lib/campuses";
 import { Badge, Button, Card, Checkbox, CircleButton, FeatureBox, Field, IconTile, OutlinedCard, Row, SoftPill } from "@/components/ui";
 import { ApiError, get, invalidate, post, useApi } from "@/lib/api";
 import { photos } from "@/lib/photos";
-import type { CardDecision, Campus, Me } from "@/lib/types";
+import type { CardDecision, Me } from "@/lib/types";
 import { colors, radius, space, TAP, type } from "@/lib/theme";
 
 type Status = "us_citizen" | "permanent_resident" | "student_visa" | "other";
@@ -74,7 +73,7 @@ export default function Onboarding() {
   const [invited, setInvited] = useState(false);
 
   const [name, setName] = useState("");
-  const [campus, setCampus] = useState<Campus>();
+  const [school, setSchool] = useState<School>();
   const [schoolQuery, setSchoolQuery] = useState("");
   const [privacy, setPrivacy] = useState(false);
   const [status, setStatus] = useState<Status>();
@@ -97,7 +96,8 @@ export default function Onboarding() {
     if (!m || step !== "intro") return;
     if (m.card?.status === "approved") return;
     setName(m.student.display_name);
-    if (m.student.campus) setCampus(m.student.campus);
+    if (m.student.school_name && m.student.school_lat != null && m.student.school_lon != null)
+      setSchool({ name: m.student.school_name, city: "", state: "", lat: m.student.school_lat, lon: m.student.school_lon });
     if (!m.student.status) setStep("status");
     else if (!m.identityChecks.some((k) => k.result === "verified")) {
       setStatus(m.student.status);
@@ -124,7 +124,7 @@ export default function Onboarding() {
         displayName: name,
         // Bilt Campus is for students, and finishing this flow opens their Bilt account (they apply for Bilt Blue).
         student: true,
-        campus,
+        school: school && { name: school.name, lat: school.lat, lon: school.lon },
         biltMember: true,
         acceptPrivacyNotice: privacy,
         ref,
@@ -190,7 +190,7 @@ export default function Onboarding() {
 
   const footer: Record<string, ReactNode> = {
     overview: <Button label="Continue" trailing={ArrowRight} onPress={() => setStep("about")} disabled={!privacy} />,
-    about: <Button label="Continue" trailing={ArrowRight} onPress={start} loading={busy} disabled={!name.trim() || !campus} />,
+    about: <Button label="Continue" trailing={ArrowRight} onPress={start} loading={busy} disabled={!name.trim() || !school} />,
     status: <Button label="Continue" trailing={ArrowRight} onPress={saveStatus} loading={busy} disabled={!status} />,
     docs: <Button label="Check documents" icon={ScanLine} onPress={verify} loading={busy} disabled={!picked} />,
     scan: verified ? <Button label="Continue" trailing={ArrowRight} onPress={() => setStep("deposit")} /> : null,
@@ -217,7 +217,7 @@ export default function Onboarding() {
               <Text style={type.cardTitle}>Privacy notice</Text>
             </View>
             <Text style={type.dim}>
-              We keep only what the law and your card need: first name, campus, status, the type and number of the document we check (encrypted),
+              We keep only what the law and your card need: first name, school, status, the type and number of the document we check (encrypted),
               your consents and your card. Never document images or your nationality. Delete your data any time.
             </Text>
             <Checkbox checked={privacy} onToggle={() => setPrivacy(!privacy)} label="I've read the privacy notice" />
@@ -230,7 +230,7 @@ export default function Onboarding() {
         <View style={{ gap: space.xl }}>
           <Title title="What's your first name?" subtitle="This is how Bilt Campus greets you." />
           <Field value={name} onChangeText={setName} placeholder="First name" autoComplete="given-name" autoFocus maxLength={40} />
-          <SchoolSearch query={schoolQuery} onQuery={setSchoolQuery} selected={campus} onSelect={setCampus} onClear={() => setCampus(undefined)} />
+          <SchoolSearch query={schoolQuery} onQuery={setSchoolQuery} selected={school} onSelect={setSchool} onClear={() => setSchool(undefined)} />
           {ref ? <Badge label="Joining with a classmate's invite" /> : null}
         </View>
       )}
@@ -353,7 +353,15 @@ export default function Onboarding() {
   );
 }
 
-/** Search-as-you-type school picker. Launch campuses can be picked; the rest of the directory shows "Coming soon". */
+interface School {
+  name: string;
+  city: string;
+  state: string;
+  lat: number;
+  lon: number;
+}
+
+/** Search-as-you-type school picker over every U.S. college and university (`/api/schools`, OpenStreetMap). */
 function SchoolSearch({
   query,
   onQuery,
@@ -363,44 +371,70 @@ function SchoolSearch({
 }: {
   query: string;
   onQuery: (q: string) => void;
-  selected?: Campus;
-  onSelect: (c: Campus) => void;
+  selected?: School;
+  onSelect: (s: School) => void;
   onClear: () => void;
 }) {
-  const results = searchSchools(query);
-  const picked = selected ? SCHOOLS.find((s) => s.id === selected) : undefined;
+  const [results, setResults] = useState<School[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) return setResults([]);
+    let cancelled = false;
+    setSearching(true);
+    const t = setTimeout(() => {
+      get<{ schools: School[] }>(`/api/schools?q=${encodeURIComponent(q)}`)
+        .then((r) => !cancelled && (setResults(r.schools), setFailed(false)))
+        .catch(() => !cancelled && setFailed(true))
+        .finally(() => !cancelled && setSearching(false));
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [query]);
+
   return (
     <View style={{ gap: space.md }}>
       <Text style={type.small}>Your school</Text>
-      {picked ? (
+      {selected ? (
         <View style={[styles.option, styles.optionOn]}>
           <IconTile icon={GraduationCap} size={44} round />
           <View style={{ flex: 1 }}>
-            <Text style={type.label}>{picked.name}</Text>
-            <Text style={[type.small, { marginTop: 2 }]}>{picked.city}</Text>
+            <Text style={type.label}>{selected.name}</Text>
+            {selected.city ? <Text style={[type.small, { marginTop: 2 }]}>{[selected.city, selected.state].filter(Boolean).join(", ")}</Text> : null}
           </View>
           <SoftPill label="Change" onPress={onClear} />
         </View>
       ) : (
         <>
           <Field value={query} onChangeText={onQuery} placeholder="Search your school" icon={Search} autoCorrect={false} maxLength={60} />
-          <Card style={{ paddingVertical: 4 }}>
-            {results.length ? (
-              results.map((s, i) => (
+          {query.trim().length >= 2 ? (
+            <Card style={{ paddingVertical: 4 }}>
+              {results.length ? (
+                results.map((r, i) => (
+                  <Row
+                    key={`${r.name}|${r.city}`}
+                    first={i === 0}
+                    icon={GraduationCap}
+                    title={r.name}
+                    detail={[r.city, r.state].filter(Boolean).join(", ")}
+                    onPress={() => (onSelect(r), onQuery(""))}
+                  />
+                ))
+              ) : (
                 <Row
-                  key={s.name}
-                  first={i === 0}
-                  icon={GraduationCap}
-                  title={s.name}
-                  detail={s.city}
-                  onPress={s.id ? () => (onSelect(s.id!), onQuery("")) : undefined}
-                  right={s.id ? undefined : <Text style={type.small}>Coming soon</Text>}
+                  first
+                  icon={Search}
+                  title={searching ? "Searching…" : failed ? "School search is unavailable" : "No school found"}
+                  detail={searching ? undefined : failed ? "Try again in a minute." : "Try its full name, like New York University."}
                 />
-              ))
-            ) : (
-              <Row first icon={Search} title="No school found" detail="Bilt Campus is starting at NYU and Rutgers–New Brunswick." />
-            )}
-          </Card>
+              )}
+            </Card>
+          ) : (
+            <Text style={type.small}>Any U.S. college or university. Type at least two letters.</Text>
+          )}
         </>
       )}
     </View>

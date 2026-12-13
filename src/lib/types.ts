@@ -7,6 +7,10 @@ export interface Me {
     display_name: string;
     /** null for someone who isn't a student (joined through a friend's invite link). */
     campus: Campus | null;
+    /** The school they picked (any U.S. college, migration 0005); `campus` is only the sample-partner area. */
+    school_name: string | null;
+    school_lat: number | null;
+    school_lon: number | null;
     is_student: boolean;
     status: "us_citizen" | "permanent_resident" | "student_visa" | "other" | null;
     is_under_21: boolean | null;
