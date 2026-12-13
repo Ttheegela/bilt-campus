@@ -2,7 +2,7 @@
 // the student's campus, then rows for referrals, the Rental Passport and their data.
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { ChevronRight, Coins, FileLock2, GraduationCap, Layers, ScrollText, UserPlus, X } from "lucide-react-native";
+import { ChevronRight, Coins, FileLock2, GraduationCap, KeyRound, Layers, ScrollText, UserPlus, X } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,6 +16,8 @@ export default function Account() {
   const insets = useSafeAreaInsets();
   const me = useApi<Me>("/api/me");
   const home = useApi<BiltHome>(me.data ? "/api/bilt/home" : null);
+  // The saved login (phone or email), if any. /signin handles signing in, saving a login and showing it.
+  const auth = useApi<{ account: { login: string } | null }>("/api/auth/me");
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const go = (href: Parameters<typeof router.push>[0]) => {
     close();
@@ -33,6 +35,7 @@ export default function Account() {
           <Text style={type.headline}>Join Bilt Campus</Text>
           <Text style={type.dim}>Sign up to see your points, your secured card and your Rental Passport.</Text>
           <Button label="Get started" onPress={() => go("/onboarding")} />
+          <Button label="Already joined? Sign in" variant="secondary" onPress={() => go("/signin")} />
         </View>
       ) : (
       <>
@@ -65,6 +68,11 @@ export default function Account() {
         <Text style={[type.label, { flex: 1, fontSize: 16, color: colors.blue }]}>Refer a friend</Text>
         <ChevronRight size={20} color={colors.blue} />
       </Pressable>
+      <SheetRow
+        icon={<KeyRound size={20} color={colors.text} strokeWidth={1.8} />}
+        label={auth.data?.account ? auth.data.account.login : "Save your login"}
+        onPress={() => go("/signin")}
+      />
       <SheetRow icon={<FileLock2 size={20} color={colors.text} strokeWidth={1.8} />} label="Your data" onPress={() => go("/wallet")} />
       </>
       )}
