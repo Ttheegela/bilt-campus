@@ -16,6 +16,7 @@ import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
 import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
+import Anthropic from "@anthropic-ai/sdk";
 import { askConcierge } from "./concierge.ts";
 import { CheckoutError, createSession, PREPAID_DEAL, readSession } from "./checkout.ts";
 import type { Span } from "./tracing.ts";
@@ -559,7 +560,7 @@ app.post("/api/concierge", async (c) => {
   const state = await q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state");
   const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
 
-  const { answer } = await askConcierge(
+  const ask = askConcierge(
     {
       campus: CAMPUSES[campus].label,
       cardReasons: card?.reasons.reasons ?? [],
@@ -572,7 +573,14 @@ app.post("/api/concierge", async (c) => {
     text,
     createHash("sha256").update(who).digest("hex").slice(0, 16),
     spans,
-  );
+  ).catch((e: unknown) => {
+    if (e instanceof Anthropic.APIError) {
+      console.warn(`concierge model call failed: HTTP ${e.status}`);
+      throw new ApiError(502, "The concierge is unavailable right now. Try again in a minute.");
+    }
+    throw e;
+  });
+  const { answer } = await ask;
   return c.json({ answer });
 });
 
