@@ -1,6 +1,6 @@
 # Bilt Campus: data model and retention
 
-Sat Dec 12, updated Sun Dec 13 for 0005 and 0006. Schema: `netlify/database/migrations/0001_init.sql`, `0002_retention_and_disputes.sql`, `0003_invite_links.sql`, `0004_referral_systems.sql`, `0005_data_review.sql` and `0006_order_purge.sql`. Rules: `docs/compliance-framework.md`. Not legal advice; this is how the product is designed to fit the rules it cites. Retention periods for Reg B and Reg Z were read on consumerfinance.gov on Dec 12.
+Sat Dec 12, updated Sun Dec 13 for 0005, 0006 and 0007. Schema: `netlify/database/migrations/0001_init.sql`, `0002_retention_and_disputes.sql`, `0003_invite_links.sql`, `0004_referral_systems.sql`, `0005_data_review.sql`, `0006_order_purge.sql` and `0007_accounts_admin.sql`. Rules: `docs/compliance-framework.md`. Not legal advice; this is how the product is designed to fit the rules it cites. Retention periods for Reg B and Reg Z were read on consumerfinance.gov on Dec 12.
 
 ## Where the data lives
 - **Netlify Database**: managed Postgres, reached only from server code (`server/`), never from the app in the browser or on the phone.
@@ -21,6 +21,10 @@ Sat Dec 12, updated Sun Dec 13 for 0005 and 0006. Schema: `netlify/database/migr
 | Housing referrals (`referrals`) | Code, the building the referrer named, status, points; who accepted it and when | A Bilt member moving out refers another existing Bilt member to rent their place. Both must be Bilt members, so it stays a member-get-member reward paid by Bilt, never by the property manager (NY RPL 442) | One person per code; never your own place; the referrer sees "accepted", not who; no friend's contact details | Until the referrer deletes their data. If the friend deletes theirs, the referral stays taken with the link to them removed |
 | Invite links (`invite_links`, `invite_signups`), for anyone new to Bilt, students or not | One active random code per student (`BC-` + 8 characters, no name); which student joined through which link, and when | Students invite classmates; the reward is a Bilt member-get-member reward, paid by Bilt | The inviter sees a count of classmates who joined, never who; a student joins through one link at most, never their own, and only right after signing up | Until either student deletes their data |
 | Orders (`orders`) | Deal, amount, Bilt Checkout reference, status | Prepaid deals sold through Bilt Checkout | Never a card number; Checkout handles payment | Paid orders: kept as sales records, with the link to the student removed when they delete their data. Orders that failed, were cancelled or never reached Bilt Checkout: deleted a day after they were made. An order sent to Checkout but never confirmed (the student may have paid and closed the tab): kept 30 days so it can still be confirmed |
+| Logins (`accounts`) | A student's saved login: phone number (E.164) and/or email, and a scrypt hash of the password (never the password). Staff logins (admins) have an email and no student. When it was made and last used; whether it is a demo login | Sign-in: a student gets their profile back on another device; admins open the dashboard | Phone sign-in takes only the fictional 555-0100 to 555-0199 numbers while the code is shown on screen, so no real phone number is stored yet. Emails lower-cased and unique. Admins are only the emails in `ADMIN_EMAILS`, with the password from `ADMIN_PASSWORD_HASH`; they can't sign up. Masked on every screen; never in the audit log, Langfuse or AI prompts | Until the student deletes their data (the login is deleted with the profile) |
+| One-time codes (`otp_codes`) | Phone number, an HMAC of the 6-digit code, expiry, wrong tries | Phone sign-in | Only a hash of the code; 10 minutes, 5 tries, single use | Deleted when used; expired codes are deleted on the next code request |
+| Concierge usage (`concierge_usage`) | Per answer: tokens in and out, estimated cost, tool calls, model, school name, time | The admin dashboard's token spend | No question or answer text | Kept as usage counts; the link to the student is removed when they delete their data |
+| Sample spending by school (`sample_school_spend`) | School, category, month, students, spend, transactions | The admin dashboard's spending-by-school view | Sample numbers written in the migration, labelled "Sample data"; no student's spending | While the demo runs |
 | Partner deals (`partner_deal_state`) | Partner id, on/off, Whop membership id | Whop Campus Partner webhook | Business data, no personal data | While the partner exists |
 | Audit log (`audit_log`) | Who (student, system, Whop...), what, when, counts and outcomes | Shows what happened without exposing anyone | No personal data in `detail`; tests check this. When a student deletes their data, their rows are detached (no student id), so they can't re-link the kept card decision or identity record to them | While the student exists; detached rows 25 months, the same as the card decisions they describe |
 
@@ -32,13 +36,14 @@ Sat Dec 12, updated Sun Dec 13 for 0005 and 0006. Schema: `netlify/database/migr
 - Full birth date: only "under 21: yes or no".
 - Legal name and home address: in production the partner bank or identity vendor runs the check and holds the full identity record; we keep the result, its reference and the document description.
 - Card numbers.
+- Passwords: only a scrypt hash with a per-login salt. One-time codes: only an HMAC.
 - Personal data in the audit log, server logs, test names or AI prompts (`docs/architecture.md`, section 6).
 
 ## Delete my data
 `deleteMyData` in `server/retention.ts` runs one database function, so it happens completely or not at all:
 1. Closes any open secured card.
 2. Keeps, with no link to the student, only what the rules above require: card decisions, the deposit pledge behind them, and the identity record if a card account was opened. Each gets its `retain_until` date.
-3. Deletes everything else: profile, other consents, Rental Passport items and shares, ratings, referrals, invite links and the record of whose invite link they used.
+3. Deletes everything else: profile, saved login (phone, email and password hash), other consents, Rental Passport items and shares, ratings, referrals, invite links and the record of whose invite link they used. Their concierge usage rows stay as counts with the student id removed.
 4. Detaches their audit-log rows (removes the student id).
 5. Writes one audit entry with counts only.
 
