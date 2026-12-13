@@ -23,10 +23,13 @@ const { signWhopPayload } = await import("../whop/verify.ts");
 const MIGRATIONS = join(import.meta.dirname, "..", "netlify", "database", "migrations");
 const db = new NetlifyDB({ logger: () => {} });
 let applied: string[] = [];
+/** The database's own "today" (UTC), so date checks hold whatever the local time is. */
+let TODAY = "";
 
 before(async () => {
   useDatabase(await db.start());
   applied = await db.applyMigrations(MIGRATIONS);
+  TODAY = (await one<{ d: string }>("SELECT current_date::text AS d"))!.d;
 });
 after(async () => {
   await closeDatabase();
@@ -153,7 +156,7 @@ describe("migration 0002", () => {
 describe("deleteMyData", () => {
   test("with an opened card: keeps the CIP record, card decisions and pledge, removes everything else", async () => {
     const id = await makeStudent("opened");
-    const result = await deleteMyData(id, "2026-12-12");
+    const result = await deleteMyData(id, TODAY);
     assert.deepEqual(result, {
       deleted: true,
       keptCipRecord: true,
@@ -173,8 +176,9 @@ describe("deleteMyData", () => {
     // Kept until the later of 25 months after the decision (Reg B) and 2 years after closing (Reg Z).
     const card = await one<{ status: string; closed: boolean; retain_until: string; expected: string }>(
       `SELECT status, closed_at IS NOT NULL AS closed, retain_until::text,
-              GREATEST((created_at + interval '25 months')::date, date '2028-12-12')::text AS expected
+              GREATEST((created_at + interval '25 months')::date, ($1::date + interval '2 years')::date)::text AS expected
          FROM secured_cards WHERE student_id IS NULL AND deposit_cents = 50000 ORDER BY created_at DESC LIMIT 1`,
+      [TODAY],
     );
     assert.equal(card!.status, "closed", "open card closed");
     assert.equal(card!.closed, true);
@@ -185,12 +189,13 @@ describe("deleteMyData", () => {
         WHERE student_id IS NULL AND type = 'deposit_pledge' AND version = 'v-test' ORDER BY accepted_at DESC LIMIT 1`,
     );
     assert.equal(pledge!.withdrawn, true);
-    assert.ok(pledge!.retain_until >= "2028-12-12", "pledge kept as long as the card records");
+    assert.equal(pledge!.retain_until, card!.retain_until, "pledge kept as long as the card records it backs");
 
     const cip = await one<{ retain_until: string }>(
       "SELECT retain_until::text FROM identity_checks WHERE student_id IS NULL ORDER BY verified_at DESC LIMIT 1",
     );
-    assert.equal(cip!.retain_until, "2031-12-12", "CIP: 5 years after the account closes");
+    const fiveYears = (await one<{ d: string }>("SELECT ($1::date + interval '5 years')::date::text AS d", [TODAY]))!.d;
+    assert.equal(cip!.retain_until, fiveYears, "CIP: 5 years after the account closes");
 
     const log = await one<{ detail: unknown }>("SELECT detail FROM audit_log WHERE action = 'data.delete' ORDER BY id DESC LIMIT 1");
     assert.ok(!JSON.stringify(log!.detail).includes("Testname"), "no personal data in the audit log");
@@ -199,7 +204,7 @@ describe("deleteMyData", () => {
   test("without a card: deletes the CIP record and every consent", async () => {
     const id = await makeStudent("none");
     const before = await count("identity_checks", "student_id IS NULL", []);
-    const result = await deleteMyData(id, "2026-12-12");
+    const result = await deleteMyData(id, TODAY);
     assert.equal(result!.keptCipRecord, false);
     assert.deepEqual(result!.kept, { identityChecks: 0, cardDecisions: 0, depositPledges: 0 });
     assert.equal(result!.removed.consents, 3);
@@ -208,7 +213,7 @@ describe("deleteMyData", () => {
 
   test("a declined application keeps the decision and pledge, but not the CIP record", async () => {
     const id = await makeStudent("declined_only");
-    const result = await deleteMyData(id, "2026-12-12");
+    const result = await deleteMyData(id, TODAY);
     assert.equal(result!.keptCipRecord, false);
     assert.deepEqual(result!.kept, { identityChecks: 0, cardDecisions: 1, depositPledges: 1 });
   });
