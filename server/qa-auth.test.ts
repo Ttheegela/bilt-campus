@@ -64,13 +64,13 @@ async function savePhone(b: ReturnType<typeof browser>) {
 }
 
 describe("skeptic's asks (F13)", () => {
-  test("1. a code is only handed out for the fictional 555-01xx demo numbers", { todo: "F13-1: phone/start returns a working demoCode for any U.S. number (app.ts phone/start)" }, async () => {
+  test("1. a code is only handed out for the fictional 555-01xx demo numbers", async () => {
     const r = await browser()("/api/auth/phone/start", { phone: "+1 212 555 1234" });
     assert.equal(r.status, 400, JSON.stringify(r.body));
     assert.equal(r.body.demoCode, undefined);
   });
 
-  test("1b. so nobody can sign in to a student who saved a real-looking number", { todo: "F13-1: anyone can request the code for any number and read it from the response" }, async () => {
+  test("1b. so nobody can sign in to a student who saved a real-looking number", async () => {
     const { b } = await joined("Victim");
     const phone = "+1 917 555 1234"; // not 555-01xx
     const start = await b("/api/auth/phone/start", { phone });
@@ -81,13 +81,13 @@ describe("skeptic's asks (F13)", () => {
     assert.notEqual(v.status, 200, "an attacker signed in to the victim's account");
   });
 
-  test("2a. signing up with an ADMIN_EMAILS address without a student cookie is refused", { todo: "F13-2: email/signup creates an admin login for anyone who knows an ADMIN_EMAILS address" }, async () => {
+  test("2a. signing up with an ADMIN_EMAILS address without a student cookie is refused", async () => {
     const r = await browser()("/api/auth/email/signup", { email: "ops@bilt.test", password: "attacker-chosen-1" });
     assert.equal(r.status, 403, JSON.stringify(r.body));
     assert.equal((await q("SELECT 1 FROM accounts WHERE email = 'ops@bilt.test'")).length, 0);
   });
 
-  test("2b. ...and with a student cookie too", { todo: "F13-2: a student can save an ADMIN_EMAILS address as their login and become admin" }, async () => {
+  test("2b. ...and with a student cookie too", async () => {
     const { b } = await joined("Sneaky");
     const r = await b("/api/auth/email/signup", { email: "SECOND@bilt.test", password: "attacker-chosen-1" });
     assert.equal(r.status, 403, JSON.stringify(r.body));
