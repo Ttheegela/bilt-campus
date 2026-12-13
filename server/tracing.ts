@@ -44,9 +44,10 @@ function flatten(span: Span, traceId: string, parentSpanId?: string): unknown[] 
 export const tracingEnabled = () => !!(process.env.LANGFUSE_PUBLIC_KEY && process.env.LANGFUSE_SECRET_KEY);
 
 export async function sendTrace(root: Span): Promise<void> {
-  const { LANGFUSE_PUBLIC_KEY: pk, LANGFUSE_SECRET_KEY: sk } = process.env;
+  const pk = process.env.LANGFUSE_PUBLIC_KEY?.trim();
+  const sk = process.env.LANGFUSE_SECRET_KEY?.trim();
   if (!pk || !sk) return;
-  const host = process.env.LANGFUSE_HOST || "https://us.cloud.langfuse.com";
+  const host = process.env.LANGFUSE_HOST?.trim() || "https://us.cloud.langfuse.com";
   try {
     const res = await fetch(`${host}/api/public/otel/v1/traces`, {
       method: "POST",

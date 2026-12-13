@@ -22,7 +22,8 @@ let cached: { token: string; until: number } | undefined;
 
 async function accessToken(): Promise<string> {
   if (cached && Date.now() < cached.until) return cached.token;
-  const { BILT_CHECKOUT_CLIENT_ID: id, BILT_CHECKOUT_CLIENT_SECRET: secret } = process.env;
+  const id = process.env.BILT_CHECKOUT_CLIENT_ID?.trim();
+  const secret = process.env.BILT_CHECKOUT_CLIENT_SECRET?.trim();
   if (!id || !secret) throw new CheckoutError("Checkout isn't configured on this server.");
   const res = await fetch(STAGING.token, {
     method: "POST",

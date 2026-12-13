@@ -10,7 +10,8 @@ Bilt Campus helps students, including international students, join Bilt, build c
 |---|---|
 | Tarun | Bilt MCP sign-in and recorded data, backend (TypeScript on Netlify Server), Bilt Checkout, the main student screens |
 | **Praveer** | **Whop partner plan + webhook, 8-12 sample partner businesses with images, pitch deck (incl. compliance slide), 3-minute video** |
-| Teammate 2 | String data on real restaurants near NYU and Rutgers, testing, Devpost text, Peri write-up, "what's missing from the Bilt MCP" page |
+| Ankit | String data on real restaurants near NYU and Rutgers, Devpost text, Peri write-up, "what's missing from the Bilt MCP" page (branch `ankit/dev`) |
+| Prateek | UI/UX testing on phone and laptop, bug issues with the `ui-ux` label (branch `prateek/dev`) |
 
 ## What to build, in order
 1. **Whop setup (about 1 h).** Claim the student credit at edu.whop.com/students with your .edu email. Create a company, a product "Bilt Campus Partner" and a monthly plan. Use Whop's test or sandbox mode if it has one. Read docs.whop.com for the current API; don't trust memory or old blog posts.
