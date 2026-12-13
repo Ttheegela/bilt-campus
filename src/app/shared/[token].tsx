@@ -40,7 +40,7 @@ export default function SharedPassport() {
           </Text>
           <OutlinedCard style={{ marginTop: space.xl, flexDirection: "row", alignItems: "center", gap: space.md }}>
             <CircleCheck size={30} color={colors.green} strokeWidth={1.7} />
-            <Text style={[type.cardTitle, { flex: 1 }]}>{onTime} on-time rent months, from the demo Bilt account</Text>
+            <Text style={[type.cardTitle, { flex: 1 }]}>{onTime} on-time rent months on Bilt</Text>
           </OutlinedCard>
           <Card style={{ marginTop: space.lg, paddingVertical: 4 }}>
             {s.data.items.map((i, idx) => (

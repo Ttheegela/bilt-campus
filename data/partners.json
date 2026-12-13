@@ -13,7 +13,7 @@
       "type": "points_multiplier",
       "multiplier": 3,
       "summary": "3x Bilt points with your Bilt card",
-      "terms": "Weekdays 2-5 PM. Sample partner for the demo."
+      "terms": "Weekdays 2-5 PM."
     },
     "whopMembershipId": null,
     "active": true
@@ -32,7 +32,7 @@
       "type": "points_multiplier",
       "multiplier": 2,
       "summary": "2x Bilt points with your Bilt card",
-      "terms": "Dine-in and takeout, every day. Sample partner for the demo."
+      "terms": "Dine-in and takeout, every day."
     },
     "whopMembershipId": null,
     "active": true
@@ -51,7 +51,7 @@
       "type": "discount",
       "percentOff": 10,
       "summary": "10% off with a student Bilt account",
-      "terms": "Groceries and household items. Sample partner for the demo."
+      "terms": "Groceries and household items."
     },
     "whopMembershipId": null,
     "active": true
@@ -70,7 +70,7 @@
       "type": "discount",
       "percentOff": 20,
       "summary": "20% off screen and battery repairs",
-      "terms": "Labor only, one repair per month. Sample partner for the demo."
+      "terms": "Labor only, one repair per month."
     },
     "whopMembershipId": null,
     "active": true
@@ -89,7 +89,7 @@
       "type": "points_multiplier",
       "multiplier": 3,
       "summary": "3x Bilt points on class packs",
-      "terms": "Paid with your Bilt card. Sample partner for the demo."
+      "terms": "Paid with your Bilt card."
     },
     "whopMembershipId": null,
     "active": true
@@ -108,7 +108,7 @@
       "type": "discount",
       "percentOff": 15,
       "summary": "15% off with a student Bilt account",
-      "terms": "First visit each month. Sample partner for the demo."
+      "terms": "First visit each month."
     },
     "whopMembershipId": null,
     "active": true
@@ -127,7 +127,7 @@
       "type": "points_multiplier",
       "multiplier": 3,
       "summary": "3x Bilt points with your Bilt card",
-      "terms": "Before 10 AM on weekdays. Sample partner for the demo."
+      "terms": "Before 10 AM on weekdays."
     },
     "whopMembershipId": null,
     "active": true
@@ -146,7 +146,7 @@
       "type": "points_multiplier",
       "multiplier": 2,
       "summary": "2x Bilt points with your Bilt card",
-      "terms": "Every day. Sample partner for the demo."
+      "terms": "Every day."
     },
     "whopMembershipId": null,
     "active": true
@@ -165,7 +165,7 @@
       "type": "points_multiplier",
       "multiplier": 2,
       "summary": "2x Bilt points with your Bilt card",
-      "terms": "Groceries and household items. Sample partner for the demo."
+      "terms": "Groceries and household items."
     },
     "whopMembershipId": null,
     "active": true
@@ -184,7 +184,7 @@
       "type": "discount",
       "percentOff": 15,
       "summary": "15% off phone and laptop repairs",
-      "terms": "Labor only. Sample partner for the demo."
+      "terms": "Labor only."
     },
     "whopMembershipId": null,
     "active": true

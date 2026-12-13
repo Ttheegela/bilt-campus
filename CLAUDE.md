@@ -11,5 +11,5 @@ Rules for everyone:
 - TypeScript, deployed on Netlify with Netlify Server.
 - Edit only the files your lane owns. Shared data formats live in `data/*.sample.json`.
 - Never commit keys. Secrets go in `.env` (see `.env.example`).
-- Business names in sample data are fictional and every sample card says "Sample partner". Real restaurants appear only through Bilt's own search.
+- Business names in partner data are fictional. Screens mark them with one "Partner examples" line, and every screen ends with "Concept by eeg/hack team, not affiliated with Bilt". Real restaurants appear only through Bilt's own search.
 - No AI attribution anywhere: no "Generated with" or "Co-Authored-By" lines in commits, PRs, code or docs.

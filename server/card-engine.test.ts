@@ -17,7 +17,7 @@ test("limit equals deposit and the reasons say why", () => {
   assert.equal(d.status, "approved");
   assert.equal(d.limitCents, 500_00);
   assert.equal(d.reasons[0], "$500 limit = your $500 deposit.");
-  assert.equal(d.reasons[1], "3 on-time rent payments on the demo Bilt account so far.");
+  assert.equal(d.reasons[1], "3 on-time rent payments on Bilt so far.");
 });
 
 test("deposit outside the range is declined with a reason", () => {

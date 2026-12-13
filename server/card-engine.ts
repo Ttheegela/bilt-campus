@@ -77,7 +77,7 @@ export function decideSecuredCard(a: CardApplication): CardDecision {
     reasons: [
       `${usd(a.depositCents)} limit = your ${usd(a.depositCents)} deposit.`,
       rent > 0
-        ? `${rent} on-time rent payment${rent === 1 ? "" : "s"} on the demo Bilt account so far.`
+        ? `${rent} on-time rent payment${rent === 1 ? "" : "s"} on Bilt so far.`
         : "No rent payments on Bilt yet; rent you pay through Bilt will count.",
       ...(a.isUnder21
         ? [a.hasIndependentIncome ? "Under 21: approved on your own income or assets." : "Under 21: approved with your cosigner."]

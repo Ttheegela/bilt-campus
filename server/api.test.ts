@@ -73,7 +73,7 @@ test("international student onboards, gets a secured card with reasons, then del
   assert.equal(card.body.status, "approved");
   assert.equal(card.body.limitCents, 50000);
   assert.equal(card.body.reasons[0], "$500 limit = your $500 deposit.");
-  assert.equal(card.body.reasons[1], "8 on-time rent payments on the demo Bilt account so far.");
+  assert.equal(card.body.reasons[1], "8 on-time rent payments on Bilt so far.");
 
   const me = await api("/api/me");
   assert.equal(me.body.identityChecks.length, 2);

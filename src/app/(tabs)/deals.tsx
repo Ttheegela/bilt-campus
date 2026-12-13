@@ -7,7 +7,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { CircleCheck, Coffee, Lock, Utensils } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
-import { Badge, BenefitCard, Button, Card, Carousel, ErrorNote, Row, Screen, SectionHeader, Skeleton, SourceBadge, TopBar } from "@/components/ui";
+import { Badge, BenefitCard, Button, Card, Carousel, ErrorNote, Row, Screen, SectionHeader, Skeleton, TopBar } from "@/components/ui";
 import { ApiError, get, imageUrl, post, useApi } from "@/lib/api";
 import { CAMPUS_CENTER } from "@/components/CampusMap";
 import { distanceKm, useCurrentLocation } from "@/lib/location";
@@ -87,7 +87,7 @@ export default function Deals() {
         <View style={styles.heroText}>
           <Text style={[type.title, { fontSize: 24, color: "#FFFFFF" }]}>{p ? "Coffee Pass" : " "}</Text>
           <Text style={[type.body, { color: "rgba(255,255,255,0.85)" }]}>
-            {p ? `$${p.valueCents / 100} of coffee at Maple & Steam Café for $${p.priceCents / 100}. Sample partner${partnerCampus ? "" : " near NYU, here so you can try a test payment"}.` : " "}
+            {p ? `$${p.valueCents / 100} of coffee at Maple & Steam Café for $${p.priceCents / 100}.${partnerCampus ? "" : " Near NYU."}` : " "}
           </Text>
           {orderStatus === "paid" ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.sm }}>
@@ -104,16 +104,16 @@ export default function Deals() {
       <Text style={[type.small, { marginTop: space.sm }]}>Test payment through Bilt Checkout: use a test card, no real money moves. We never see your card.</Text>
       {checkoutError ? <Text style={[type.small, { color: colors.red, marginTop: 4 }]}>{checkoutError}</Text> : null}
 
-      <SectionHeader title="Deals near you" subtitle="Extra points when you pay with your Bilt card" />
+      <SectionHeader title="Deals near you" subtitle="Partner examples: extra points when you pay with your Bilt card" />
       {!partnerCampus ? (
-        <Text style={type.dim}>No sample partners near {s?.school_name ?? "your school"} yet.</Text>
+        <Text style={type.dim}>No partner offers near {s?.school_name ?? "your school"} yet.</Text>
       ) : deals.error ? (
         <ErrorNote message="Couldn't load deals." onRetry={deals.reload} />
       ) : (
         <Carousel>
           {deals.data
             ? deals.data.partners.map((d) => (
-                <BenefitCard key={d.id} icon={Coffee} title={d.name} body={`${d.deal.summary}. ${d.deal.terms}`} photo={d.image ? imageUrl(d.image) : undefined} tag="Sample partner" />
+                <BenefitCard key={d.id} icon={Coffee} title={d.name} body={`${d.deal.summary}. ${d.deal.terms}`} photo={d.image ? imageUrl(d.image) : undefined} />
               ))
             : [0, 1].map((i) => <Skeleton key={i} width={276} height={340} r={radius.xl} />)}
         </Carousel>
@@ -121,8 +121,7 @@ export default function Deals() {
 
       <SectionHeader
         title="Book a table"
-        subtitle={!partnerCampus && !tables.nearYou ? "Sample restaurants near NYU (demo data)" : "Earn points at local restaurants"}
-        action={<SourceBadge source={deals.data?.source} />}
+        subtitle={!partnerCampus && !tables.nearYou ? "Restaurants on Bilt near NYU" : "Earn points at local restaurants"}
       />
       <Card style={{ paddingVertical: 4 }}>
         {!tables.restaurants

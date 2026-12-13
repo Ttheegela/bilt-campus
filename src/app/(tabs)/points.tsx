@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Coins, Globe, KeyRound, ShoppingBasket, Smartphone, Star, TicketPercent, UserPlus } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Linking, Text, View } from "react-native";
-import { Badge, BenefitCard, Button, Card, Carousel, Field, OutlinedCard, RowCard, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, TopBar, type LucideIcon } from "@/components/ui";
+import { Badge, BenefitCard, Button, Card, Carousel, Field, OutlinedCard, RowCard, Screen, SectionHeader, Segmented, Skeleton, SoftPill, TopBar, type LucideIcon } from "@/components/ui";
 import { HousingReferralCard } from "@/components/HousingReferralCard";
 import { InviteCard } from "@/components/InviteCard";
 import { ApiError, post, useApi } from "@/lib/api";
@@ -58,7 +58,6 @@ function PointsHome({ go }: { go: (t: Tab) => void }) {
       <Card style={{ gap: space.sm }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <Text style={type.small}>Available points</Text>
-          <SourceBadge source={home.data?.source} />
         </View>
         {home.data ? <Text style={type.money}>{home.data.points.toLocaleString("en-US")}</Text> : <Skeleton height={44} width={140} />}
         <View style={{ flexDirection: "row", gap: space.sm, alignItems: "center" }}>

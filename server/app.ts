@@ -321,7 +321,7 @@ app.use("/api/onboarding/documents", requireStudent);
 app.post("/api/onboarding/documents", async (c) => {
   const { sampleSet } = await readJson<{ sampleSet?: string }>(c);
   const set = SAMPLE_SETS[sampleSet as SampleSetId];
-  if (!set) throw new ApiError(400, "Pick one of the sample documents.");
+  if (!set) throw new ApiError(400, "Pick one of the documents.");
   const student = await one<{ status: string | null }>("SELECT status FROM students WHERE id = $1", [c.var.studentId]);
   if (!student?.status) throw new ApiError(409, "Answer the status question first.");
   if (student.status === "student_visa" && set.forStatus !== "student_visa")

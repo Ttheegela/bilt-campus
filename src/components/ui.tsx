@@ -63,6 +63,9 @@ export function Screen({ children, header, padded = true, bottom = TAB_CLEARANCE
     >
       {header}
       {children}
+      <Text style={[type.small, { textAlign: "center", marginTop: space.xxl, paddingHorizontal: padded ? 0 : space.page }]}>
+        Concept by eeg/hack team, not affiliated with Bilt
+      </Text>
     </ScrollView>
   );
 }
@@ -443,18 +446,6 @@ export function Skeleton({ height = 16, width = "100%", style, r = radius.xs }: 
     return () => a.stop();
   }, [o]);
   return <Animated.View style={[{ height, width, borderRadius: r, backgroundColor: colors.surfaceHigh, opacity: o }, style]} />;
-}
-
-/** Quiet data-source note ("Live" or "Recorded"); Bilt screens never badge their own data. */
-export function SourceBadge({ source }: { source?: "live" | "recorded" | string }) {
-  if (!source) return null;
-  const live = source === "live";
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: live ? colors.green : colors.textFaint }} />
-      <Text style={type.small}>{live ? "Demo Bilt account · live" : "Demo Bilt account"}</Text>
-    </View>
-  );
 }
 
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {

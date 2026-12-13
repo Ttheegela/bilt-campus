@@ -4,7 +4,7 @@ import * as WebBrowser from "expo-web-browser";
 import { ChevronLeft, Users } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CircleButton, ErrorNote, FeatureBox, OutlinedCard, Screen, SectionHeader, Skeleton, SoftPill, SourceBadge } from "@/components/ui";
+import { CircleButton, ErrorNote, FeatureBox, OutlinedCard, Screen, SectionHeader, Skeleton, SoftPill } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import type { Availability } from "@/lib/types";
 import { space, type } from "@/lib/theme";
@@ -23,7 +23,7 @@ export default function Restaurant() {
         <CircleButton icon={ChevronLeft} label="Back" onPress={() => router.back()} />
       </View>
       <Text style={type.display}>{name ?? "Restaurant"}</Text>
-      <SectionHeader title="Tables for 2" subtitle={day} action={<SourceBadge source={a.data?.source} />} />
+      <SectionHeader title="Tables for 2" subtitle={day} />
       {a.error ? <ErrorNote message="Couldn't check availability." onRetry={a.reload} /> : null}
       {a.loading && !a.data ? (
         <Skeleton height={100} />

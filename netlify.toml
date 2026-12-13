@@ -4,8 +4,6 @@
 
 [build.environment]
   NODE_VERSION = "24"
-  # Public demo build: recorded Bilt data and the prototype banner.
-  EXPO_PUBLIC_DEMO_BANNER = "1"
 
 [server]
   region = "cmh"

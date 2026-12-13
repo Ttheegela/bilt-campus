@@ -162,7 +162,6 @@ describe("data/partners.json", () => {
     for (const p of list) {
       assert.equal(p.sample, true, p.id);
       assert.equal(p.image, `/partners/${p.id}.webp`, p.id);
-      assert.match(p.deal.terms, /Sample partner/, p.id);
     }
   });
 

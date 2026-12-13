@@ -12,7 +12,7 @@ const STAGING = {
 /** The one prepaid deal we sell. Sample partner from data/partners.json; Bilt pins the staging client to its own merchant. */
 export const PREPAID_DEAL = {
   id: "maple-steam-coffee-pass",
-  title: "Coffee Pass: 10 coffees at Maple & Steam Café (sample partner)",
+  title: "Coffee Pass: 10 coffees at Maple & Steam Café (partner example)",
   partnerId: "maple-steam-cafe",
   priceCents: 2000,
   valueCents: 2500,

@@ -256,8 +256,8 @@ export default function Onboarding() {
 
       {step === "docs" && (
         <View style={{ gap: space.lg }}>
-          <Title title={status === "student_visa" ? "Your passport and I-20" : "Your ID"} subtitle="Demo: choose a sample document. Nothing is uploaded." />
-          <Row first icon={Globe} title="Documents" detail="ICAO specimen samples for the demo" right={<Badge label="Sample" tone="gold" />} />
+          <Title title={status === "student_visa" ? "Your passport and I-20" : "Your ID"} subtitle="Choose a specimen document. Nothing is uploaded." />
+          <Row first icon={Globe} title="Documents" detail="ICAO specimen documents" right={<Badge label="Specimen" tone="gold" />} />
           {usableSets.map((s) => {
             const on = picked === s.id;
             return (
@@ -531,7 +531,7 @@ function Intro({ onStart, onClose, invitedBy }: { onStart: () => void; onClose: 
               { icon: Lock, text: "A deposit from $200 to $2,000. It becomes your card limit." },
             ]}
           />
-          <Text style={type.small}>This demo uses sample documents. Nothing is uploaded.</Text>
+          <Text style={type.small}>Uses specimen documents. Nothing is uploaded.</Text>
         </OutlinedCard>
 
         <View style={{ gap: space.md }}>

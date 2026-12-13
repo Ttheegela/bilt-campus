@@ -83,7 +83,7 @@ export default function Wallet() {
             first
             icon={ArrowUpCircle}
             title="Path to unsecured"
-            detail={`${status.data?.ladder.remaining.join(" · ") || status.data?.ladder.stage}. Card payments aren't tracked in this prototype yet.`}
+            detail={`${status.data?.ladder.remaining.join(" · ") || status.data?.ladder.stage}`}
           />
           <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceHigh, overflow: "hidden" }}>
             <View style={{ width: `${Math.min(100, Math.max(6, (done / 6) * 100))}%`, height: 6, backgroundColor: colors.green }} />

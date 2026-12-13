@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Check, Clock, ExternalLink, Flag, House, KeyRound, Link2, Receipt, ShieldCheck, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Linking, Platform, Share, StyleSheet, Text, View } from "react-native";
-import { Badge, Button, Card, ErrorNote, FeatureBox, Field, OutlinedCard, Row, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, TopBar } from "@/components/ui";
+import { Badge, Button, Card, ErrorNote, FeatureBox, Field, OutlinedCard, Row, Screen, SectionHeader, Segmented, Skeleton, SoftPill, TopBar } from "@/components/ui";
 import { ApiError, del, post, useApi } from "@/lib/api";
 import type { BiltHome, Me, Source } from "@/lib/types";
 import { colors, space, type } from "@/lib/theme";
@@ -85,7 +85,7 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
           <Text style={type.cardTitle}>Rent Reporting</Text>
           {on ? <Badge label="On" /> : null}
         </View>
-        <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>Your on-time rent on Bilt becomes credit history. Opt in, and see exactly what's reported each month. In this prototype nothing is sent to a credit bureau.</Text>
+        <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>Your on-time rent on Bilt becomes credit history. Opt in, and see exactly what would be reported each month.</Text>
         <FeatureBox
           items={[
             { icon: KeyRound, text: months == null ? "On-time months from your Bilt rent history" : `${months} on-time rent months on Bilt so far` },
@@ -102,7 +102,7 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
         <Row first icon={Flag} title="Reported months and disputes" onPress={onPassport} />
       </OutlinedCard>
 
-      <SectionHeader title="Payment history" subtitle="Rent is paid in the Bilt app." action={<SourceBadge source={payments.data?.source} />} />
+      <SectionHeader title="Payment history" subtitle="Rent is paid in the Bilt app." />
       <Card style={{ paddingVertical: 4 }}>
         {payments.loading && !payments.data
           ? [0, 1, 2].map((i) => <Skeleton key={i} height={40} style={{ marginVertical: 10 }} />)
@@ -200,7 +200,7 @@ function Passport() {
         />
       </OutlinedCard>
 
-      <SectionHeader title="Your record" action={<SourceBadge source={passport.data?.source} />} />
+      <SectionHeader title="Your record" />
       {passport.error ? <ErrorNote message="Couldn't load your passport." onRetry={passport.reload} /> : null}
       <Card style={{ paddingVertical: 4 }}>
         {passport.loading && !passport.data
@@ -213,7 +213,7 @@ function Passport() {
                   first={idx === 0}
                   icon={i.disputed_at ? Flag : Check}
                   title={KIND[i.kind]}
-                  detail={`${i.kind === "lease_completed" ? i.period : monthLabel(i.period)} · ${i.disputed_at ? "Disputed, under review" : i.source === "sample" ? "Sample item" : "From the demo Bilt account"}`}
+                  detail={`${i.kind === "lease_completed" ? i.period : monthLabel(i.period)} · ${i.disputed_at ? "Disputed, under review" : i.source === "sample" ? "Example item" : "From Bilt"}`}
                   right={i.disputed_at ? <Badge label="Disputed" tone="gold" /> : <SoftPill label="Dispute" onPress={() => setDisputing(disputing === i.id ? undefined : i.id)} />}
                 />
                 {disputing === i.id ? (

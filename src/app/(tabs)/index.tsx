@@ -225,9 +225,9 @@ export default function Explore() {
 
         <Text style={[type.headline, { marginTop: space.xxl + 8 }]}>Students unlock rewards in their neighborhood</Text>
 
-        <SectionHeader title="Earn points at Bilt partners" subtitle="Pay with your Bilt card near campus." />
+        <SectionHeader title="Earn points at Bilt partners" subtitle="Partner examples. Pay with your Bilt card near campus." />
         {!partnerCampus ? (
-          <Text style={type.dim}>No sample partners near {s?.school_name ?? "your school"} yet. Restaurants on Bilt are below.</Text>
+          <Text style={type.dim}>No partner offers near {s?.school_name ?? "your school"} yet. Restaurants on Bilt are below.</Text>
         ) : deals.error ? (
           <ErrorNote message="Couldn't load Bilt partners." onRetry={deals.reload} />
         ) : !deals.data ? (
@@ -245,13 +245,12 @@ export default function Explore() {
                 title={p.name}
                 body={`${p.deal.summary}.`}
                 photo={p.image ? imageUrl(p.image) : undefined}
-                tag="Sample partner"
               />
             ))}
           </Carousel>
         )}
 
-        <SectionHeader title="Book a table" subtitle={tables.nearYou ? "Restaurants on Bilt near you." : partnerCampus ? "Restaurants on Bilt." : "Sample restaurants near NYU (demo data)."} />
+        <SectionHeader title="Book a table" subtitle={tables.nearYou ? "Restaurants on Bilt near you." : partnerCampus ? "Restaurants on Bilt." : "Restaurants on Bilt near NYU."} />
         <Card style={{ paddingVertical: 4 }}>
           {!tables.restaurants
             ? [0, 1, 2].map((i) => <Skeleton key={i} height={44} style={{ marginVertical: 10 }} />)
