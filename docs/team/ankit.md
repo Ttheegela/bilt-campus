@@ -14,7 +14,8 @@ Bilt Campus helps students, including international students, join Bilt, build c
 |---|---|
 | Tarun | Bilt MCP sign-in and recorded data, backend (TypeScript on Netlify Server), Bilt Checkout, the main student screens |
 | Praveer | Whop partner plan + webhook, sample partner businesses with images, pitch deck, 3-minute video (branch `praveer/dev`) |
-| **Ankit** | **String data on real restaurants near campus, testing on phone and laptop, Devpost text, Peri write-up, "what's missing from the Bilt MCP" page** |
+| **Ankit** | **String data on real restaurants near campus, Devpost text, Peri write-up, "what's missing from the Bilt MCP" page** |
+| Prateek | UI/UX testing on phone and laptop, bug issues with the `ui-ux` label (branch `prateek/dev`) |
 
 ## What to do, in order
 1. **Restaurant data with String (about 1.5 h, start now).**
@@ -29,16 +30,10 @@ Bilt Campus helps students, including international students, join Bilt, build c
    - Evidence: he faced the same housing problem as an international student; Bilt Blue is Bilt's most-issued card, so students start on Blue.
    - Then: the problem, what we built, and what Bilt would need to ship it.
 4. **Devpost text (draft by Sat midnight, final at Sun 6 AM).** Write `docs/devpost.md` with Devpost's sections: Inspiration, What it does, How we built it, Challenges, Accomplishments, What we learned, What's next. Add the tracks we enter (table in `docs/product.md`) and a "Built with" list. Say plainly which parts run on real Bilt data and which are simulated.
-5. **Testing (Sun 1-5 AM, as Tarun's screens land).** Work through `docs/testing.md` (create it from the checklist below) on your phone and a laptop. File each bug as a GitHub issue with a screenshot, the device and the steps.
-   - Each screen loads in under 1.5 s on a phone.
-   - Nothing is cut off at 375 px wide; buttons are at least 44 px tall.
-   - Text is readable on the dark background.
-   - Back navigation works on every screen.
-   - If Bilt is slow or down, the app falls back to recorded data instead of an error.
-   - The public Netlify copy shows the "eeg/hack prototype, not a Bilt product" banner, and the document step uses sample documents only.
+5. **Testing moved to Prateek (Sat 8 PM).** His brief is `docs/team/prateek.md`. If you spot a bug while writing, file it as a GitHub issue with the `ui-ux` label.
 
 ## Rules
-- **Files you own:** `data/restaurants*.json`, `docs/whats-missing.md`, `docs/peri.md`, `docs/devpost.md`, `docs/testing.md`. Don't edit other folders; ask Tarun instead.
+- **Files you own:** `data/restaurants*.json`, `docs/whats-missing.md`, `docs/peri.md`, `docs/devpost.md`. Don't edit other folders; ask Tarun instead.
 - **No keys in the repo.** Put `STRING_API_KEY` in your local `.env` (see `.env.example`); `.gitignore` already blocks `.env`.
 - Commit to this `ankit/dev` branch. Push often. Open a pull request into `main` when steps 1-3 are done and tell Tarun.
 - **No AI attribution** anywhere: no "Generated with" or "Co-Authored-By" lines in commits, PRs, code or docs.
