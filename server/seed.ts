@@ -1,8 +1,11 @@
 // Demo data: 3 fictional students for the demo and for judges. Safe to run any number of times: every row has a
 // fixed id and is inserted with ON CONFLICT DO NOTHING, so a second run adds nothing.
 //
-// Run against a database (needs NETLIFY_DB_URL or `netlify dev`, and DATA_ENCRYPTION_KEY):
+// Run against the local database (with `netlify dev` running and migrations applied). The local database's
+// address isn't in .env, and `netlify dev:exec` doesn't pass it, so read it from the CLI first:
+//   export NETLIFY_DB_URL="$(npx netlify-cli@latest database status --show-credentials --json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).database.connectionString')"
 //   node --env-file=.env server/seed.ts
+// .env must have DATA_ENCRYPTION_KEY (the same one the server uses, so the app can read the sample documents).
 //
 // Names are made up, first names only. Documents are sample documents (method 'sample_document_demo') with
 // numbers that start with "SAMPLE". Card decisions come from the real card engine, so the reasons match the app.
@@ -181,6 +184,11 @@ export async function seed(): Promise<SeedResult> {
 
 // `node server/seed.ts` runs it; importing it (tests) does not.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const missing = ["NETLIFY_DB_URL", "DATA_ENCRYPTION_KEY"].filter((name) => !process.env[name]);
+  if (missing.length) {
+    console.error(`seed: ${missing.join(" and ")} not set. See the run steps at the top of server/seed.ts.`);
+    process.exit(1);
+  }
   try {
     console.log(`seed: ${JSON.stringify(await seed())}`);
   } finally {
