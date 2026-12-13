@@ -2,11 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ActivityIndicator, Animated, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, space, TAP, type } from "@/lib/theme";
 
 export type IconName = keyof typeof Ionicons.glyphMap;
+
+/** Room for the badge Netlify pins to the bottom of the public web copy. */
+export const WEB_BADGE_CLEARANCE = 52;
 
 /** Scrollable page with room at the bottom for the floating tab bar. */
 export function Screen({ children, padded = true, header }: { children: ReactNode; padded?: boolean; header?: ReactNode }) {
@@ -14,7 +17,7 @@ export function Screen({ children, padded = true, header }: { children: ReactNod
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={{ paddingTop: header ? 0 : insets.top + space.md, paddingBottom: insets.bottom + 120, paddingHorizontal: padded ? space.lg : 0 }}
+      contentContainerStyle={{ paddingTop: header ? 0 : insets.top + space.md, paddingBottom: insets.bottom + 120 + (Platform.OS === "web" ? WEB_BADGE_CLEARANCE : 0), paddingHorizontal: padded ? space.lg : 0 }}
       showsVerticalScrollIndicator={false}
     >
       {header}

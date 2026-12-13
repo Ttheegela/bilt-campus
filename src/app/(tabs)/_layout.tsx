@@ -2,10 +2,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from "expo-router/ui";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius } from "@/lib/theme";
-import type { IconName } from "@/components/ui";
+import { WEB_BADGE_CLEARANCE, type IconName } from "@/components/ui";
 
 const TABS: { name: string; href: "/" | "/deals" | "/rent" | "/card" | "/passport"; icon: IconName; label: string }[] = [
   { name: "index", href: "/", icon: "home", label: "Home" },
@@ -27,7 +27,8 @@ function TabButton({ icon, label, isFocused, ...props }: TabButtonProps) {
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
-  const bottom = Math.max(insets.bottom, 12);
+  // On the public web copy, Netlify's Free plan pins a "Powered by Netlify" badge to the bottom right; sit above it.
+  const bottom = Math.max(insets.bottom, 12) + (Platform.OS === "web" ? WEB_BADGE_CLEARANCE : 0);
   // TabTriggers must be direct children of TabList: that's how expo-router/ui registers the routes.
   return (
     <Tabs>
