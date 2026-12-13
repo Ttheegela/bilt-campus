@@ -37,7 +37,7 @@ async function request<T>(base: string, path: string, init: RequestInit = {}, ti
 
 export const get = <T>(path: string) => request<T>(BASE, path);
 
-export const post = <T>(path: string, body: unknown) => request<T>(BASE, path, { method: "POST", body: JSON.stringify(body) });
+export const post = <T>(path: string, body: unknown, timeoutMs?: number) => request<T>(BASE, path, { method: "POST", body: JSON.stringify(body) }, timeoutMs);
 export const del = <T>(path: string) => request<T>(BASE, path, { method: "DELETE" });
 
 // Small stale-while-revalidate cache so going back to a screen is instant.

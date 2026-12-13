@@ -6,7 +6,7 @@ import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import partnersJson from "../data/partners.json" with { type: "json" };
 import { WhopWebhookError } from "../whop/webhook.ts";
@@ -21,7 +21,7 @@ import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
 import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, searchRestaurantsNear, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
 import Anthropic from "@anthropic-ai/sdk";
-import { askConcierge, cleanHistory } from "./concierge.ts";
+import { askConcierge, cleanHistory, HELP_TOPICS, type HelpTopic } from "./concierge.ts";
 import { CheckoutError, createSession, PREPAID_DEAL, readSession } from "./checkout.ts";
 import type { Span } from "./tracing.ts";
 
@@ -597,6 +597,9 @@ app.get("/api/checkout/:orderId", async (c) => {
 // ponytail: in-memory limiter per instance (Netlify runs up to 3); a shared store if abuse shows up.
 const asked = new Map<string, number[]>();
 const LIMIT_PER_HOUR = 20;
+// Every question costs model credit, and anyone can start a session, so each instance also caps the total.
+const TOTAL_PER_HOUR = 120;
+let askedTotal: number[] = [];
 
 app.post("/api/concierge", async (c) => {
   if (!process.env.ANTHROPIC_API_KEY) throw new ApiError(502, "The concierge isn't switched on yet.");
@@ -608,11 +611,14 @@ app.post("/api/concierge", async (c) => {
   const origin = /^https?:\/\/[\w.-]+(:\d+)?$/.test(body.origin ?? "") ? body.origin! : (process.env.URL ?? "https://bilt-campus.netlify.app");
 
   const studentId = await currentStudent(c);
-  const who = studentId ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
+  const who = studentId ?? clientIp() ?? "anon"; // socket IP from Netlify, not a header the client sets
   const now = Date.now();
+  askedTotal = askedTotal.filter((t) => now - t < 3_600_000);
+  if (askedTotal.length >= TOTAL_PER_HOUR) throw new ApiError(429, "The concierge is busy right now. Try again in a few minutes.");
   const recent = (asked.get(who) ?? []).filter((t) => now - t < 3_600_000);
   if (recent.length >= LIMIT_PER_HOUR) throw new ApiError(409, "That's a lot of questions. Try again in a bit.");
   asked.set(who, [...recent, now]);
+  askedTotal.push(now);
 
   const student = studentId
     ? await one<{ campus: Campus | null; bilt_member: boolean }>("SELECT campus, bilt_member FROM students WHERE id = $1", [studentId])
@@ -627,7 +633,6 @@ app.post("/api/concierge", async (c) => {
   const reporting = studentId
     ? await one("SELECT 1 FROM consents WHERE student_id = $1 AND type = 'rent_reporting' AND withdrawn_at IS NULL", [studentId])
     : undefined;
-  const inviteCode = studentId ? await inviteLinkFor(studentId) : null;
   const invites = studentId ? await inviteSummary(studentId) : undefined;
   const housing = studentId
     ? await q<{ property: string; accepted: boolean }>(
@@ -674,15 +679,35 @@ app.post("/api/concierge", async (c) => {
         offers: offers.data.rent_day.offers.offers.map((o) => `${o.benefit_title} (${o.featured_inline_description ?? o.benefit_description})`),
       },
       biltMember: student?.bilt_member,
-      inviteLink: inviteCode ? `${origin}/join?ref=${inviteCode}` : undefined,
       invitesJoined: invites?.joined,
       housingReferrals: housing,
       partnerDeals: (partnersJson as Partner[]).filter((p) => p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary} (${p.deal.terms})`),
-      restaurants: restaurants.data.merchants.slice(0, 6).map((m) => `${m.name} (${m.description ?? "restaurant"})`),
+      restaurants: restaurants.data.merchants.slice(0, 6).map((m) => `${m.name} (${m.description ?? "restaurant"}, id ${m.merchant_catalog_id})`),
       perks: offers.data.cardholder.offers.map((o) => `${o.benefit_title}: ${o.benefit_description}${o.default_link ? ` More: ${o.default_link}` : ""}`),
     },
     text,
-    createHash("sha256").update(who).digest("hex").slice(0, 16),
+    createHmac("sha256", sessionSecret).update(who).digest("hex").slice(0, 16), // keyed, so an IP can't be guessed back
+    {
+      signedIn: !!studentId,
+      biltMember: student?.bilt_member,
+      origin,
+      // Tools read through the app's own routes as this student, so they get the same session, checks and live/recorded rule.
+      api: async (path) => {
+        const res = await app.request(path, { headers: { cookie: c.req.header("cookie") ?? "", "x-live-token": c.req.header("x-live-token") ?? "" } });
+        const body = (await res.json()) as { error?: string };
+        if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
+        return body;
+      },
+      findRestaurants: async (query) =>
+        (await searchRestaurants(campus, query)).data.merchants.map((m) => ({
+          id: m.merchant_catalog_id,
+          name: m.name,
+          description: m.description,
+          neighborhood: m.address?.neighborhood,
+          distanceMiles: m.distance_miles,
+          offer: m.offers?.[0]?.text,
+        })),
+    },
     spans,
     history,
   ).catch((e: unknown) => {
@@ -692,8 +717,29 @@ app.post("/api/concierge", async (c) => {
     }
     throw e;
   });
-  const { answer } = await ask;
-  return c.json({ answer });
+  const { answer, cards } = await ask;
+  return c.json({ answer, cards });
+});
+
+// A student who needs a person picks chat, a callback in 5-10 minutes, or a call at a set time. In production this
+// opens a case in Bilt Member Services' queue with the concierge's summary; here it records the request (no free
+// text, no phone number: the call goes to the phone on the Bilt account) and returns a case reference.
+const HANDOFF_CHANNELS = ["chat", "callback", "scheduled"] as const;
+app.use("/api/concierge/handoff", requireStudent);
+app.post("/api/concierge/handoff", async (c) => {
+  const b = await readJson<{ channel?: string; topic?: string; at?: string }>(c);
+  const channel = HANDOFF_CHANNELS.find((ch) => ch === b.channel);
+  if (!channel) throw new ApiError(400, "Pick chat, a callback or a scheduled call.");
+  const topic: HelpTopic = HELP_TOPICS.find((t) => t === b.topic) ?? "other";
+  let at: string | undefined;
+  if (channel === "scheduled") {
+    const t = Date.parse(b.at ?? "");
+    if (!(t > Date.now() && t < Date.now() + 14 * 86_400_000)) throw new ApiError(400, "Pick a time in the next two weeks.");
+    at = new Date(t).toISOString();
+  }
+  const ref = `C-${randomBytes(3).toString("hex").toUpperCase()}`;
+  await audit(c.var.studentId, "student", "concierge.handoff", { channel, topic, at, ref });
+  return c.json({ ref, channel, at });
 });
 
 // ---------- referral and ratings ----------
