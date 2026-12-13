@@ -1,9 +1,9 @@
 // Home tab, laid out like Bilt's "My home | Find a home": "My rent" (rent reporting, credit, payments) and
 // "Rental Passport" (objective rent facts the student owns, shares per application and can dispute).
 import { router, useLocalSearchParams } from "expo-router";
-import { Check, Clock, Flag, House, KeyRound, Link2, Receipt, ShieldCheck, Trash2 } from "lucide-react-native";
+import { Check, Clock, ExternalLink, Flag, House, KeyRound, Link2, Receipt, ShieldCheck, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Platform, Share, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, Share, StyleSheet, Text, View } from "react-native";
 import { Badge, Button, Card, ErrorNote, FeatureBox, Field, OutlinedCard, Row, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, TopBar } from "@/components/ui";
 import { ApiError, del, post, useApi } from "@/lib/api";
 import type { BiltHome, Me, Source } from "@/lib/types";
@@ -27,15 +27,15 @@ interface PassportData {
   source: Source;
 }
 
-type Tab = "rent" | "passport";
+type Tab = "rent" | "passport" | "find";
 
 export default function HomeTab() {
   const home = useApi<BiltHome>("/api/bilt/home");
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<Tab>(params.tab === "passport" ? "passport" : "rent");
+  const [tab, setTab] = useState<Tab>(params.tab === "passport" || params.tab === "find" ? params.tab : "rent");
   // Shortcuts (Explore tiles, the account sheet) open a segment through ?tab=; follow it on every visit.
   useEffect(() => {
-    if (params.tab === "passport" || params.tab === "rent") setTab(params.tab);
+    if (params.tab === "passport" || params.tab === "rent" || params.tab === "find") setTab(params.tab);
   }, [params.tab]);
   return (
     <Screen>
@@ -45,10 +45,11 @@ export default function HomeTab() {
         onChange={setTab}
         options={[
           { value: "rent", label: "My rent" },
-          { value: "passport", label: "Rental Passport" },
+          { value: "passport", label: "Passport" },
+          { value: "find", label: "Find a home" },
         ]}
       />
-      {tab === "rent" ? <MyRent onPassport={() => setTab("passport")} /> : <Passport />}
+      {tab === "rent" ? <MyRent onPassport={() => setTab("passport")} /> : tab === "passport" ? <Passport /> : <FindHome onTab={setTab} />}
     </Screen>
   );
 }
@@ -276,6 +277,29 @@ function Passport() {
         ) : null}
         {msg ? <Text style={type.dim}>{msg}</Text> : null}
       </View>
+    </View>
+  );
+}
+
+// Bilt's own rentals search (bilt.com > Home > Find a home > Rent). Bilt Campus has no listings of its own, so it sends
+// the student there and gets them ready to apply.
+const BILT_FIND_A_HOME = "https://www.bilt.com/find-a-home?type=rent";
+
+function FindHome({ onTab }: { onTab: (t: Tab) => void }) {
+  const me = useApi<Me>("/api/me");
+  const school = me.data?.student.school_name;
+  return (
+    <View style={{ gap: space.lg }}>
+      <View style={{ gap: space.sm }}>
+        <Text style={type.headline}>{school ? `Find a home near ${school}` : "Find a home near campus"}</Text>
+        <Text style={type.dim}>Search rentals on Bilt, talk to the properties there and sign your lease. Bilt offers points when you move in through it.</Text>
+      </View>
+      <Button label="Search rentals on Bilt" trailing={ExternalLink} onPress={() => void Linking.openURL(BILT_FIND_A_HOME)} />
+      <SectionHeader title="Before you apply" subtitle="What landlords ask a new student for" />
+      <OutlinedCard style={{ paddingVertical: 4 }}>
+        <Row first icon={ShieldCheck} title="Share your Rental Passport" detail="Your verified ID and rent history in one link" onPress={() => onTab("passport")} />
+        <Row icon={KeyRound} title="Report your rent" detail="On-time rent builds the credit landlords check" onPress={() => onTab("rent")} />
+      </OutlinedCard>
     </View>
   );
 }
