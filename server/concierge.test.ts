@@ -161,7 +161,7 @@ test("the tool loop: one tool round, then the answer, a card, and one trace with
   const traces: any[] = [];
   const replies = [
     { content: [{ type: "tool_use", id: "toolu_1", name: "get_invite_link", input: {} }], stop_reason: "tool_use" },
-    { content: [{ type: "text", text: "Your invite link is in the card below." }], stop_reason: "end_turn" },
+    { content: [{ type: "text", text: "Your invite link is in the card below. You have 3,870 points." }], stop_reason: "end_turn" },
   ];
   const server = createServer((req, res) => {
     let raw = "";
@@ -185,7 +185,7 @@ test("the tool loop: one tool round, then the answer, a card, and one trace with
   Object.assign(process.env, env);
   try {
     const out = await askConcierge(facts, "I'm a@b.edu, send my invite link", "0123456789abcdef", deps());
-    assert.equal(out.answer, "Your invite link is in the card below.");
+    assert.equal(out.answer, "Your invite link is in the card below. You have 3,870 points.");
     assert.deepEqual(out.cards, [{ kind: "link", label: "Your invite link", url: "https://bilt-campus.netlify.app/join?ref=BC-1A2B3C4D" }]);
     assert.equal(requests.length, 2);
     assert.equal(requests[0].model, "claude-sonnet-5-5");
@@ -197,8 +197,8 @@ test("the tool loop: one tool round, then the answer, a card, and one trace with
     while (!traces.length && Date.now() < deadline) await new Promise((r) => setTimeout(r, 10));
     assert.equal(traces.length, 1);
     const payload = JSON.stringify(traces[0]);
-    for (const leaked of ["a@b.edu", "Bilt points:", "Credit score:", "Bilt Cash:", "BC-1A2B3C4D"]) assert.ok(!payload.includes(leaked), leaked);
-    for (const expected of ["[email]", "tool.get_invite_link", "concierge.facts", "creditScore"]) assert.ok(payload.includes(expected), expected);
+    for (const leaked of ["a@b.edu", "Bilt points:", "Credit score:", "Bilt Cash:", "BC-1A2B3C4D", "3,870"]) assert.ok(!payload.includes(leaked), leaked);
+    for (const expected of ["[email]", "tool.get_invite_link", "concierge.facts", "creditScore", "You have #,### points."]) assert.ok(payload.includes(expected), expected);
   } finally {
     server.close();
     for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);

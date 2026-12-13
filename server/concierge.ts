@@ -442,7 +442,8 @@ export async function askConcierge(
     throw e;
   } finally {
     const end = Date.now();
-    const output = answer ? redact(answer) : "error: the model call failed";
+    // Langfuse's copy of the answer has every digit masked: an answer can restate the student's points, score or limit.
+    const output = answer ? redact(answer).replace(/\d/g, "#") : "error: the model call failed";
     void sendTrace({
       name: "concierge",
       start,
