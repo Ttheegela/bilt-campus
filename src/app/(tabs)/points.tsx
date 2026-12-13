@@ -1,12 +1,13 @@
 // Points tab, laid out like Bilt's "Points | Credits | Status": points balance and perks, the move-out referral
 // (paid by Bilt in points), and the yes/no property-manager rating.
 import { router, useLocalSearchParams } from "expo-router";
-import { CalendarDays, Gift, Globe, KeyRound, ShoppingBasket, Smartphone, Sparkles, Star, TicketPercent, UserPlus, Users } from "lucide-react-native";
+import { CalendarDays, Globe, KeyRound, ShoppingBasket, Smartphone, Sparkles, Star, TicketPercent, UserPlus } from "lucide-react-native";
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { Badge, BenefitCard, Button, Card, Carousel, Field, OutlinedCard, Row, RowCard, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, type LucideIcon } from "@/components/ui";
+import { Badge, BenefitCard, Button, Card, Carousel, Field, OutlinedCard, RowCard, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, type LucideIcon } from "@/components/ui";
+import { HousingReferralCard } from "@/components/HousingReferralCard";
 import { InviteCard } from "@/components/InviteCard";
-import { ApiError, invalidate, post, useApi } from "@/lib/api";
+import { ApiError, post, useApi } from "@/lib/api";
 import { photos } from "@/lib/photos";
 import type { BiltHome, Deals, Me } from "@/lib/types";
 import { colors, space, type } from "@/lib/theme";
@@ -70,7 +71,7 @@ function PointsHome({ go }: { go: (t: Tab) => void }) {
 
       <SectionHeader title="More ways to earn and redeem points" />
       <View style={{ gap: 10 }}>
-        <RowCard icon={UserPlus} title="Refer a friend to your building" detail="You both earn points when they sign" onPress={() => go("refer")} />
+        <RowCard icon={UserPlus} title="Refer friends" detail="Invite friends, or pass your place to a Bilt member" onPress={() => go("refer")} />
         <RowCard icon={TicketPercent} title="Campus partner deals" detail="2x or 3x points near campus" onPress={() => router.push("/deals")} />
         <RowCard icon={KeyRound} title="Report your rent" detail="Turn on-time rent into credit" onPress={() => router.push("/home")} />
         <RowCard icon={Star} title="Rate your property manager" detail="Two yes/no questions" onPress={() => go("rate")} />
@@ -82,55 +83,11 @@ function PointsHome({ go }: { go: (t: Tab) => void }) {
 
 function Refer() {
   const me = useApi<Me>("/api/me");
-  const refs = useApi<{ referrals: { code: string; property: string; status: string }[]; biltCardReferrals: { fulfilledCount: number } }>(me.data ? "/api/referrals" : null);
-  const [property, setProperty] = useState("");
-  const [msg, setMsg] = useState<string>();
-
   if (!me.loading && !me.data) return <JoinFirst what="refer friends" />;
   return (
-    <View>
-      <OutlinedCard style={{ gap: space.lg }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-          <Gift size={20} color={colors.text} strokeWidth={1.8} />
-          <Text style={type.cardTitle}>Moving out? Refer a friend</Text>
-        </View>
-        <Text style={type.body}>Send a friend to your property manager. When they sign, you both earn Bilt points, paid by Bilt, never by your landlord.</Text>
-        <Field value={property} onChangeText={setProperty} placeholder="Your building" maxLength={80} />
-        <Button
-          label="Get my referral code"
-          disabled={!property.trim()}
-          onPress={async () => {
-            setMsg(undefined);
-            try {
-              await post("/api/referrals", { property });
-              setProperty("");
-              invalidate("/api/referrals");
-              await refs.reload();
-            } catch (e) {
-              setMsg(e instanceof ApiError ? e.message : "Couldn't reach Bilt Campus.");
-            }
-          }}
-        />
-        {msg ? <Text style={[type.small, { color: colors.red }]}>{msg}</Text> : null}
-      </OutlinedCard>
-
-      {(refs.data?.referrals ?? []).length ? (
-        <>
-          <SectionHeader title="Your codes" />
-          <Card style={{ paddingVertical: 4 }}>
-            {refs.data!.referrals.map((r, i) => (
-              <Row key={r.code} first={i === 0} icon={Gift} title={r.code} detail={r.property} right={<Badge label={r.status === "sent" ? "Sent" : r.status} tone="dim" />} />
-            ))}
-          </Card>
-        </>
-      ) : null}
-
-      <InviteCard style={{ marginTop: space.xxl }} />
-      {refs.data ? (
-        <Text style={[type.small, { marginTop: space.lg }]}>
-          <Users size={13} color={colors.textDim} /> Bilt card referrals that earned points (from Bilt): {refs.data.biltCardReferrals.fulfilledCount}
-        </Text>
-      ) : null}
+    <View style={{ gap: space.xxl }}>
+      <InviteCard />
+      {me.data ? <HousingReferralCard me={me.data} onMemberChange={me.reload} /> : null}
     </View>
   );
 }

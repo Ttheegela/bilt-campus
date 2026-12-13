@@ -56,7 +56,7 @@ const DEPOSITS = [20000, 50000, 100000, 200000];
 const usd = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
 
 export default function Onboarding() {
-  // Code from a classmate's invite link (/join?ref=...), recorded by the server when the account is created.
+  // Code from a friend's invite link (/join?ref=...), recorded by the server when the account is created.
   const { ref } = useLocalSearchParams<{ ref?: string }>();
   const me = useApi<Me>("/api/me");
   const [step, setStep] = useState<Step>("intro");
@@ -66,6 +66,8 @@ export default function Onboarding() {
 
   const [name, setName] = useState("");
   const [campus, setCampus] = useState<Campus>("nyu");
+  const [isStudent, setIsStudent] = useState(true);
+  const [biltMember, setBiltMember] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [status, setStatus] = useState<Status>();
   const [sets, setSets] = useState<SampleSet[]>();
@@ -83,7 +85,8 @@ export default function Onboarding() {
     if (!m || step !== "intro") return;
     if (m.card?.status === "approved") return;
     setName(m.student.display_name);
-    setCampus(m.student.campus);
+    if (m.student.campus) setCampus(m.student.campus);
+    setIsStudent(m.student.is_student);
     if (!m.student.status) setStep("status");
     else if (!m.identityChecks.some((k) => k.result === "verified")) {
       setStatus(m.student.status);
@@ -106,7 +109,14 @@ export default function Onboarding() {
 
   const start = () =>
     run(async () => {
-      const res = await post<{ invite: string | null }>("/api/onboarding/start", { displayName: name, campus, acceptPrivacyNotice: privacy, ref });
+      const res = await post<{ invite: string | null }>("/api/onboarding/start", {
+        displayName: name,
+        student: isStudent,
+        campus: isStudent ? campus : undefined,
+        biltMember,
+        acceptPrivacyNotice: privacy,
+        ref,
+      });
       setInvited(res.invite === "joined");
       invalidate("/api/me");
       setStep("status");
@@ -216,11 +226,20 @@ export default function Onboarding() {
           <Title title="What's your first name?" subtitle="This is how Bilt Campus greets you." />
           <Field value={name} onChangeText={setName} placeholder="First name" autoComplete="given-name" autoFocus maxLength={40} />
           <View style={{ gap: space.md }}>
-            <Text style={type.small}>Your campus</Text>
             <View style={{ flexDirection: "row", gap: space.sm }}>
-              <SoftPill label="NYU" icon={MapPin} active={campus === "nyu"} onPress={() => setCampus("nyu")} />
-              <SoftPill label="Rutgers New Brunswick" icon={MapPin} active={campus === "rutgers-nb"} onPress={() => setCampus("rutgers-nb")} />
+              <SoftPill label="I'm a student" icon={GraduationCap} active={isStudent} onPress={() => setIsStudent(true)} />
+              <SoftPill label="Not a student" active={!isStudent} onPress={() => setIsStudent(false)} />
             </View>
+            {isStudent ? (
+              <>
+                <Text style={type.small}>Your campus</Text>
+                <View style={{ flexDirection: "row", gap: space.sm }}>
+                  <SoftPill label="NYU" icon={MapPin} active={campus === "nyu"} onPress={() => setCampus("nyu")} />
+                  <SoftPill label="Rutgers New Brunswick" icon={MapPin} active={campus === "rutgers-nb"} onPress={() => setCampus("rutgers-nb")} />
+                </View>
+              </>
+            ) : null}
+            <Checkbox checked={biltMember} onToggle={() => setBiltMember(!biltMember)} label="I already have a Bilt account" />
           </View>
           <OutlinedCard style={{ gap: space.md }}>
             <Text style={type.cardTitle}>Privacy notice</Text>
@@ -230,7 +249,7 @@ export default function Onboarding() {
             </Text>
             <Checkbox checked={privacy} onToggle={() => setPrivacy(!privacy)} label="I've read the privacy notice" />
           </OutlinedCard>
-          {ref ? <Badge label="Joining with a classmate's invite" /> : null}
+          {ref ? <Badge label="Joining with a friend's invite" /> : null}
         </View>
       )}
 
@@ -398,7 +417,7 @@ function Intro({ onStart, onClose, invitedBy }: { onStart: () => void; onClose: 
       </View>
       <View style={{ flex: 1, paddingHorizontal: space.xl, gap: space.xl, marginTop: -40 }}>
         <View style={{ gap: 8 }}>
-          {invitedBy ? <Badge label="A classmate invited you" /> : null}
+          {invitedBy ? <Badge label="A friend invited you" /> : null}
           <Text style={[type.display, { fontSize: 34, lineHeight: 40 }]}>Bilt for students</Text>
           <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>Built for students, including international students.</Text>
         </View>
@@ -452,7 +471,7 @@ function Result({ decision, invited, onFix, onDone }: { decision: CardDecision; 
             <View style={{ gap: 10 }}>
               <Row first icon={KeyRound} title="Report your rent" detail="Turn on-time rent into credit history" onPress={() => router.replace("/home")} />
               <Row icon={TicketPercent} title="Find deals near campus" detail="2x or 3x points at partners" onPress={() => router.replace("/deals")} />
-              <Row icon={Users} title="Invite classmates" detail={invited ? "You joined with a classmate's link" : "Share your link"} onPress={() => router.replace("/points")} />
+              <Row icon={Users} title="Invite friends" detail={invited ? "You joined with a friend's link" : "Share your link"} onPress={() => router.replace({ pathname: "/points", params: { tab: "refer" } })} />
             </View>
           </View>
         ) : null}

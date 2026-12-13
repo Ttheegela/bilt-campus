@@ -20,6 +20,11 @@
 
 # Single-page app: client routes load index.html. /api/* goes to Netlify Server.
 [[redirects]]
+  from = "/housing"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
   from = "/join"
   to = "/index.html"
   status = 200
