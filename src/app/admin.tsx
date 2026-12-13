@@ -109,10 +109,10 @@ export default function Admin() {
     setBusy(true);
     try {
       const r = await post<{ students: number }>("/api/admin/demo-data", {}, 30_000);
-      setNote(`Loaded ${r.students} demo students.`);
+      setNote(`Loaded ${r.students} preset accounts.`);
       await o.reload();
     } catch (e) {
-      setNote(e instanceof Error ? e.message : "Couldn't load demo data.");
+      setNote(e instanceof Error ? e.message : "Couldn't load preset accounts.");
     } finally {
       setBusy(false);
     }
@@ -141,7 +141,7 @@ export default function Admin() {
           <Text style={type.small}>Updated {new Date(d.generatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</Text>
         </View>
         <Button size="sm" variant="secondary" label="Refresh" onPress={() => o.reload()} />
-        <Button size="sm" variant="secondary" label="Load demo data" loading={busy} onPress={loadDemo} />
+        <Button size="sm" variant="secondary" label="Load preset accounts" loading={busy} onPress={loadDemo} />
         <Button size="sm" variant="ghost" label="Sign out" onPress={() => void post("/api/auth/signout", {}).then(() => router.replace("/"))} />
       </View>
       {note ? <Text style={type.small}>{note}</Text> : null}
@@ -182,8 +182,8 @@ export default function Admin() {
         </View>
       </View>
 
-      <Section title="Spending by school and category" note="Sample data">
-        <Text style={type.small}>Average monthly spend per active student, Oct to Dec 2026. Bold is each school's top category. In production this comes from Bilt card transactions.</Text>
+      <Section title="Spending by school and category" note="Illustrative">
+        <Text style={type.small}>Average monthly spend per active student, Oct to Dec 2026. Bold is each school's top category. Live figures come from Bilt card transactions.</Text>
         <Table
           head={["School", ...categories]}
           widths={[200, ...categories.map(() => 110)]}
@@ -213,7 +213,7 @@ export default function Admin() {
           rows={d.accounts.map((a) => [
             <View key="n" style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
               <Text style={[type.body, { fontSize: 14 }]}>{a.name}</Text>
-              {a.demo ? <Badge label="demo" tone="dim" /> : null}
+              {a.demo ? <Badge label="preset" tone="dim" /> : null}
             </View>,
             a.school ?? "–",
             day(a.joined_at),
@@ -243,8 +243,8 @@ export default function Admin() {
           </Section>
         </View>
         <View style={{ flexGrow: 1, flexBasis: 420 }}>
-          <Section title="Bilt card spend" note={d.biltCard.source === "live" ? "Live demo account" : "Recorded demo account"}>
-            <Text style={type.small}>Every student shares one demo Bilt account in this prototype, so this is that account's card.</Text>
+          <Section title="Bilt card spend" note="Shared Bilt account">
+            <Text style={type.small}>All students here share one connected Bilt account, so this is that account's card.</Text>
             <Text style={type.body}>Balance {d.biltCard.balance} · available {d.biltCard.availableCredit} of {d.biltCard.creditLimit}</Text>
             <Text style={type.small}>Payment due {d.biltCard.paymentDueDate}</Text>
           </Section>

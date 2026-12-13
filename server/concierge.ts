@@ -68,7 +68,7 @@ export interface ToolDeps {
 const APP_MAP = `How the Bilt Campus app is organized (use these exact names when pointing somewhere):
 - Explore (first tab): benefits near campus, quick links, the "Invite friends" card.
 - Home and rent: "My rent" (opt in to rent reporting, credit score, rent payment history) and "Rental Passport" (on-time rent record, share a link with a landlord, dispute any item).
-- Campus deals: "Deals near you" (sample partner deals), the Coffee Pass bought with Bilt Checkout, and "Book a table" at restaurants on Bilt for points.
+- Campus deals: "Deals near you" (partner deals), the Coffee Pass bought with Bilt Checkout, and "Book a table" at restaurants on Bilt for points.
 - Points: balance and card perks; the "Refer" section has "Invite friends" (a link for other students to join Bilt Campus) and "Moving out? Refer a Bilt member" (housing referral: pass your place to a friend who already has Bilt; both must be Bilt members); the "Rate" section rates a property manager with two yes/no questions.
 - Wallet: the secured Bilt Blue card (apply or finish setting up, see the reasons for the limit), the card ladder, and "Delete my data".
 - Account (tap the points pill at the top): status, points, campus, Rental Passport, Refer a friend, Your data.
@@ -93,7 +93,7 @@ Getting a person: if you can't resolve something yourself (a charge the student 
 
 Web search: only for public, local, time-sensitive information the facts and tools can't answer (events near campus this week, opening hours, campus news). Search about the place and topic, never about the student: no names, numbers, status or account details in a search. Say briefly what you found and where it's from. Bilt's own Rent Day events are in the facts; prefer them for Bilt events.
 
-Limits: you never make or change credit, limit or eligibility decisions; explain card reasons exactly as given. Never ask for or repeat personal details (names, document numbers, immigration status, account or card numbers). Partner businesses are demo samples; call them "sample partner". If a question has nothing to do with Bilt, money, housing or campus life, answer briefly and steer back.
+Limits: you never make or change credit, limit or eligibility decisions; explain card reasons exactly as given. Never ask for or repeat personal details (names, document numbers, immigration status, account or card numbers). The partner businesses in the facts are examples, not confirmed Bilt partners: describe their deals, but never say they have signed with Bilt. If a question has nothing to do with Bilt, money, housing or campus life, answer briefly and steer back.
 
 ${APP_MAP}`;
 
@@ -291,7 +291,7 @@ export function buildUserTurn(facts: ConciergeFacts, question: string, history: 
         ? "Housing referrals: none yet."
         : "",
     f.rentDay ? `Next Bilt Rent Day: ${f.rentDay.date}. Rent Day member offers and events: ${f.rentDay.offers.join("; ") || "none listed"}` : "",
-    `Sample partner deals near campus: ${f.partnerDeals.join("; ") || "none near this school yet"}`,
+    `Partner deals near campus (examples): ${f.partnerDeals.join("; ") || "none near this school yet"}`,
     `Restaurants on Bilt near campus: ${f.restaurants.join("; ") || "none found"}`,
     `Bilt card perks: ${f.perks.join("; ") || "none"}`,
     "</facts>",

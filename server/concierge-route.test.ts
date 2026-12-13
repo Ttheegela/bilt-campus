@@ -74,7 +74,7 @@ test("a student at a school outside the sample areas gets that school, not NYU",
   for (const nyu of ["NYU", "Washington Square", "New York", ...partners.filter((p) => p.campus === "nyu").map((p) => p.name), ...nyuRestaurants.merchants.map((m) => m.name)]) {
     assert.ok(!prompt.includes(nyu), `prompt mentions ${nyu}`);
   }
-  assert.match(prompt, /Sample partner deals near campus: none near this school yet/);
+  assert.match(prompt, /Partner deals near campus \(examples\): none near this school yet/);
   assert.equal(webSearch.user_location, undefined, "no New York search location");
 });
 

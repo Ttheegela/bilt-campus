@@ -244,7 +244,7 @@ function HumanCard({ card, onDone }: { card: Extract<Card, { kind: "human_help" 
         <Text style={type.small}>What the specialist will see: {card.summary}</Text>
       </View>
       {done ? (
-        <Text style={type.small}>Requested. Prototype: in the Bilt app this opens a Member Services case; no call is placed here.</Text>
+        <Text style={type.small}>Requested. In the Bilt app this opens a Member Services case; no call is placed from this site.</Text>
       ) : picking ? (
         <View style={{ gap: space.sm }}>
           {callSlots().map((d) => option(CalendarClock, slotLabel(d), () => void choose("scheduled", d)))}

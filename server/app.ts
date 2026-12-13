@@ -841,7 +841,7 @@ const DEMO_PHONE = /^\+1[2-9]\d{2}55501\d{2}$/;
 const demoPhone = (raw: unknown) => {
   const phone = normalizePhone(raw);
   if (!phone) throw new ApiError(400, "Enter a U.S. mobile number.");
-  if (!DEMO_PHONE.test(phone)) throw new ApiError(400, "In this prototype, use a demo number from 555-0100 to 555-0199, or sign in with email.");
+  if (!DEMO_PHONE.test(phone)) throw new ApiError(400, "Phone sign-in takes numbers from 555-0100 to 555-0199 for now. Sign in with email instead.");
   return phone;
 };
 app.post("/api/auth/phone/start", async (c) => {
