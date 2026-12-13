@@ -1,4 +1,5 @@
-// "Invite classmates": the student's share link and how many classmates joined through it (never who).
+// "Invite friends": the share link for anyone, student or not, and how many joined through it (never who).
+// The other referral system, housing referrals between Bilt members, is HousingReferralCard on the Rent tab.
 // Phones open the share sheet; the web uses the browser's share menu, or copies the link.
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
@@ -21,6 +22,8 @@ const message = (url: string) => `I'm using Bilt Campus to build credit from ren
 
 export function InviteCard({ style }: { style?: object }) {
   const invite = useApi<Invite>("/api/invites");
+  // Bilt's own card referral program, read live from Bilt (Bilt Member MCP).
+  const bilt = useApi<{ biltCardReferrals: { fulfilledCount: number } }>("/api/referrals");
   const [note, setNote] = useState<string>();
 
   async function share(url: string) {
@@ -35,7 +38,7 @@ export function InviteCard({ style }: { style?: object }) {
         return;
       }
       await navigator.clipboard.writeText(url);
-      setNote("Link copied. Paste it in your class group chat.");
+      setNote("Link copied. Paste it in a group chat or message.");
     } catch (e) {
       // Closing the share menu is not an error.
       if (e instanceof Error && e.name === "AbortError") return;
@@ -55,10 +58,10 @@ export function InviteCard({ style }: { style?: object }) {
           <Ionicons name="people" size={22} color={colors.bg} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={type.heading}>Invite classmates</Text>
+          <Text style={type.heading}>Invite friends</Text>
           {d ? (
             <Text style={type.dim}>
-              {joined === 0 ? "Share your link with friends on campus." : `${joined} classmate${joined === 1 ? "" : "s"} joined with your link.`}
+              {joined === 0 ? "Students or not, share your link with anyone new to Bilt." : `${joined} friend${joined === 1 ? "" : "s"} joined with your link.`}
             </Text>
           ) : (
             <Skeleton width="70%" />
@@ -72,6 +75,9 @@ export function InviteCard({ style }: { style?: object }) {
       ) : null}
       <Button label="Share invite link" icon="share-outline" disabled={!d} onPress={() => d && share(url)} />
       {note ? <Text style={type.small}>{note}</Text> : null}
+      {bilt.data ? (
+        <Text style={type.small}>Bilt card referrals that earned points (from Bilt): {bilt.data.biltCardReferrals.fulfilledCount}</Text>
+      ) : null}
     </Card>
   );
 }

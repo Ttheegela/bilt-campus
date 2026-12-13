@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Switch, Text, View } from "react-native";
 import { Card, ErrorNote, Row, Screen, SectionHeader, Skeleton, SourceBadge } from "@/components/ui";
+import { HousingReferralCard } from "@/components/HousingReferralCard";
 import { post, useApi } from "@/lib/api";
 import type { BiltHome, Me, Source } from "@/lib/types";
 import { colors, space, type } from "@/lib/theme";
@@ -63,6 +64,13 @@ export default function Rent() {
         </Text>
         {me.data ? <Row icon="flag-outline" title="See each reported month, or say it's wrong" onPress={() => router.push("/passport")} /> : null}
       </Card>
+
+      {me.data ? (
+        <>
+          <SectionHeader title="Moving out? Refer a Bilt member" subtitle="Pass your place to a friend who's on Bilt. You both earn Bilt points; paid by Bilt, not your landlord." />
+          <HousingReferralCard me={me.data} onMemberChange={me.reload} />
+        </>
+      ) : null}
 
       <SectionHeader title="Rent payments" subtitle="Read from Bilt. Rent itself is paid in the Bilt app." right={<SourceBadge source={payments.data?.source} />} />
       <Card>

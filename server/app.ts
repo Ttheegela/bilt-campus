@@ -12,6 +12,7 @@ import { WhopWebhookError } from "../whop/webhook.ts";
 import { handleWhopWebhook } from "../whop/store.ts";
 import { deleteMyData } from "./retention.ts";
 import { inviteLinkFor, inviteSummary, redeemInvite } from "./invites.ts";
+import { acceptHousingReferral, housingReferralPreview, isBiltMember, setBiltMember } from "./referrals.ts";
 import { audit, one, q } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
 import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
@@ -201,19 +202,29 @@ app.post("/api/whop/webhook", async (c) => {
 
 // ---------- onboarding ----------
 app.post("/api/onboarding/start", async (c) => {
-  const body = await readJson<{ displayName?: string; campus?: string; acceptPrivacyNotice?: boolean; ref?: string }>(c);
+  const body = await readJson<{
+    displayName?: string;
+    campus?: string;
+    student?: boolean;
+    biltMember?: boolean;
+    acceptPrivacyNotice?: boolean;
+    ref?: string;
+  }>(c);
   const name = (body.displayName ?? "").trim();
   if (!name || name.length > 40) throw new ApiError(400, "Tell us your first name (up to 40 characters).");
-  if (!body.campus || !(body.campus in CAMPUSES)) throw new ApiError(400, "Pick your campus.");
+  // Anyone can join through an invite link; only students pick a campus (migration 0004).
+  const isStudent = body.student !== false;
+  if (isStudent && (!body.campus || !(body.campus in CAMPUSES))) throw new ApiError(400, "Pick your campus.");
+  const campus = isStudent ? body.campus! : null;
   if (body.acceptPrivacyNotice !== true) throw new ApiError(400, "Please read and accept the privacy notice.");
 
-  const row = await one<{ id: string }>("INSERT INTO students (display_name, campus) VALUES ($1, $2) RETURNING id", [
-    name,
-    body.campus,
-  ]);
+  const row = await one<{ id: string }>(
+    "INSERT INTO students (display_name, campus, is_student, bilt_member) VALUES ($1, $2, $3, $4) RETURNING id",
+    [name, campus, isStudent, body.biltMember === true],
+  );
   const id = row!.id;
   await q("INSERT INTO consents (student_id, type, version) VALUES ($1, 'privacy_notice', $2)", [id, CONSENT_VERSION]);
-  await audit(id, "student", "onboarding.start", { campus: body.campus });
+  await audit(id, "student", "onboarding.start", { campus, isStudent });
   // Signed up through a classmate's invite link (server/invites.ts). A bad code never blocks onboarding.
   const invite = body.ref ? await redeemInvite(id, body.ref) : null;
   await setSignedCookie(c, SESSION_COOKIE, id, sessionSecret, {
@@ -352,7 +363,7 @@ app.get("/api/card/status", async (c) => {
 app.use("/api/me", requireStudent);
 app.get("/api/me", async (c) => {
   const id = c.var.studentId;
-  const student = await one("SELECT display_name, campus, status, is_under_21, status_recheck_on, bilt_member, created_at FROM students WHERE id = $1", [id]);
+  const student = await one("SELECT display_name, campus, is_student, status, is_under_21, status_recheck_on, bilt_member, created_at FROM students WHERE id = $1", [id]);
   const checks = await q<{ doc_type: string; document_number_enc: string; result: string; verified_at: string; expires_on: string }>(
     "SELECT doc_type, document_number_enc, result, verified_at, expires_on FROM identity_checks WHERE student_id = $1 ORDER BY verified_at",
     [id],
@@ -598,9 +609,31 @@ app.get("/api/invites", async (c) => {
   return c.json({ code, path: `/join?ref=${code}`, joined, joinedAllTime });
 });
 
+// Housing referral (server/referrals.ts): a Bilt member moving out refers another existing Bilt member to rent their
+// place. Both sides must be Bilt members; one code, one person. The landing page preview is public.
+app.get("/api/referrals/preview/:code", async (c) => {
+  const preview = await housingReferralPreview(c.req.param("code"));
+  if (!preview) throw new ApiError(404, "This referral link isn't valid.");
+  return c.json(preview);
+});
 app.use("/api/referrals", requireStudent);
+app.use("/api/referrals/accept", requireStudent);
+app.post("/api/referrals/accept", async (c) => {
+  const { code } = await readJson<{ code?: string }>(c);
+  return c.json({ result: await acceptHousingReferral(c.var.studentId, code) });
+});
+app.use("/api/me/bilt-member", requireStudent);
+app.post("/api/me/bilt-member", async (c) => {
+  const { member } = await readJson<{ member?: boolean }>(c);
+  if (typeof member !== "boolean") throw new ApiError(400, "member must be true or false.");
+  await setBiltMember(c.var.studentId, member);
+  return c.json({ biltMember: member });
+});
 app.get("/api/referrals", async (c) => {
-  const mine = await q("SELECT code, property, status, points, created_at FROM referrals WHERE student_id = $1 ORDER BY created_at DESC", [c.var.studentId]);
+  const mine = await q(
+    "SELECT code, property, status, points, created_at, accepted_at FROM referrals WHERE student_id = $1 ORDER BY created_at DESC",
+    [c.var.studentId],
+  );
   const bilt = await readTool("get_referral_summary");
   return c.json({ referrals: mine, biltCardReferrals: bilt.data, source: bilt.source });
 });
@@ -609,6 +642,9 @@ app.post("/api/referrals", async (c) => {
   const { property } = await readJson<{ property?: string }>(c);
   const label = (property ?? "").trim();
   if (!label || label.length > 80) throw new ApiError(400, "Which building are you moving out of? (up to 80 characters)");
+  if (!(await isBiltMember(c.var.studentId))) {
+    throw new ApiError(409, "Housing referrals are between Bilt members. Add your Bilt account first.");
+  }
   const me = await one<{ display_name: string }>("SELECT display_name FROM students WHERE id = $1", [c.var.studentId]);
   const code = `${(me?.display_name ?? "BILT").replace(/[^A-Za-z]/g, "").slice(0, 6).toUpperCase() || "BILT"}-${randomBytes(3).toString("hex").toUpperCase()}`;
   const row = await one("INSERT INTO referrals (student_id, code, property) VALUES ($1, $2, $3) RETURNING code, property, status, points", [

@@ -127,7 +127,7 @@ test("Rental Passport: items from rent history, dispute, share without status, r
 
 test("referral codes and tenant-to-manager ratings", async () => {
   const api = client();
-  await api("/api/onboarding/start", { body: { displayName: "Leo", campus: "rutgers-nb", acceptPrivacyNotice: true } });
+  await api("/api/onboarding/start", { body: { displayName: "Leo", campus: "rutgers-nb", biltMember: true, acceptPrivacyNotice: true } });
   const r = await api("/api/referrals", { body: { property: "College Ave Apartments" } });
   assert.match(r.body.code, /^LEO-[0-9A-F]{6}$/);
   assert.equal((await api("/api/referrals")).body.referrals.length, 1);

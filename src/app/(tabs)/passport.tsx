@@ -1,11 +1,11 @@
 // Rental Passport: objective rent facts the student owns, shares per application and can dispute.
-// Plus Uber-style referral (move out, refer a friend) and a yes/no rating of the property manager.
+// Plus a yes/no rating of the property manager. Housing referrals moved to the Rent tab (HousingReferralCard).
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Platform, Share, Text, TextInput, View } from "react-native";
 import { Button, Card, Chip, ErrorNote, Row, Screen, SectionHeader, Skeleton, SourceBadge } from "@/components/ui";
-import { ApiError, del, invalidate, post, useApi } from "@/lib/api";
+import { ApiError, del, post, useApi } from "@/lib/api";
 import type { Me, Source } from "@/lib/types";
 import { colors, radius, space, type } from "@/lib/theme";
 
@@ -39,13 +39,9 @@ const shareUrl = (t: string) => `${Platform.OS === "web" ? window.location.origi
 export default function Passport() {
   const me = useApi<Me>("/api/me");
   const passport = useApi<PassportData>(me.data ? "/api/passport" : null);
-  const referrals = useApi<{ referrals: { code: string; property: string; status: string }[]; biltCardReferrals: { fulfilledCount: number; totalPointsEarned: number } }>(
-    me.data ? "/api/referrals" : null,
-  );
   const [recipient, setRecipient] = useState("");
   const [disputing, setDisputing] = useState<string>();
   const [note, setNote] = useState("");
-  const [property, setProperty] = useState("");
   const [pm, setPm] = useState("");
   const [repairs, setRepairs] = useState<boolean>();
   const [deposit, setDeposit] = useState<boolean>();
@@ -163,32 +159,6 @@ export default function Passport() {
             right={<Chip label="Revoke" onPress={() => act(async () => (await del(`/api/passport/shares/${s.id}`), passport.reload()), "Link revoked.")} />}
           />
         ))}
-      </Card>
-
-      <SectionHeader title="Moving out? Refer a friend" subtitle="You both earn Bilt points when they sign. Paid by Bilt, not your landlord." />
-      <Card style={{ gap: space.md }}>
-        <TextInput value={property} onChangeText={setProperty} placeholder="Your building" placeholderTextColor={colors.textFaint} style={inputStyle} maxLength={80} />
-        <Button
-          label="Get my referral code"
-          variant="secondary"
-          disabled={!property.trim()}
-          onPress={() =>
-            act(async () => {
-              await post("/api/referrals", { property });
-              setProperty("");
-              invalidate("/api/referrals");
-              await referrals.reload();
-            }, "Referral code ready.")
-          }
-        />
-        {(referrals.data?.referrals ?? []).map((r) => (
-          <Row key={r.code} icon="gift-outline" title={r.code} detail={`${r.property} · ${r.status}`} />
-        ))}
-        {referrals.data ? (
-          <Text style={type.small}>
-            Bilt card referrals that earned points (live from Bilt): {referrals.data.biltCardReferrals.fulfilledCount}
-          </Text>
-        ) : null}
       </Card>
 
       <SectionHeader title="Rate your property manager" subtitle="Two yes/no questions. No free text." />

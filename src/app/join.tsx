@@ -1,4 +1,4 @@
-// Landing page for a classmate's invite link: /join?ref=BC-XXXXXXXX. No inviter name is shown or looked up.
+// Landing page for a friend's invite link: /join?ref=BC-XXXXXXXX. No inviter name is shown or looked up.
 // The code rides along to onboarding, which records the join on the server.
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -11,7 +11,7 @@ import { colors, space, type } from "@/lib/theme";
 const POINTS = [
   { icon: "home-outline", text: "Rent you pay through Bilt builds your credit." },
   { icon: "card-outline", text: "A secured Bilt Blue card on day one. International students: passport and I-20, no SSN." },
-  { icon: "pricetag-outline", text: "Deals at businesses near campus." },
+  { icon: "pricetag-outline", text: "Students: deals at businesses near campus." },
 ] as const;
 
 export default function Join() {
@@ -22,8 +22,8 @@ export default function Join() {
   return (
     <Screen>
       <Text style={type.small}>Bilt Campus</Text>
-      <Text style={[type.hero, { marginTop: space.sm }]}>A classmate invited you</Text>
-      <Text style={[type.dim, { marginTop: 4 }]}>Join Bilt Campus to build credit from rent and save near campus.</Text>
+      <Text style={[type.hero, { marginTop: space.sm }]}>A friend invited you</Text>
+      <Text style={[type.dim, { marginTop: 4 }]}>Join Bilt Campus to build credit from rent. Students and non-students welcome.</Text>
 
       <Card style={{ marginTop: space.lg, gap: space.md }}>
         {POINTS.map((p) => (
