@@ -9,6 +9,7 @@ import { BenefitCard, Carousel, Chip, compactPoints, ErrorNote, Row, Screen, Sec
 import { InviteCard } from "@/components/InviteCard";
 import { CAMPUS_CENTER, CampusMap } from "@/components/CampusMap";
 import { distanceKm, requestLocation, useCurrentLocation } from "@/lib/location";
+import { useBookATable } from "@/lib/restaurants";
 import { imageUrl, useApi } from "@/lib/api";
 import { photos } from "@/lib/photos";
 import type { BiltHome, Deals, Me } from "@/lib/types";
@@ -36,6 +37,7 @@ export default function Explore() {
   const showingYou = !!here;
   const locationBlocked = askedAgain && (loc.status === "denied" || loc.status === "unavailable");
   const deals = useApi<Deals>(`/api/deals?campus=${campus}`);
+  const tables = useBookATable(campus, here, deals.data?.restaurants);
   const signedUp = !!me.data;
   const card = me.data?.card;
   const rentMonths = home.data?.onTimeRentMonths;
@@ -159,11 +161,11 @@ export default function Explore() {
           </Carousel>
         )}
 
-        <SectionHeader title={`Book a table near ${CAMPUS[campus].label}`} subtitle="Restaurants on Bilt. Availability is live." />
+        <SectionHeader title={`Book a table near ${tables.nearYou ? "you" : CAMPUS[campus].label}`} subtitle="Restaurants on Bilt. Availability is live." />
         <Card style={{ paddingVertical: 4 }}>
-          {!deals.data
+          {!tables.restaurants
             ? [0, 1, 2].map((i) => <Skeleton key={i} height={44} style={{ marginVertical: 10 }} />)
-            : deals.data.restaurants.slice(0, 4).map((r, i) => {
+            : tables.restaurants.slice(0, 4).map((r, i) => {
                 const pts = r.offers?.[0]?.total_value ?? r.offers?.[0]?.value;
                 return (
                   <Row
