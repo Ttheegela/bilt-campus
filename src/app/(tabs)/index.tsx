@@ -21,6 +21,7 @@ export default function Explore() {
   const insets = useSafeAreaInsets();
   const me = useApi<Me>("/api/me");
   const home = useApi<BiltHome>(me.data ? "/api/bilt/home" : null);
+  const auth = useApi<{ account: { login: string } | null }>(me.data ? "/api/auth/me" : null);
   // The map follows the student's current location when they allow it, otherwise their campus. Deals use the
   // campus they're near (within 15 km), else their own campus; the Campus deals tab can switch campuses.
   const loc = useCurrentLocation();
@@ -50,6 +51,7 @@ export default function Explore() {
     { title: "Verify your documents", detail: "Passport and I-20, or a U.S. ID", done: !!me.data?.identityChecks.some((k) => k.result === "verified"), go: () => router.push("/onboarding") },
     { title: "Open your secured card", detail: "Choose a deposit", done: card?.status === "approved", go: () => router.push("/onboarding") },
     { title: "Turn on rent reporting", detail: "On-time rent builds your credit", done: reporting, go: () => router.push("/home") },
+    { title: "Save your login", detail: "Sign in on another device with your phone or email", done: !!auth.data?.account, go: () => router.push("/signin") },
     { title: "Share your Rental Passport", detail: "When you apply for a place", done: false, go: () => router.push({ pathname: "/home", params: { tab: "passport" } }) },
   ];
 
@@ -105,7 +107,7 @@ export default function Explore() {
           }
           subtitle={signedUp ? `Curated for you, ${me.data!.student.display_name}` : "Curated by your concierge"}
         />
-        {signedUp && !steps.slice(0, 3).every((x) => x.done) ? (
+        {signedUp && !steps.slice(0, 4).every((x) => x.done) ? (
           <OutlinedCard style={{ gap: 4, marginBottom: space.xl, paddingVertical: space.md }}>
             <Text style={[type.cardTitle, { marginBottom: 4, marginTop: 4 }]}>Start here</Text>
             {steps.map((st, i) => (
@@ -136,6 +138,7 @@ export default function Explore() {
               </View>
             ))}
             <Button size="sm" label="Get started" onPress={() => router.push("/onboarding")} />
+            <Button size="sm" variant="secondary" label="Already joined? Sign in" onPress={() => router.push("/signin")} />
           </OutlinedCard>
         ) : null}
         <Carousel>
