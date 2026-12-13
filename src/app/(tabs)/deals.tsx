@@ -1,13 +1,13 @@
 // Campus deals, laid out like Bilt's travel tab: points chip, a hero photo card (the prepaid deal sold through
-// Bilt Checkout), campus filter pills, partner cards and restaurants with live tables.
+// Bilt Checkout), partner cards and restaurants with live tables, following the student's location.
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
 import { router, useLocalSearchParams } from "expo-router";
-import { CircleCheck, Coffee, Lock, MapPin, Navigation, Utensils } from "lucide-react-native";
+import { CircleCheck, Coffee, Lock, Utensils } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
-import { Badge, BenefitCard, Button, Card, Carousel, ErrorNote, Row, Screen, SectionHeader, Skeleton, SoftPill, SourceBadge, TopBar } from "@/components/ui";
+import { Badge, BenefitCard, Button, Card, Carousel, ErrorNote, Row, Screen, SectionHeader, Skeleton, SourceBadge, TopBar } from "@/components/ui";
 import { ApiError, get, imageUrl, post, useApi } from "@/lib/api";
 import { CAMPUS_CENTER } from "@/components/CampusMap";
 import { distanceKm, useCurrentLocation } from "@/lib/location";
@@ -26,17 +26,19 @@ interface PrepaidDeal {
 export default function Deals() {
   const me = useApi<Me>("/api/me");
   const home = useApi<BiltHome>("/api/bilt/home");
-  // "Near you" (when location is allowed) or a campus. Partner deals are per campus; restaurants follow "Near you".
+  // No campus picker: deals follow the student's location (the campus within 15 km), else their own campus, like
+  // Explore. Restaurants come from near the student's location when live Bilt data is on.
   const loc = useCurrentLocation();
   const here = loc.status === "granted" ? loc.coords : undefined;
-  const [pick, setPick] = useState<Campus | "you">();
-  const nearYouPicked = (pick ?? (here ? "you" : undefined)) === "you" && !!here;
   const nearestCampus = here
-    ? (Object.keys(CAMPUS_CENTER) as Campus[]).sort((a, b) => distanceKm(here, CAMPUS_CENTER[a]) - distanceKm(here, CAMPUS_CENTER[b]))[0]
+    ? (Object.keys(CAMPUS_CENTER) as Campus[])
+        .map((k) => ({ k, km: distanceKm(here, CAMPUS_CENTER[k]) }))
+        .sort((a, b) => a.km - b.km)
+        .find((x) => x.km < 15)?.k
     : undefined;
-  const campus: Campus = pick && pick !== "you" ? pick : ((nearYouPicked ? nearestCampus : undefined) ?? me.data?.student.campus ?? "nyu");
+  const campus: Campus = nearestCampus ?? me.data?.student.campus ?? "nyu";
   const deals = useApi<DealsT>(`/api/deals?campus=${campus}`);
-  const tables = useBookATable(campus, nearYouPicked ? here : undefined, deals.data?.restaurants);
+  const tables = useBookATable(campus, here, deals.data?.restaurants);
   const prepaid = useApi<PrepaidDeal>("/api/checkout/deal");
   const { order } = useLocalSearchParams<{ order?: string }>();
   const [buying, setBuying] = useState(false);
@@ -98,12 +100,7 @@ export default function Deals() {
       <Text style={[type.small, { marginTop: space.sm }]}>Bilt Checkout staging: test cards only, no real money. We never see your card.</Text>
       {checkoutError ? <Text style={[type.small, { color: colors.red, marginTop: 4 }]}>{checkoutError}</Text> : null}
 
-      <SectionHeader title="Deals near campus" subtitle="Extra points when you pay with your Bilt card" />
-      <View style={{ flexDirection: "row", gap: space.sm, marginBottom: space.lg }}>
-        {here ? <SoftPill label="Near you" icon={Navigation} active={nearYouPicked} onPress={() => setPick("you")} /> : null}
-        <SoftPill label="NYU" icon={MapPin} active={!nearYouPicked && campus === "nyu"} onPress={() => setPick("nyu")} />
-        <SoftPill label="Rutgers" icon={MapPin} active={!nearYouPicked && campus === "rutgers-nb"} onPress={() => setPick("rutgers-nb")} />
-      </View>
+      <SectionHeader title="Deals near you" subtitle="Extra points when you pay with your Bilt card" />
       {deals.error ? (
         <ErrorNote message="Couldn't load deals." onRetry={deals.reload} />
       ) : (
@@ -118,7 +115,7 @@ export default function Deals() {
 
       <SectionHeader
         title="Book a table"
-        subtitle={nearYouPicked && !tables.nearYou ? "Restaurants near you need live Bilt data; showing your nearest campus." : "Earn points at local restaurants"}
+        subtitle="Earn points at local restaurants"
         action={<SourceBadge source={deals.data?.source} />}
       />
       <Card style={{ paddingVertical: 4 }}>
