@@ -109,7 +109,10 @@ export function seedId(student: number, kind: number, item = 0): string {
 /** Must equal CONSENT_VERSION in server/app.ts; a test checks this. */
 export const SEED_CONSENT_VERSION = "2026-12-12";
 
-const KIND = { student: 0, identity: 1, consent: 2, card: 3, passport: 4 } as const;
+const KIND = { student: 0, identity: 1, consent: 2, card: 3, passport: 4, invite: 5 } as const;
+
+/** Mei's invite link; Sam (also at NYU) joined through it, so "1 classmate joined" shows in the demo. */
+export const DEMO_INVITE = { owner: 1, code: "BC-5EED0001", joined: [3] } as const;
 
 export interface SeedResult {
   studentsAdded: number;
@@ -177,6 +180,18 @@ export async function seed(): Promise<SeedResult> {
           p.dispute?.status ?? null, p.dispute?.note ?? null],
       );
     }
+  }
+
+  const inviteId = seedId(DEMO_INVITE.owner, KIND.invite);
+  await q(
+    "INSERT INTO invite_links (id, student_id, code) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+    [inviteId, seedId(DEMO_INVITE.owner, KIND.student), DEMO_INVITE.code],
+  );
+  for (const n of DEMO_INVITE.joined) {
+    await q("INSERT INTO invite_signups (student_id, invite_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [
+      seedId(n, KIND.student),
+      inviteId,
+    ]);
   }
   if (studentsAdded > 0) await audit(null, "system", "seed.demo", { studentsAdded });
   return { studentsAdded };

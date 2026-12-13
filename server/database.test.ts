@@ -70,8 +70,8 @@ const count = async (table: string, where: string, params: unknown[]) =>
   Number((await one<{ n: string }>(`SELECT count(*) AS n FROM ${table} WHERE ${where}`, params))!.n);
 
 describe("migration 0002", () => {
-  test("both migrations apply, in order, on an empty database", () => {
-    assert.deepEqual(applied, ["0001_init", "0002_retention_and_disputes"]);
+  test("every migration applies, in order, on an empty database", () => {
+    assert.deepEqual(applied, ["0001_init", "0002_retention_and_disputes", "0003_invite_links"]);
   });
 
   test("consents and card decisions are detached, not deleted, with their student", async () => {
@@ -161,7 +161,7 @@ describe("deleteMyData", () => {
       deleted: true,
       keptCipRecord: true,
       kept: { identityChecks: 1, cardDecisions: 2, depositPledges: 1 },
-      removed: { consents: 2, passportItems: 1, passportShares: 1, ratings: 1, referrals: 1 },
+      removed: { consents: 2, passportItems: 1, passportShares: 1, ratings: 1, referrals: 1, inviteLinks: 0, inviteSignups: 0 },
     });
 
     assert.equal(await count("students", "id = $1", [id]), 0);
@@ -297,6 +297,11 @@ describe("seed", () => {
       [seedId(2, 0)],
     );
     assert.deepEqual(dispute, { dispute_status: "corrected", resolved: true });
+  });
+
+  test("Mei's invite link shows one classmate joined", async () => {
+    const { inviteSummary } = await import("./invites.ts");
+    assert.deepEqual(await inviteSummary(seedId(1, 0)), { code: "BC-5EED0001", joined: 1, joinedAllTime: 1 });
   });
 
   test("uses the same consent version as the app", async () => {
