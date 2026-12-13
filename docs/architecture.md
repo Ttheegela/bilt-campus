@@ -12,8 +12,8 @@ Draft 2, Sat Dec 12, 7:05 PM. Owner: Tarun. This is a hackathon prototype with n
 | Bilt data | Bilt Member MCP (`mcp.bilt.com`), OAuth client `hackathon-connector` | Real member data: points, rent history, credit score, card summary, offers, restaurant search and availability. |
 | Payments | Bilt Checkout (staging), guest mode | Card numbers never touch our code (PCI stays with Bilt). |
 | Partner billing | Whop "Campus Partner" plan + signed webhook (`whop/`, Praveer) | Businesses pay for placement; a webhook switches their deal on or off. |
-| LLM | Anthropic API, `claude-haiku-5-5` at low effort, concierge only, no tools | Fast answers on demand. The model phrases and suggests; code makes every credit, limit and eligibility decision. |
-| Tracing | Langfuse over OpenTelemetry (OTLP HTTP) | Concierge model calls, Bilt tool calls and latency, with personal data removed first. |
+| LLM | Anthropic API through Netlify AI Gateway, `claude-sonnet-5-5` at medium effort, concierge only, with read-only app tools and a capped web search | Gets tasks done for the student. The model reads and proposes; code makes every credit, limit and eligibility decision, and anything that changes data waits for the student's Confirm tap. |
+| Tracing | Langfuse over OpenTelemetry (OTLP HTTP) | One trace per concierge question, including failed ones: the redacted question and answer, latency, token counts, the names (not values) of the facts the model had, and a span per Bilt read and tool call. |
 
 ### Data flow
 
@@ -22,8 +22,8 @@ iPhone (Expo Go) ──HTTPS (Tailscale)──► laptop: Hono server ──► 
                                               │
 Browser ──HTTPS──► Netlify CDN ──► Netlify Server (Hono) ──► Netlify Database (Postgres)
                                               │                  └── recorded Bilt data (fixtures/, scrubbed)
-                                              ├──► Anthropic API (concierge, no personal data)
-                                              ├──► Langfuse (traces, no personal data)
+                                              ├──► Anthropic API (concierge: redacted question; account facts only for a signed-in student)
+                                              ├──► Langfuse (traces: redacted question and answer, no account values)
                                               ├──► Bilt Checkout (server-side credentials)
                                               └──◄ Whop webhook (signature checked on the raw body)
 ```
@@ -72,7 +72,7 @@ Consents and card decisions survive "delete my data" for their legal retention p
 | Encryption at rest | The database provider encrypts storage (section 7). On top, document number and issuing country are encrypted in the app with AES-256-GCM, a fresh IV per value and a versioned format for key rotation (`server/crypto.ts`). The key lives only in env. |
 | Least data | First name only; age as a yes/no; status, never nationality. |
 | Secrets | Only in `.env` (gitignored) and Netlify environment variables. Bilt Checkout and Anthropic keys are server-side only. |
-| No personal data to the LLM or Langfuse | The concierge (`server/concierge.ts`) sends the model only facts the code computed (card reasons, on-time rent count, campus deals, Bilt perks) and the student's question after `server/redact.ts` strips emails, phone, SSN, SEVIS, document, card and account numbers. Names in free text are not detected; the screen asks students not to type personal details. Traces carry the same redacted text and a hashed session id. 20 questions per session per hour. |
+| Least data to the LLM and Langfuse | The concierge (`server/concierge.ts`) sends the model facts the code computed and the student's question after `server/redact.ts` strips emails, phone, SSN, SEVIS, document, card and account numbers (earlier chat turns too). For a signed-in student the facts include their points, Bilt Cash, credit score, on-time rent months and card decision, and the card tool adds their Bilt card balance, available credit and limit; a visitor without a session gets none of these. The model never sees names, documents, immigration status, ids, or account and card numbers; invite, share and referral links go to the screen as cards, not through the model. Names in free text are not detected; the screen asks students not to type personal details and says questions are logged without them. Langfuse gets the redacted question and answer, token counts, latency, the names (not values) of the facts, and an HMAC of the session as its id. 20 questions per student or IP per hour and 120 per server instance per hour, then a 429. |
 | Live member data stays private | In live mode, real Bilt data goes only to the laptop itself or devices on the private Tailscale network (checked by socket IP from Netlify's request context). Anyone else on shared Wi-Fi gets the scrubbed recording. |
 | Delete my data | `DELETE /api/me` deletes the student and everything linked. If a card account was opened, the CIP record is detached and kept until `retain_until`; otherwise it is deleted too. |
 | Webhook integrity | Whop signatures (HMAC-SHA256, 5-minute window) checked on the raw body before parsing. |
@@ -97,7 +97,7 @@ Full rule-by-rule table: [`docs/compliance-framework.md`](compliance-framework.m
 
 ## 6. AI rule
 
-Code decides; the model explains. `server/card-engine.ts` computes limit and eligibility from fixed rules and returns the reasons. The concierge may restate those reasons and suggest deals, but it never sees identity data and cannot change a decision.
+Code decides; the model explains. `server/card-engine.ts` computes limit and eligibility from fixed rules and returns the reasons. The concierge may restate those reasons, suggest deals, and propose actions (a Rental Passport share link, a dispute, a housing referral) that happen only when the student taps Confirm; it never sees identity data, never calls a Bilt write tool, and cannot change a decision.
 
 ## 7. Vendors (checked Dec 12 on each vendor's own site)
 
@@ -106,7 +106,7 @@ Code decides; the model explains. `server/card-engine.ts` computes limit and eli
 | Netlify | hosting, Netlify Server, Netlify Database | Yes ([trust center](https://netlify.com/trust-center)) | Yes, plus ISO 27018 | AES-256 at rest, TLS 1.2+ ([security](https://www.netlify.com/security/)) | Netlify Database is not HIPAA-eligible by default ([billing and usage](https://docs.netlify.com/build/data-and-storage/netlify-database/billing-and-usage/)). |
 | Neon | the Postgres under Netlify Database, per [Netlify's product page](https://www.netlify.com/platform/database/) | Yes ([security](https://neon.com/security)) | Yes, 27001:2022 and 27701 | AES-256 at rest, TLS 1.2+ | Not verified that Neon's certifications cover Netlify Database as a product. |
 | Anthropic | concierge model | Yes ([trust center](https://trust.anthropic.com)) | Yes, 27001:2022 and ISO 42001 | AES-256-GCM at rest, TLS 1.2+ | API inputs and outputs are not used for training by default ([privacy](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training)); deleted within 30 days by default ([retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)). |
-| Langfuse Cloud (US) | traces | Yes ([SOC 2](https://langfuse.com/security/soc2)) | Yes ([ISO 27001](https://langfuse.com/security/iso27001)) | AES-256 at rest, TLS 1.2 ([encryption](https://langfuse.com/security/encryption)) | BAA covers only its separate HIPAA region. We send no personal data. |
+| Langfuse Cloud (US) | traces | Yes ([SOC 2](https://langfuse.com/security/soc2)) | Yes ([ISO 27001](https://langfuse.com/security/iso27001)) | AES-256 at rest, TLS 1.2 ([encryption](https://langfuse.com/security/encryption)) | BAA covers only its separate HIPAA region. We send the redacted question and answer, never account values. |
 | Bilt (MCP, Checkout) | member data, payments | Not checked | Not checked | | Bilt's own systems; we only call their APIs. |
 
 ## 8. What production would need
@@ -127,7 +127,7 @@ Code decides; the model explains. `server/card-engine.ts` computes limit and eli
 
 **Who decides the credit limit, the AI?** No. `server/card-engine.ts` does, from fixed rules, and returns the reasons ("$500 limit = your $500 deposit; 8 on-time rent payments so far"). The model can only explain them.
 
-**What does the LLM see?** The student's question, the reasons the code produced and public deal data, with names, emails, phone, document and card numbers removed first. Anthropic doesn't train on API data by default and deletes it within 30 days.
+**What does the LLM see?** The student's question, with emails, phone, document and card numbers removed first; public deal data; and, for a signed-in student, the reasons the code produced and their account facts (points, credit score, rent months, card balance and limit). Never names, documents, immigration status or account numbers. Anthropic doesn't train on API data by default and deletes it within 30 days.
 
 **What's real Bilt data?** Points, rent payment history, credit score, card summary, offers, restaurant search and live table availability, through the Bilt Member MCP. The public site plays a scrubbed recording; the laptop demo is live.
 

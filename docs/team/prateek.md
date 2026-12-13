@@ -32,7 +32,7 @@ We enter **Best UI/UX** ("most polished, intuitive experience", judged by Vert's
 |---|---|---|---|
 | 1 | Explore | Open the site | Real street map of the campus with chips (points, calendar, Near NYU), banner on top, skeletons then data, carousels scroll sideways, tab bar never covers content |
 | 2 | International student onboarding | Explore > Join Bilt as a student > Get started > tick the privacy notice > Continue > first name + search "nyu" and pick New York University > "Passport and I-20" > Check documents (sample preselected) > $500 deposit + own income > Review > tick pledge > Open my card | "Your card is ready" with "$500 limit = your $500 deposit" and reasons. School search finds schools by name, initials (MIT) or city; only NYU and Rutgers–New Brunswick can be picked, others say "Coming soon"; no "Not a student" or "I have a Bilt account" choices |
-| 3 | Under-21 path | Same, but status "U.S. citizen" and the "U.S. student, under 21" sample; leave income and cosigner unticked | Declined with the Reg Z under-21 reason; ticking a cosigner then approves |
+| 3 | Ability to pay | Same as flow 2, but on the deposit step leave both boxes unticked | "Review application" stays disabled until "own income or savings" or "a cosigner aged 21 or older" is ticked; ticking either then approves |
 | 4 | No pledge | Review step without ticking the pledge | "Open my card" stays disabled until the pledge is ticked |
 | 5 | Deals | Deals tab, switch NYU / Rutgers, open a restaurant | Partner deals say "Sample partner"; restaurant shows table times; tapping a time opens Bilt's booking page |
 | 6 | Checkout | Deals > Buy with Bilt > pay with a staging test card on Bilt's page > return | Back on Deals showing "Paid". Staging only, no real money |

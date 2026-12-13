@@ -20,7 +20,7 @@ import { colors, radius, shadow, space, type } from "@/lib/theme";
 export default function Explore() {
   const insets = useSafeAreaInsets();
   const me = useApi<Me>("/api/me");
-  const home = useApi<BiltHome>("/api/bilt/home");
+  const home = useApi<BiltHome>(me.data ? "/api/bilt/home" : null);
   // The map follows the student's current location when they allow it, otherwise their campus. Deals use the
   // campus they're near (within 15 km), else their own campus; the Campus deals tab can switch campuses.
   const loc = useCurrentLocation();
@@ -225,7 +225,7 @@ export default function Explore() {
                 );
               })}
         </Card>
-        {home.error ? <View style={{ marginTop: space.lg }}><ErrorNote message="Couldn't load your Bilt data." onRetry={home.reload} /></View> : null}
+        {signedUp && home.error ? <View style={{ marginTop: space.lg }}><ErrorNote message="Couldn't load your Bilt data." onRetry={home.reload} /></View> : null}
       </View>
     </Screen>
   );

@@ -38,7 +38,7 @@ import { colors, radius, space, TAP, type } from "@/lib/theme";
 
 type Status = "us_citizen" | "permanent_resident" | "student_visa" | "other";
 const STATUS_OPTIONS: { value: Status; label: string; detail: string; icon: LucideIcon }[] = [
-  { value: "student_visa", label: "Passport and I-20", detail: "On an F-1 or J-1 student visa.", icon: Globe },
+  { value: "student_visa", label: "Passport and I-20 or DS-2019", detail: "F-1 students use an I-20; J-1 students a DS-2019.", icon: Globe },
   { value: "us_citizen", label: "U.S. driver's license or passport", detail: "U.S. citizen", icon: IdCard },
   { value: "permanent_resident", label: "Green card", detail: "Permanent resident", icon: BookUser },
   { value: "other", label: "Something else", detail: "We'll show you what works.", icon: Users },
@@ -85,6 +85,10 @@ export default function Onboarding() {
   const [income, setIncome] = useState(false);
   const [cosigner, setCosigner] = useState(false);
   const [pledge, setPledge] = useState(false);
+  // Already pledged on the server (e.g. after "Fix and try again"): show the box ticked.
+  useEffect(() => {
+    if (me.data?.consents.some((c) => c.type === "deposit_pledge")) setPledge(true);
+  }, [me.data]);
   const [decision, setDecision] = useState<CardDecision>();
 
   // A returning student picks up where they left off instead of creating a second account.
@@ -190,7 +194,7 @@ export default function Onboarding() {
     status: <Button label="Continue" trailing={ArrowRight} onPress={saveStatus} loading={busy} disabled={!status} />,
     docs: <Button label="Check documents" icon={ScanLine} onPress={verify} loading={busy} disabled={!picked} />,
     scan: verified ? <Button label="Continue" trailing={ArrowRight} onPress={() => setStep("deposit")} /> : null,
-    deposit: <Button label="Review application" trailing={ArrowRight} onPress={() => setStep("review")} />,
+    deposit: <Button label="Review application" trailing={ArrowRight} onPress={() => setStep("review")} disabled={!income && !cosigner} />,
     review: <Button label="Open my card" icon={Lock} onPress={apply} loading={busy} disabled={!pledge} />,
   };
 
@@ -475,7 +479,7 @@ function Intro({ onStart, onClose, invitedBy }: { onStart: () => void; onClose: 
           <Text style={type.cardTitle}>What you'll need</Text>
           <FeatureBox
             items={[
-              { icon: BookUser, text: "F-1 or J-1 students: your passport and I-20" },
+              { icon: BookUser, text: "F-1 students: passport and I-20. J-1 students: passport and DS-2019." },
               { icon: IdCard, text: "U.S. students: a driver's license or passport" },
               { icon: Lock, text: "A deposit from $200 to $2,000. It becomes your card limit." },
             ]}
@@ -515,6 +519,9 @@ function Result({ decision, invited, onFix, onDone }: { decision: CardDecision; 
   const ok = decision.status === "approved";
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ position: "absolute", top: insets.top + 12, right: space.page, zIndex: 2 }}>
+        <CircleButton icon={X} label="Close" onPress={onDone} />
+      </View>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 40, paddingHorizontal: space.page, paddingBottom: 170, gap: space.xl }}>
         <Text style={[type.display, { textAlign: "center" }]}>{ok ? "Your card is ready" : "Not approved yet"}</Text>
         <Text style={[type.dim, { textAlign: "center", fontSize: 15 }]}>
@@ -522,7 +529,7 @@ function Result({ decision, invited, onFix, onDone }: { decision: CardDecision; 
         </Text>
         <CardArt label={ok ? "Default" : ""} dim={!ok} />
         <Card style={{ gap: space.md }}>
-          <Text style={type.cardTitle}>{ok ? "Why this limit" : "Reasons"}</Text>
+          <Text style={type.cardTitle}>{ok ? "Why you're approved" : "Reasons"}</Text>
           {decision.reasons.map((r) => (
             <View key={r} style={{ flexDirection: "row", gap: space.sm }}>
               {ok ? <Check size={18} color={colors.green} strokeWidth={2.3} /> : <X size={18} color={colors.red} strokeWidth={2.3} />}

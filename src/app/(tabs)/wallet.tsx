@@ -32,7 +32,9 @@ export default function Wallet() {
       try {
         await del("/api/me");
         invalidate();
-        router.replace("/");
+        // A fresh start, so no screen keeps the deleted student's data in memory.
+        if (Platform.OS === "web") window.location.replace("/");
+        else router.replace("/");
       } finally {
         setDeleting(false);
       }
