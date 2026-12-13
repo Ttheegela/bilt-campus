@@ -66,11 +66,11 @@ describe("non-students", () => {
   test("the database keeps campus and is_student consistent", async () => {
     await assert.rejects(
       q("INSERT INTO students (display_name, campus, is_student) VALUES ('Testx', NULL, true)"),
-      /students_campus_if_student/,
+      /students_school_if_student/,
     );
     await assert.rejects(
       q("INSERT INTO students (display_name, campus, is_student) VALUES ('Testx', 'nyu', false)"),
-      /students_campus_if_student/,
+      /students_school_if_student/,
     );
   });
 

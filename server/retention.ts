@@ -28,6 +28,10 @@ export interface PurgeResult {
   identityChecks: number;
   consents: number;
   cardDecisions: number;
+  /** Detached audit rows older than 25 months (migration 0005). */
+  auditEntries: number;
+  /** Orders never paid (created, failed, cancelled) older than a day (migration 0005). */
+  unpaidOrders: number;
   /** The date the purge compared retain_until against, YYYY-MM-DD. */
   asOf: string;
 }

@@ -21,7 +21,7 @@ type DocType = "passport" | "i20" | "us_drivers_license" | "us_passport" | "gree
 
 interface PassportItemSeed {
   kind: "on_time_rent" | "lease_completed" | "move_out_inspection";
-  source: "bilt_rent_history" | "property_manager";
+  source: "demo_bilt_account" | "property_manager";
   period: string;
   passed: boolean;
   reportedBy?: string;
@@ -59,9 +59,9 @@ export const DEMO_STUDENTS: readonly StudentSeed[] = [
     consents: ["privacy_notice", "rent_reporting", "deposit_pledge"],
     applications: [{ depositCents: 500_00, isUnder21: false, hasIndependentIncome: false, hasCosigner21: false, onTimeRentPayments: 3 }],
     passport: [
-      { kind: "on_time_rent", source: "bilt_rent_history", period: "2026-09", passed: true },
-      { kind: "on_time_rent", source: "bilt_rent_history", period: "2026-10", passed: true },
-      { kind: "on_time_rent", source: "bilt_rent_history", period: "2026-11", passed: true },
+      { kind: "on_time_rent", source: "demo_bilt_account", period: "2026-09", passed: true },
+      { kind: "on_time_rent", source: "demo_bilt_account", period: "2026-10", passed: true },
+      { kind: "on_time_rent", source: "demo_bilt_account", period: "2026-11", passed: true },
     ],
   },
   {
@@ -76,9 +76,9 @@ export const DEMO_STUDENTS: readonly StudentSeed[] = [
     consents: ["privacy_notice", "rent_reporting", "deposit_pledge"],
     applications: [{ depositCents: 300_00, isUnder21: false, hasIndependentIncome: false, hasCosigner21: false, onTimeRentPayments: 2 }],
     passport: [
-      { kind: "on_time_rent", source: "bilt_rent_history", period: "2026-10", passed: true,
+      { kind: "on_time_rent", source: "demo_bilt_account", period: "2026-10", passed: true,
         dispute: { note: "Paid on the 1st; the late flag was a processing delay.", status: "corrected" } },
-      { kind: "on_time_rent", source: "bilt_rent_history", period: "2026-11", passed: true },
+      { kind: "on_time_rent", source: "demo_bilt_account", period: "2026-11", passed: true },
       { kind: "lease_completed", source: "property_manager", period: "2025-26 lease", passed: true,
         reportedBy: "Sample Property Co. (fictional)" },
     ],
