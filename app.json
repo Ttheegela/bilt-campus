@@ -6,12 +6,14 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "biltcampus",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0B0C",
-    "ios": { "supportsTablet": false },
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FDFEFF",
+    "ios": {
+      "supportsTablet": false
+    },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0B0B0C",
+        "backgroundColor": "#0C0C0C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -22,12 +24,22 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Bilt Campus",
       "themeColor": "#0B0B0C",
-      "backgroundColor": "#0B0B0C"
+      "backgroundColor": "#FDFEFF"
     },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", { "backgroundColor": "#0B0B0C", "image": "./assets/images/splash-icon.png", "imageWidth": 76 }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FDFEFF",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": false, "reactCompiler": true }
+    "experiments": {
+      "typedRoutes": false,
+      "reactCompiler": true
+    }
   }
 }

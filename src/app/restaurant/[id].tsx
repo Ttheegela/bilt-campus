@@ -1,16 +1,13 @@
-// Restaurant: hero photo, live table times from Bilt as pills, and booking through Bilt's own booking page.
-import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
+// Restaurant: live table times from Bilt as pills, and booking through Bilt's own booking page.
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { ChevronLeft, Users } from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleButton, ErrorNote, FeatureBox, OutlinedCard, Screen, SectionHeader, Skeleton, SoftPill, SourceBadge } from "@/components/ui";
 import { useApi } from "@/lib/api";
-import { photos } from "@/lib/photos";
 import type { Availability } from "@/lib/types";
-import { colors, space, type } from "@/lib/theme";
+import { space, type } from "@/lib/theme";
 
 export default function Restaurant() {
   const insets = useSafeAreaInsets();
@@ -21,19 +18,11 @@ export default function Restaurant() {
   const day = new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 
   return (
-    <Screen
-      bottom={40}
-      header={
-        <View style={styles.hero}>
-          <Image source={photos.dinner} style={StyleSheet.absoluteFill} contentFit="cover" />
-          <LinearGradient colors={["rgba(0,0,0,0.25)", "transparent", colors.bg]} style={StyleSheet.absoluteFill} />
-          <View style={{ position: "absolute", top: insets.top + 8, left: space.lg }}>
-            <CircleButton icon={ChevronLeft} label="Back" onPress={() => router.back()} onPhoto size={44} />
-          </View>
-        </View>
-      }
-    >
-      <Text style={[type.display, { marginTop: -24 }]}>{name ?? "Restaurant"}</Text>
+    <Screen bottom={40}>
+      <View style={{ flexDirection: "row", marginTop: insets.top > 0 ? 0 : space.sm, marginBottom: space.lg }}>
+        <CircleButton icon={ChevronLeft} label="Back" onPress={() => router.back()} />
+      </View>
+      <Text style={type.display}>{name ?? "Restaurant"}</Text>
       <SectionHeader title="Tables for 2" subtitle={day} action={<SourceBadge source={a.data?.source} />} />
       {a.error ? <ErrorNote message="Couldn't check availability." onRetry={a.reload} /> : null}
       {a.loading && !a.data ? (
@@ -65,7 +54,4 @@ function tomorrowIfLate() {
   return d.toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
 }
 
-const styles = StyleSheet.create({
-  hero: { height: 300, backgroundColor: colors.surface },
-});
 

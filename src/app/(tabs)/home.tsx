@@ -105,7 +105,9 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
       <Card style={{ paddingVertical: 4 }}>
         {payments.loading && !payments.data
           ? [0, 1, 2].map((i) => <Skeleton key={i} height={40} style={{ marginVertical: 10 }} />)
-          : (payments.data?.data.payments ?? []).map((p, i) => (
+          : !(payments.data?.data.payments ?? []).length
+            ? <Row first icon={Receipt} title="No rent payments yet" detail="Pay rent in the Bilt app and each payment shows here." />
+            : (payments.data?.data.payments ?? []).map((p, i) => (
               <Row
                 key={p.id}
                 first={i === 0}
@@ -202,7 +204,9 @@ function Passport() {
       <Card style={{ paddingVertical: 4 }}>
         {passport.loading && !passport.data
           ? [0, 1, 2].map((i) => <Skeleton key={i} height={40} style={{ marginVertical: 10 }} />)
-          : items.map((i, idx) => (
+          : !items.length
+            ? <Row first icon={Check} title="No rent months yet" detail="Each on-time rent payment through Bilt is added here." />
+            : items.map((i, idx) => (
               <View key={i.id}>
                 <Row
                   first={idx === 0}
