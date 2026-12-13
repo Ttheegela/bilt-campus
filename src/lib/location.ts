@@ -1,4 +1,5 @@
-// The device's current location, for the Explore map. It stays on the device: never sent to our server or stored.
+// The device's current location, for the Explore map and the restaurant search. The map area goes to Esri (map tiles)
+// and the point to our server for Bilt's restaurant search near you; neither is stored by Bilt Campus.
 // Web: the browser's geolocation (asks the user; needs https or localhost). Elsewhere it reports "unavailable" and
 // the map falls back to the campus.
 import { useEffect, useSyncExternalStore } from "react";

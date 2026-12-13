@@ -30,6 +30,27 @@ export async function one<T = Record<string, unknown>>(text: string, params: unk
   return (await q<T>(text, params))[0];
 }
 
+type TxQuery = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
+
+/** Runs `fn` in one transaction on one connection; rolls back if it throws. */
+export async function tx<R>(fn: (q: TxQuery) => Promise<R>): Promise<R> {
+  const client = (await db().pool.connect()) as unknown as {
+    query: (text: string, params?: unknown[]) => Promise<{ rows: unknown[] }>;
+    release: () => void;
+  };
+  try {
+    await client.query("BEGIN");
+    const out = await fn(async <T>(text: string, params: unknown[] = []) => (await client.query(text, params)).rows as T[]);
+    await client.query("COMMIT");
+    return out;
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
 export type Actor = "student" | "system" | "bilt_mcp" | "whop" | "checkout";
 
 /** Audit entries carry ids and outcomes only, never personal data. */

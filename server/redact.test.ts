@@ -11,6 +11,10 @@ test("redacts identifiers before text leaves the server", () => {
     assert.ok(!out.includes(leaked), `${leaked} leaked: ${out}`);
   }
   assert.equal(redact("Which cafe gives 3x points near campus?"), "Which cafe gives 3x points near campus?");
+  // QA BUG-08: whole document numbers, long digit runs and dates of birth.
+  assert.equal(redact("license S00000000000000"), "license [document-number]");
+  assert.equal(redact("acct 000123456789"), "acct [number]");
+  for (const dob of ["2004-08-12", "08/12/2004"]) assert.equal(redact(`born ${dob}`), "born [date]");
 });
 
 test("the concierge prompt carries facts and the redacted question only", () => {
