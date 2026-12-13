@@ -81,7 +81,7 @@ export default function Explore() {
               ? "Your benefits near you"
               : signedUp
                 ? `Your benefits near ${CAMPUS[campus].area}`
-                : `Bilt for students at ${CAMPUS[campus].label}`
+                : "Bilt for students"
           }
           subtitle={signedUp ? `Curated for you, ${me.data!.student.display_name}` : "Curated by your concierge"}
         />
