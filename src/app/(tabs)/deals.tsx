@@ -117,7 +117,7 @@ export default function Deals() {
       )}
 
       <SectionHeader
-        title={`Book a table near ${tables.nearYou ? "you" : campus === "nyu" ? "NYU" : "Rutgers"}`}
+        title="Book a table"
         subtitle={nearYouPicked && !tables.nearYou ? "Restaurants near you need live Bilt data; showing your nearest campus." : "Earn points at local restaurants"}
         action={<SourceBadge source={deals.data?.source} />}
       />
