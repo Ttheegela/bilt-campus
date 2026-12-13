@@ -12,6 +12,7 @@ import { WhopWebhookError } from "../whop/webhook.ts";
 import { handleWhopWebhook } from "../whop/store.ts";
 import { deleteMyData } from "./retention.ts";
 import { inviteLinkFor, inviteSummary, redeemInvite } from "./invites.ts";
+import { searchSchools } from "./schools.ts";
 import { acceptHousingReferral, housingReferralPreview, isBiltMember, setBiltMember } from "./referrals.ts";
 import { audit, one, q } from "./db.ts";
 import { encrypt, mask, decrypt } from "./crypto.ts";
@@ -211,6 +212,15 @@ app.post("/api/whop/webhook", async (c) => {
 });
 
 // ---------- onboarding ----------
+// School search for onboarding (server/schools.ts): any U.S. college or university, with coordinates.
+app.get("/api/schools", async (c) => {
+  try {
+    return c.json({ schools: await searchSchools(c.req.query("q") ?? "") });
+  } catch {
+    throw new ApiError(502, "School search is unavailable right now. Try again in a minute.");
+  }
+});
+
 app.post("/api/onboarding/start", async (c) => {
   const body = await readJson<{
     displayName?: string;
