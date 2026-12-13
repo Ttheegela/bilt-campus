@@ -73,7 +73,7 @@ function PointsHome({ go }: { go: (t: Tab) => void }) {
 
       <SectionHeader title="More ways to earn and redeem points" />
       <View style={{ gap: 10 }}>
-        <RowCard icon={UserPlus} title="Refer friends" detail="Invite friends, or pass your place to a Bilt member" onPress={() => go("refer")} />
+        <RowCard icon={UserPlus} title="Refer classmates" detail="Invite classmates, or pass your place to a Bilt member" onPress={() => go("refer")} />
         <RowCard icon={TicketPercent} title="Campus partner deals" detail="2x or 3x points near campus" onPress={() => router.push("/deals")} />
         <RowCard icon={KeyRound} title="Report your rent" detail="Turn on-time rent into credit" onPress={() => router.push("/home")} />
         <RowCard icon={Star} title="Rate your property manager" detail="Two yes/no questions" onPress={() => go("rate")} />

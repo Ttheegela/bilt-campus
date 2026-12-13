@@ -47,7 +47,7 @@ export default function Account() {
         <TileHead icon={<GraduationCap size={22} color={colors.text} strokeWidth={1.8} />} />
         <Text style={[type.small, { color: colors.text }]}>Your Campus</Text>
         <Text style={[type.body, { color: colors.textDim }]}>
-          {me.data ? (me.data.student.campus ? CAMPUS[me.data.student.campus] : "Not a student") : "Join Bilt Campus"}
+          {me.data ? (me.data.student.campus ? CAMPUS[me.data.student.campus] : "Add your school") : "Join Bilt Campus"}
         </Text>
       </Pressable>
 

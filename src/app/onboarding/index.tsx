@@ -17,8 +17,8 @@ import {
   IdCard,
   KeyRound,
   Lock,
-  MapPin,
   ScanLine,
+  Search,
   ShieldCheck,
   TicketPercent,
   Users,
@@ -29,6 +29,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CardArt } from "@/components/CardArt";
+import { SCHOOLS, searchSchools } from "@/lib/campuses";
 import { Badge, Button, Card, Checkbox, CircleButton, FeatureBox, Field, IconTile, OutlinedCard, Row, SoftPill } from "@/components/ui";
 import { ApiError, get, invalidate, post, useApi } from "@/lib/api";
 import { photos } from "@/lib/photos";
@@ -73,9 +74,8 @@ export default function Onboarding() {
   const [invited, setInvited] = useState(false);
 
   const [name, setName] = useState("");
-  const [campus, setCampus] = useState<Campus>("nyu");
-  const [isStudent, setIsStudent] = useState(true);
-  const [biltMember, setBiltMember] = useState(false);
+  const [campus, setCampus] = useState<Campus>();
+  const [schoolQuery, setSchoolQuery] = useState("");
   const [privacy, setPrivacy] = useState(false);
   const [status, setStatus] = useState<Status>();
   const [sets, setSets] = useState<SampleSet[]>();
@@ -94,7 +94,6 @@ export default function Onboarding() {
     if (m.card?.status === "approved") return;
     setName(m.student.display_name);
     if (m.student.campus) setCampus(m.student.campus);
-    setIsStudent(m.student.is_student);
     if (!m.student.status) setStep("status");
     else if (!m.identityChecks.some((k) => k.result === "verified")) {
       setStatus(m.student.status);
@@ -119,9 +118,10 @@ export default function Onboarding() {
     run(async () => {
       const res = await post<{ invite: string | null }>("/api/onboarding/start", {
         displayName: name,
-        student: isStudent,
-        campus: isStudent ? campus : undefined,
-        biltMember,
+        // Bilt Campus is for students, and finishing this flow opens their Bilt account (they apply for Bilt Blue).
+        student: true,
+        campus,
+        biltMember: true,
         acceptPrivacyNotice: privacy,
         ref,
       });
@@ -186,7 +186,7 @@ export default function Onboarding() {
 
   const footer: Record<string, ReactNode> = {
     overview: <Button label="Continue" trailing={ArrowRight} onPress={() => setStep("about")} disabled={!privacy} />,
-    about: <Button label="Continue" trailing={ArrowRight} onPress={start} loading={busy} disabled={!name.trim()} />,
+    about: <Button label="Continue" trailing={ArrowRight} onPress={start} loading={busy} disabled={!name.trim() || !campus} />,
     status: <Button label="Continue" trailing={ArrowRight} onPress={saveStatus} loading={busy} disabled={!status} />,
     docs: <Button label="Check documents" icon={ScanLine} onPress={verify} loading={busy} disabled={!picked} />,
     scan: verified ? <Button label="Continue" trailing={ArrowRight} onPress={() => setStep("deposit")} /> : null,
@@ -209,7 +209,7 @@ export default function Onboarding() {
           <Text style={[type.display, { textAlign: "center" }]}>Bilt Blue for students</Text>
           <Card style={{ padding: 0 }}>
             {[
-              { n: 1, t: "Tell us about you", d: "Your first name, campus and status. Never your nationality." },
+              { n: 1, t: "Tell us about you", d: "Your first name, school and documents. Never your nationality." },
               { n: 2, t: "Verify your identity", d: "Passport and I-20, or a U.S. ID. No SSN needed." },
               { n: 3, t: "Set up your card", d: "Your deposit becomes your limit. No annual fee." },
             ].map((s, i) => (
@@ -243,23 +243,8 @@ export default function Onboarding() {
         <View style={{ gap: space.xl }}>
           <Title title="What's your first name?" subtitle="This is how Bilt Campus greets you." />
           <Field value={name} onChangeText={setName} placeholder="First name" autoComplete="given-name" autoFocus maxLength={40} />
-          <View style={{ gap: space.md }}>
-            <View style={{ flexDirection: "row", gap: space.sm }}>
-              <SoftPill label="I'm a student" icon={GraduationCap} active={isStudent} onPress={() => setIsStudent(true)} />
-              <SoftPill label="Not a student" active={!isStudent} onPress={() => setIsStudent(false)} />
-            </View>
-            {isStudent ? (
-              <>
-                <Text style={type.small}>Your campus</Text>
-                <View style={{ flexDirection: "row", gap: space.sm }}>
-                  <SoftPill label="NYU" icon={MapPin} active={campus === "nyu"} onPress={() => setCampus("nyu")} />
-                  <SoftPill label="Rutgers New Brunswick" icon={MapPin} active={campus === "rutgers-nb"} onPress={() => setCampus("rutgers-nb")} />
-                </View>
-              </>
-            ) : null}
-            <Checkbox checked={biltMember} onToggle={() => setBiltMember(!biltMember)} label="I already have a Bilt account" />
-          </View>
-          {ref ? <Badge label="Joining with a friend's invite" /> : null}
+          <SchoolSearch query={schoolQuery} onQuery={setSchoolQuery} selected={campus} onSelect={setCampus} onClear={() => setCampus(undefined)} />
+          {ref ? <Badge label="Joining with a classmate's invite" /> : null}
         </View>
       )}
 
@@ -381,6 +366,60 @@ export default function Onboarding() {
   );
 }
 
+/** Search-as-you-type school picker. Launch campuses can be picked; the rest of the directory shows "Coming soon". */
+function SchoolSearch({
+  query,
+  onQuery,
+  selected,
+  onSelect,
+  onClear,
+}: {
+  query: string;
+  onQuery: (q: string) => void;
+  selected?: Campus;
+  onSelect: (c: Campus) => void;
+  onClear: () => void;
+}) {
+  const results = searchSchools(query);
+  const picked = selected ? SCHOOLS.find((s) => s.id === selected) : undefined;
+  return (
+    <View style={{ gap: space.md }}>
+      <Text style={type.small}>Your school</Text>
+      {picked ? (
+        <View style={[styles.option, styles.optionOn]}>
+          <IconTile icon={GraduationCap} size={44} round />
+          <View style={{ flex: 1 }}>
+            <Text style={type.label}>{picked.name}</Text>
+            <Text style={[type.small, { marginTop: 2 }]}>{picked.city}</Text>
+          </View>
+          <SoftPill label="Change" onPress={onClear} />
+        </View>
+      ) : (
+        <>
+          <Field value={query} onChangeText={onQuery} placeholder="Search your school" icon={Search} autoCorrect={false} maxLength={60} />
+          <Card style={{ paddingVertical: 4 }}>
+            {results.length ? (
+              results.map((s, i) => (
+                <Row
+                  key={s.name}
+                  first={i === 0}
+                  icon={GraduationCap}
+                  title={s.name}
+                  detail={s.city}
+                  onPress={s.id ? () => (onSelect(s.id!), onQuery("")) : undefined}
+                  right={s.id ? undefined : <Text style={type.small}>Coming soon</Text>}
+                />
+              ))
+            ) : (
+              <Row first icon={Search} title="No school found" detail="Bilt Campus is starting at NYU and Rutgers–New Brunswick." />
+            )}
+          </Card>
+        </>
+      )}
+    </View>
+  );
+}
+
 function Title({ title, subtitle, center }: { title: string; subtitle?: string; center?: boolean }) {
   return (
     <View style={{ gap: 8 }}>
@@ -444,7 +483,7 @@ function Intro({ onStart, onClose, invitedBy }: { onStart: () => void; onClose: 
       </View>
       <View style={{ flex: 1, paddingHorizontal: space.xl, gap: space.xl, marginTop: -40 }}>
         <View style={{ gap: 8 }}>
-          {invitedBy ? <Badge label="A friend invited you" /> : null}
+          {invitedBy ? <Badge label="A classmate invited you" /> : null}
           <Text style={[type.display, { fontSize: 34, lineHeight: 40 }]}>Bilt for students</Text>
           <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>Built for students, including international students.</Text>
         </View>
@@ -498,7 +537,7 @@ function Result({ decision, invited, onFix, onDone }: { decision: CardDecision; 
             <View style={{ gap: 10 }}>
               <Row first icon={KeyRound} title="Report your rent" detail="Turn on-time rent into credit history" onPress={() => router.replace("/home")} />
               <Row icon={TicketPercent} title="Find deals near campus" detail="2x or 3x points at partners" onPress={() => router.replace("/deals")} />
-              <Row icon={Users} title="Invite friends" detail={invited ? "You joined with a friend's link" : "Share your link"} onPress={() => router.replace({ pathname: "/points", params: { tab: "refer" } })} />
+              <Row icon={Users} title="Invite classmates" detail={invited ? "You joined with a classmate's link" : "Share your link"} onPress={() => router.replace({ pathname: "/points", params: { tab: "refer" } })} />
             </View>
           </View>
         ) : null}

@@ -1,4 +1,4 @@
-// "Invite friends": the share link for anyone, student or not, and how many joined through it (never who).
+// "Invite classmates": the student's share link and how many classmates joined through it (never who).
 // The other referral system, housing referrals between Bilt members, is HousingReferralCard on Points > Refer.
 // Phones open the share sheet; the web uses the browser's share menu, or copies the link.
 import { Share2, Users } from "lucide-react-native";
@@ -58,10 +58,10 @@ export function InviteCard({ style }: { style?: object }) {
           <Users size={20} color={colors.gold} strokeWidth={1.8} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={type.cardTitle}>Invite friends</Text>
+          <Text style={type.cardTitle}>Invite classmates</Text>
           {d ? (
             <Text style={type.dim}>
-              {joined === 0 ? "Students or not, share your link with anyone new to Bilt." : `${joined} friend${joined === 1 ? "" : "s"} joined with your link.`}
+              {joined === 0 ? "Share your link with classmates new to Bilt." : `${joined} classmate${joined === 1 ? "" : "s"} joined with your link.`}
             </Text>
           ) : (
             <Skeleton width="70%" />
