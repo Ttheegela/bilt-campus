@@ -53,9 +53,13 @@ test("the recent chat is included, and the student's turns are redacted", () => 
   assert.ok(turn.includes("Concierge: Your invite link is in the card below."));
 });
 
-test("a signed-out visitor is told how to start", () => {
-  const turn = buildUserTurn({ ...facts, signedIn: false, housingReferrals: [] }, "hi");
+test("a signed-out visitor is told how to start and sees no account facts", () => {
+  const turn = buildUserTurn(
+    { ...facts, signedIn: false, housingReferrals: [], points: undefined, tier: undefined, biltCashCents: undefined, creditScore: undefined, onTimeRentMonths: undefined },
+    "hi",
+  );
   assert.match(turn, /Not signed in yet/);
+  for (const line of ["Credit score:", "Bilt points:", "Bilt Cash:", "On-time rent months"]) assert.ok(!turn.includes(line), line);
 });
 
 test("cleanHistory keeps only well-formed, recent, bounded turns", () => {

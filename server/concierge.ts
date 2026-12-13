@@ -22,7 +22,7 @@ export interface ConciergeFacts {
   cardStatus?: string;
   cardReasons: string[];
   cardNextStep?: string;
-  onTimeRentMonths: number;
+  onTimeRentMonths?: number;
   rentReporting?: boolean;
   points?: number;
   tier?: string;
@@ -275,7 +275,7 @@ export function buildUserTurn(facts: ConciergeFacts, question: string, history: 
     f.points != null ? `Bilt points: ${f.points.toLocaleString("en-US")}${f.tier ? `, ${f.tier}` : ""}` : "",
     f.biltCashCents != null ? `Bilt Cash: ${usd(f.biltCashCents)}` : "",
     f.creditScore ? `Credit score: ${f.creditScore.score} (${f.creditScore.rating})` : "",
-    `On-time rent months on Bilt: ${f.onTimeRentMonths}`,
+    f.onTimeRentMonths != null ? `On-time rent months on Bilt: ${f.onTimeRentMonths}` : "",
     f.rentReporting != null ? `Rent reporting to credit bureaus: ${f.rentReporting ? "on" : "off (opt in under Home and rent > My rent)"}` : "",
     f.cardStatus ? `Secured Bilt Blue card: ${f.cardStatus}` : "Secured Bilt Blue card: not applied yet (Wallet > Finish setting up).",
     f.cardReasons.length ? `Card decision reasons: ${f.cardReasons.join(" ")}` : "",

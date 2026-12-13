@@ -616,30 +616,30 @@ app.post("/api/concierge", async (c) => {
   askedTotal = askedTotal.filter((t) => now - t < 3_600_000);
   if (askedTotal.length >= TOTAL_PER_HOUR) throw new ApiError(429, "The concierge is busy right now. Try again in a few minutes.");
   const recent = (asked.get(who) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= LIMIT_PER_HOUR) throw new ApiError(409, "That's a lot of questions. Try again in a bit.");
+  if (recent.length >= LIMIT_PER_HOUR) throw new ApiError(429, "That's a lot of questions. Try again in a bit.");
   asked.set(who, [...recent, now]);
   askedTotal.push(now);
 
-  const student = studentId
-    ? await one<{ campus: Campus | null; bilt_member: boolean }>("SELECT campus, bilt_member FROM students WHERE id = $1", [studentId])
-    : undefined;
+  const none = Promise.resolve(undefined);
+  const [student, card, reporting, invites, housing, state] = await Promise.all([
+    studentId ? one<{ campus: Campus | null; bilt_member: boolean }>("SELECT campus, bilt_member FROM students WHERE id = $1", [studentId]) : none,
+    studentId
+      ? one<{ status: string; limit_cents: number; reasons: { reasons: string[]; nextStep: string } }>(
+          "SELECT status, limit_cents, reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1",
+          [studentId],
+        )
+      : none,
+    studentId ? one("SELECT 1 FROM consents WHERE student_id = $1 AND type = 'rent_reporting' AND withdrawn_at IS NULL", [studentId]) : none,
+    studentId ? inviteSummary(studentId) : none,
+    studentId
+      ? q<{ property: string; accepted: boolean }>(
+          "SELECT property, accepted_at IS NOT NULL AS accepted FROM referrals WHERE student_id = $1 ORDER BY created_at DESC LIMIT 5",
+          [studentId],
+        )
+      : Promise.resolve([]),
+    q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state"),
+  ]);
   const campus: Campus = student?.campus ?? "nyu";
-  const card = studentId
-    ? await one<{ status: string; limit_cents: number; reasons: { reasons: string[]; nextStep: string } }>(
-        "SELECT status, limit_cents, reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1",
-        [studentId],
-      )
-    : undefined;
-  const reporting = studentId
-    ? await one("SELECT 1 FROM consents WHERE student_id = $1 AND type = 'rent_reporting' AND withdrawn_at IS NULL", [studentId])
-    : undefined;
-  const invites = studentId ? await inviteSummary(studentId) : undefined;
-  const housing = studentId
-    ? await q<{ property: string; accepted: boolean }>(
-        "SELECT property, accepted_at IS NOT NULL AS accepted FROM referrals WHERE student_id = $1 ORDER BY created_at DESC LIMIT 5",
-        [studentId],
-      )
-    : [];
 
   // Each Bilt read becomes a span in the trace, with its latency and whether it was live or recorded.
   const spans: Span[] = [];
@@ -656,7 +656,6 @@ app.post("/api/concierge", async (c) => {
     timed("get_loyalty_user", readTool("get_loyalty_user")),
     timed("get_user_credit_score", readTool("get_user_credit_score")),
   ]);
-  const state = await q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state");
   const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
 
   const ask = askConcierge(
@@ -668,12 +667,13 @@ app.post("/api/concierge", async (c) => {
       cardStatus: card ? `${card.status}${card.status === "approved" ? `, limit ${usd(card.limit_cents)}` : ""}` : undefined,
       cardReasons: card?.reasons.reasons ?? [],
       cardNextStep: card?.reasons.nextStep,
-      onTimeRentMonths: onTimeRentPayments(payments.data).length,
+      // Account facts only for a signed-in student; a visitor without a session gets none.
+      onTimeRentMonths: studentId ? onTimeRentPayments(payments.data).length : undefined,
       rentReporting: studentId ? !!reporting : undefined,
-      points: loyalty.data.availablePoints,
-      tier: loyalty.data.currentTierName,
-      biltCashCents: loyalty.data.biltCashCents,
-      creditScore: { score: score.data.credit_score, rating: score.data.score_rating },
+      points: studentId ? loyalty.data.availablePoints : undefined,
+      tier: studentId ? loyalty.data.currentTierName : undefined,
+      biltCashCents: studentId ? loyalty.data.biltCashCents : undefined,
+      creditScore: studentId ? { score: score.data.credit_score, rating: score.data.score_rating } : undefined,
       rentDay: {
         date: offers.data.rent_day.offers.rent_day_date_display,
         offers: offers.data.rent_day.offers.offers.map((o) => `${o.benefit_title} (${o.featured_inline_description ?? o.benefit_description})`),
