@@ -87,7 +87,7 @@ export default function Deals() {
         <View style={styles.heroText}>
           <Text style={[type.title, { fontSize: 24, color: "#FFFFFF" }]}>{p ? "Coffee Pass" : " "}</Text>
           <Text style={[type.body, { color: "rgba(255,255,255,0.85)" }]}>
-            {p ? `$${p.valueCents / 100} of coffee at Maple & Steam Café for $${p.priceCents / 100}. Sample partner.` : " "}
+            {p ? `$${p.valueCents / 100} of coffee at Maple & Steam Café for $${p.priceCents / 100}. Sample partner${partnerCampus ? "" : " near NYU, here so you can try a test payment"}.` : " "}
           </Text>
           {orderStatus === "paid" ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.sm }}>
@@ -121,7 +121,7 @@ export default function Deals() {
 
       <SectionHeader
         title="Book a table"
-        subtitle="Earn points at local restaurants"
+        subtitle={!partnerCampus && !tables.nearYou ? "Sample restaurants near NYU (demo data)" : "Earn points at local restaurants"}
         action={<SourceBadge source={deals.data?.source} />}
       />
       <Card style={{ paddingVertical: 4 }}>
