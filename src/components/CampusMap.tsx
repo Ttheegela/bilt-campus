@@ -4,8 +4,8 @@
 // required attribution.
 import { Image } from "expo-image";
 import { ChevronRight, LocateFixed, Minus, Plus, Tag, Utensils } from "lucide-react-native";
-import { useMemo, useState } from "react";
-import { PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
+import { useMemo, useRef, useState } from "react";
+import { PanResponder, Platform, Pressable, StyleSheet, Text, View, type PointerEvent } from "react-native";
 
 export const CAMPUS_CENTER = {
   nyu: { lat: 40.7308, lon: -73.9973 }, // Washington Square Park
@@ -65,6 +65,36 @@ export function CampusMap({
       }),
     [],
   );
+  // On the web, plain pointer events (mouse and finger): the page's scroll view claims PanResponder gestures there.
+  const press = useRef<{ x: number; y: number; moving: boolean } | null>(null);
+  const pointer = {
+    onPointerDown: (e: PointerEvent) => {
+      press.current = { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, moving: false };
+    },
+    onPointerMove: (e: PointerEvent) => {
+      const s = press.current;
+      if (!s) return;
+      const dx = e.nativeEvent.clientX - s.x;
+      const dy = e.nativeEvent.clientY - s.y;
+      if (!s.moving) {
+        if (Math.abs(dx) + Math.abs(dy) <= 6) return; // a tap on a pin stays a tap
+        s.moving = true;
+        (e.currentTarget as unknown as Element).setPointerCapture?.(e.nativeEvent.pointerId);
+      }
+      setDrag({ x: dx, y: dy });
+    },
+    onPointerUp: (e: PointerEvent) => {
+      const s = press.current;
+      press.current = null;
+      if (!s?.moving) return;
+      setPan((p) => ({ x: p.x - (e.nativeEvent.clientX - s.x), y: p.y - (e.nativeEvent.clientY - s.y) }));
+      setDrag({ x: 0, y: 0 });
+    },
+    onPointerCancel: () => {
+      press.current = null;
+      setDrag({ x: 0, y: 0 });
+    },
+  };
   const zoomBy = (d: number) => {
     const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom + d));
     if (next === zoom) return;
@@ -98,8 +128,8 @@ export function CampusMap({
   const selected = placed.find((p) => p.id === open);
   return (
     <View
-      style={[StyleSheet.absoluteFill, { backgroundColor: "#EEF0EC" }, { cursor: "grab", userSelect: "none" } as object]}
-      {...responder.panHandlers}
+      style={[StyleSheet.absoluteFill, { backgroundColor: "#EEF0EC" }, { cursor: "grab", userSelect: "none", touchAction: "none" } as object]}
+      {...(Platform.OS === "web" ? pointer : responder.panHandlers)}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {tiles.map((t) => (
