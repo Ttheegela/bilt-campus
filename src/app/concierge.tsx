@@ -307,7 +307,7 @@ export default function Concierge() {
             <Text style={[type.dim, { textAlign: "center" }]}>
               Your concierge sends links, checks your card and rent, files disputes, finds tables and gets you a person. Please don't type document or account numbers.
             </Text>
-            <Text style={[type.small, { textAlign: "center", fontSize: 12 }]}>It can't change your limit; fixed rules set it.</Text>
+            <Text style={[type.small, { textAlign: "center", fontSize: 12 }]}>It can't change your limit; fixed rules set it. Questions are logged without personal details.</Text>
           </View>
         ) : null}
         {turns.map((t, i) => (

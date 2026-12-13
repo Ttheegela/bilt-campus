@@ -21,7 +21,7 @@ import { decideSecuredCard, upgradePath, usd } from "./card-engine.ts";
 import { availability, CAMPUSES, isLive, liveScope, onTimeRentPayments, READ_TOOLS, readTool, searchRestaurants, searchRestaurantsNear, type Campus, type ReadTool } from "./bilt.ts";
 import { ageOn, SAMPLE_SETS, type SampleSetId } from "./samples.ts";
 import Anthropic from "@anthropic-ai/sdk";
-import { askConcierge, cleanHistory, HELP_TOPICS, type HelpTopic } from "./concierge.ts";
+import { askConcierge, cleanHistory, HELP_TOPICS, traceUnanswered, type HelpTopic } from "./concierge.ts";
 import { CheckoutError, createSession, PREPAID_DEAL, readSession } from "./checkout.ts";
 import type { Span } from "./tracing.ts";
 
@@ -602,7 +602,6 @@ const TOTAL_PER_HOUR = 120;
 let askedTotal: number[] = [];
 
 app.post("/api/concierge", async (c) => {
-  if (!process.env.ANTHROPIC_API_KEY) throw new ApiError(502, "The concierge isn't switched on yet.");
   const body = await readJson<{ question?: string; history?: unknown; origin?: string }>(c);
   const text = (body.question ?? "").trim();
   if (!text || text.length > 500) throw new ApiError(400, "Ask a question (up to 500 characters).");
@@ -612,113 +611,122 @@ app.post("/api/concierge", async (c) => {
 
   const studentId = await currentStudent(c);
   const who = studentId ?? clientIp() ?? "anon"; // socket IP from Netlify, not a header the client sets
-  const now = Date.now();
-  askedTotal = askedTotal.filter((t) => now - t < 3_600_000);
-  if (askedTotal.length >= TOTAL_PER_HOUR) throw new ApiError(429, "The concierge is busy right now. Try again in a few minutes.");
-  const recent = (asked.get(who) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= LIMIT_PER_HOUR) throw new ApiError(429, "That's a lot of questions. Try again in a bit.");
-  asked.set(who, [...recent, now]);
-  askedTotal.push(now);
-
-  const none = Promise.resolve(undefined);
-  const [student, card, reporting, invites, housing, state] = await Promise.all([
-    studentId ? one<{ campus: Campus | null; bilt_member: boolean }>("SELECT campus, bilt_member FROM students WHERE id = $1", [studentId]) : none,
-    studentId
-      ? one<{ status: string; limit_cents: number; reasons: { reasons: string[]; nextStep: string } }>(
-          "SELECT status, limit_cents, reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1",
-          [studentId],
-        )
-      : none,
-    studentId ? one("SELECT 1 FROM consents WHERE student_id = $1 AND type = 'rent_reporting' AND withdrawn_at IS NULL", [studentId]) : none,
-    studentId ? inviteSummary(studentId) : none,
-    studentId
-      ? q<{ property: string; accepted: boolean }>(
-          "SELECT property, accepted_at IS NOT NULL AS accepted FROM referrals WHERE student_id = $1 ORDER BY created_at DESC LIMIT 5",
-          [studentId],
-        )
-      : Promise.resolve([]),
-    q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state"),
-  ]);
-  const campus: Campus = student?.campus ?? "nyu";
-
-  // Each Bilt read becomes a span in the trace, with its latency and whether it was live or recorded.
+  const sessionHash = createHmac("sha256", sessionSecret).update(who).digest("hex").slice(0, 16); // keyed, so an IP can't be guessed back
+  // Every question gets one Langfuse trace: askConcierge sends it once the model is asked, and anything that stops the
+  // question before that (switched off, over a limit, a failed read) sends its own here.
+  const started = Date.now();
   const spans: Span[] = [];
-  const timed = async <T extends { source: string; ms: number }>(name: string, p: Promise<T>) => {
-    const start = Date.now();
-    const r = await p;
-    spans.push({ name: `bilt.${name}`, start, end: Date.now(), attributes: { "langfuse.observation.type": "tool", source: r.source, ms: r.ms } });
-    return r;
-  };
-  const [payments, offers, restaurants, loyalty, score] = await Promise.all([
-    timed("get_payment_history_v3", readTool("get_payment_history_v3")),
-    timed("get_offers", readTool("get_offers")),
-    timed("omnisearch", searchRestaurants(campus)),
-    timed("get_loyalty_user", readTool("get_loyalty_user")),
-    timed("get_user_credit_score", readTool("get_user_credit_score")),
-  ]);
-  const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
+  let modelAsked = false;
+  try {
+    if (!process.env.ANTHROPIC_API_KEY) throw new ApiError(502, "The concierge isn't switched on yet.");
+    const now = Date.now();
+    askedTotal = askedTotal.filter((t) => now - t < 3_600_000);
+    if (askedTotal.length >= TOTAL_PER_HOUR) throw new ApiError(429, "The concierge is busy right now. Try again in a few minutes.");
+    const recent = (asked.get(who) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= LIMIT_PER_HOUR) throw new ApiError(429, "That's a lot of questions. Try again in a bit.");
+    asked.set(who, [...recent, now]);
+    askedTotal.push(now);
 
-  const ask = askConcierge(
-    {
-      signedIn: !!studentId,
-      campus: CAMPUSES[campus].label,
-      campusArea: campus === "nyu" ? "Washington Square, Greenwich Village, Manhattan" : "College Ave, New Brunswick, New Jersey",
-      today: new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" }),
-      cardStatus: card ? `${card.status}${card.status === "approved" ? `, limit ${usd(card.limit_cents)}` : ""}` : undefined,
-      cardReasons: card?.reasons.reasons ?? [],
-      cardNextStep: card?.reasons.nextStep,
-      // Account facts only for a signed-in student; a visitor without a session gets none.
-      onTimeRentMonths: studentId ? onTimeRentPayments(payments.data).length : undefined,
-      rentReporting: studentId ? !!reporting : undefined,
-      points: studentId ? loyalty.data.availablePoints : undefined,
-      tier: studentId ? loyalty.data.currentTierName : undefined,
-      biltCashCents: studentId ? loyalty.data.biltCashCents : undefined,
-      creditScore: studentId ? { score: score.data.credit_score, rating: score.data.score_rating } : undefined,
-      rentDay: {
-        date: offers.data.rent_day.offers.rent_day_date_display,
-        offers: offers.data.rent_day.offers.offers.map((o) => `${o.benefit_title} (${o.featured_inline_description ?? o.benefit_description})`),
+    // Each Bilt read becomes a span in the trace, with its latency and whether it was live or recorded.
+    const timed = async <T extends { source: string; ms: number }>(name: string, p: Promise<T>) => {
+      const start = Date.now();
+      const r = await p;
+      spans.push({ name: `bilt.${name}`, start, end: Date.now(), attributes: { "langfuse.observation.type": "tool", source: r.source, ms: r.ms } });
+      return r;
+    };
+    const none = Promise.resolve(undefined);
+    const studentRow = studentId ? one<{ campus: Campus | null; bilt_member: boolean }>("SELECT campus, bilt_member FROM students WHERE id = $1", [studentId]) : none;
+    // The database and Bilt reads run together; only the restaurant search waits for the student's campus.
+    const [student, card, reporting, invites, housing, state, payments, offers, loyalty, score, restaurants] = await Promise.all([
+      studentRow,
+      studentId
+        ? one<{ status: string; limit_cents: number; reasons: { reasons: string[]; nextStep: string } }>(
+            "SELECT status, limit_cents, reasons FROM secured_cards WHERE student_id = $1 ORDER BY created_at DESC LIMIT 1",
+            [studentId],
+          )
+        : none,
+      studentId ? one("SELECT 1 FROM consents WHERE student_id = $1 AND type = 'rent_reporting' AND withdrawn_at IS NULL", [studentId]) : none,
+      studentId ? inviteSummary(studentId) : none,
+      studentId
+        ? q<{ property: string; accepted: boolean }>(
+            "SELECT property, accepted_at IS NOT NULL AS accepted FROM referrals WHERE student_id = $1 ORDER BY created_at DESC LIMIT 5",
+            [studentId],
+          )
+        : Promise.resolve([]),
+      q<{ partner_id: string; active: boolean }>("SELECT partner_id, active FROM partner_deal_state"),
+      timed("get_payment_history_v3", readTool("get_payment_history_v3")),
+      timed("get_offers", readTool("get_offers")),
+      timed("get_loyalty_user", readTool("get_loyalty_user")),
+      timed("get_user_credit_score", readTool("get_user_credit_score")),
+      studentRow.then((st) => timed("omnisearch", searchRestaurants(st?.campus ?? "nyu"))),
+    ]);
+    const campus: Campus = student?.campus ?? "nyu";
+    const off = new Set(state.filter((s) => !s.active).map((s) => s.partner_id));
+
+    modelAsked = true;
+    const { answer, cards } = await askConcierge(
+      {
+        signedIn: !!studentId,
+        campus: CAMPUSES[campus].label,
+        campusArea: campus === "nyu" ? "Washington Square, Greenwich Village, Manhattan" : "College Ave, New Brunswick, New Jersey",
+        today: new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" }),
+        cardStatus: card ? `${card.status}${card.status === "approved" ? `, limit ${usd(card.limit_cents)}` : ""}` : undefined,
+        cardReasons: card?.reasons.reasons ?? [],
+        cardNextStep: card?.reasons.nextStep,
+        // Account facts only for a signed-in student; a visitor without a session gets none.
+        onTimeRentMonths: studentId ? onTimeRentPayments(payments.data).length : undefined,
+        rentReporting: studentId ? !!reporting : undefined,
+        points: studentId ? loyalty.data.availablePoints : undefined,
+        tier: studentId ? loyalty.data.currentTierName : undefined,
+        biltCashCents: studentId ? loyalty.data.biltCashCents : undefined,
+        creditScore: studentId ? { score: score.data.credit_score, rating: score.data.score_rating } : undefined,
+        rentDay: {
+          date: offers.data.rent_day.offers.rent_day_date_display,
+          offers: offers.data.rent_day.offers.offers.map((o) => `${o.benefit_title} (${o.featured_inline_description ?? o.benefit_description})`),
+        },
+        biltMember: student?.bilt_member,
+        invitesJoined: invites?.joined,
+        housingReferrals: housing,
+        partnerDeals: (partnersJson as Partner[]).filter((p) => p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary} (${p.deal.terms})`),
+        restaurants: restaurants.data.merchants.slice(0, 6).map((m) => `${m.name} (${m.description ?? "restaurant"}, id ${m.merchant_catalog_id})`),
+        perks: offers.data.cardholder.offers.map((o) => `${o.benefit_title}: ${o.benefit_description}${o.default_link ? ` More: ${o.default_link}` : ""}`),
       },
-      biltMember: student?.bilt_member,
-      invitesJoined: invites?.joined,
-      housingReferrals: housing,
-      partnerDeals: (partnersJson as Partner[]).filter((p) => p.campus === campus && p.active && !off.has(p.id)).map((p) => `${p.name}: ${p.deal.summary} (${p.deal.terms})`),
-      restaurants: restaurants.data.merchants.slice(0, 6).map((m) => `${m.name} (${m.description ?? "restaurant"}, id ${m.merchant_catalog_id})`),
-      perks: offers.data.cardholder.offers.map((o) => `${o.benefit_title}: ${o.benefit_description}${o.default_link ? ` More: ${o.default_link}` : ""}`),
-    },
-    text,
-    createHmac("sha256", sessionSecret).update(who).digest("hex").slice(0, 16), // keyed, so an IP can't be guessed back
-    {
-      signedIn: !!studentId,
-      biltMember: student?.bilt_member,
-      origin,
-      // Tools read through the app's own routes as this student, so they get the same session, checks and live/recorded rule.
-      api: async (path) => {
-        const res = await app.request(path, { headers: { cookie: c.req.header("cookie") ?? "", "x-live-token": c.req.header("x-live-token") ?? "" } });
-        const body = (await res.json()) as { error?: string };
-        if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-        return body;
+      text,
+      sessionHash,
+      {
+        signedIn: !!studentId,
+        biltMember: student?.bilt_member,
+        origin,
+        // Tools read through the app's own routes as this student, so they get the same session, checks and live/recorded rule.
+        api: async (path) => {
+          const res = await app.request(path, { headers: { cookie: c.req.header("cookie") ?? "", "x-live-token": c.req.header("x-live-token") ?? "" } });
+          const body = (await res.json()) as { error?: string };
+          if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
+          return body;
+        },
+        findRestaurants: async (query) =>
+          (await searchRestaurants(campus, query)).data.merchants.map((m) => ({
+            id: m.merchant_catalog_id,
+            name: m.name,
+            description: m.description,
+            neighborhood: m.address?.neighborhood,
+            distanceMiles: m.distance_miles,
+            offer: m.offers?.[0]?.text,
+          })),
       },
-      findRestaurants: async (query) =>
-        (await searchRestaurants(campus, query)).data.merchants.map((m) => ({
-          id: m.merchant_catalog_id,
-          name: m.name,
-          description: m.description,
-          neighborhood: m.address?.neighborhood,
-          distanceMiles: m.distance_miles,
-          offer: m.offers?.[0]?.text,
-        })),
-    },
-    spans,
-    history,
-  ).catch((e: unknown) => {
+      spans,
+      history,
+    );
+    return c.json({ answer, cards });
+  } catch (e) {
+    if (!modelAsked) traceUnanswered(text, sessionHash, started, spans, e instanceof ApiError ? e.message : "error before the model call");
+    if (e instanceof Anthropic.RateLimitError) throw new ApiError(429, "The concierge is busy right now. Try again in a minute.");
     if (e instanceof Anthropic.APIError) {
       console.warn(`concierge model call failed: HTTP ${e.status}`);
       throw new ApiError(502, "The concierge is unavailable right now. Try again in a minute.");
     }
     throw e;
-  });
-  const { answer, cards } = await ask;
-  return c.json({ answer, cards });
+  }
 });
 
 // A student who needs a person picks chat, a callback in 5-10 minutes, or a call at a set time. In production this

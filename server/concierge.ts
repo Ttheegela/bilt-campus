@@ -277,7 +277,7 @@ export function buildUserTurn(facts: ConciergeFacts, question: string, history: 
     f.creditScore ? `Credit score: ${f.creditScore.score} (${f.creditScore.rating})` : "",
     f.onTimeRentMonths != null ? `On-time rent months on Bilt: ${f.onTimeRentMonths}` : "",
     f.rentReporting != null ? `Rent reporting to credit bureaus: ${f.rentReporting ? "on" : "off (opt in under Home and rent > My rent)"}` : "",
-    f.cardStatus ? `Secured Bilt Blue card: ${f.cardStatus}` : "Secured Bilt Blue card: not applied yet (Wallet > Finish setting up).",
+    f.signedIn === false ? "" : f.cardStatus ? `Secured Bilt Blue card: ${f.cardStatus}` : "Secured Bilt Blue card: not applied yet (Wallet > Finish setting up).",
     f.cardReasons.length ? `Card decision reasons: ${f.cardReasons.join(" ")}` : "",
     f.cardNextStep ? `Card next step: ${f.cardNextStep}` : "",
     f.biltMember != null ? `Has a Bilt account: ${f.biltMember ? "yes" : "no"}` : "",
@@ -318,6 +318,31 @@ const LOCATIONS: Record<string, Location> = {
   NYU: { city: "New York", region: "New York", country: "US", timezone: "America/New_York" },
   Rutgers: { city: "New Brunswick", region: "New Jersey", country: "US", timezone: "America/New_York" },
 };
+
+const factNames = (facts: ConciergeFacts) =>
+  Object.entries(facts)
+    .filter(([, v]) => v != null && !(Array.isArray(v) && v.length === 0))
+    .map(([k]) => k)
+    .join(", ");
+
+/** The Langfuse trace for a question that stopped before the model was asked (switched off, over a limit, a failed read). */
+export function traceUnanswered(question: string, sessionHash: string, start: number, toolSpans: Span[], reason: string) {
+  void sendTrace({
+    name: "concierge",
+    start,
+    end: Date.now(),
+    error: true,
+    attributes: {
+      "langfuse.trace.name": "concierge",
+      "langfuse.session.id": sessionHash,
+      "langfuse.trace.input": redact(question),
+      "langfuse.trace.output": reason,
+      "langfuse.observation.input": redact(question),
+      "langfuse.observation.output": reason,
+    },
+    children: toolSpans,
+  });
+}
 
 let client: Anthropic | undefined;
 
@@ -417,6 +442,7 @@ export async function askConcierge(
     throw e;
   } finally {
     const end = Date.now();
+    const output = answer ? redact(answer) : "error: the model call failed";
     void sendTrace({
       name: "concierge",
       start,
@@ -426,7 +452,9 @@ export async function askConcierge(
         "langfuse.trace.name": "concierge",
         "langfuse.session.id": sessionHash,
         "langfuse.trace.input": redact(question),
-        "langfuse.trace.output": answer,
+        "langfuse.trace.output": output,
+        "langfuse.observation.input": redact(question),
+        "langfuse.observation.output": output,
         campus: facts.campus,
       },
       children: [
@@ -444,9 +472,10 @@ export async function askConcierge(
             "gen_ai.usage.output_tokens": outputTokens,
             "gen_ai.response.finish_reasons": stop ?? "error",
             "web_search.requests": searches,
-            // The question only: the facts (points, score, card) stay out of Langfuse.
+            // The question and the names of the facts the model had; their values (points, score, card) stay out of Langfuse.
             "langfuse.observation.input": redact(question),
-            "langfuse.observation.output": answer,
+            "concierge.facts": factNames(facts),
+            "langfuse.observation.output": output,
           },
         },
       ],

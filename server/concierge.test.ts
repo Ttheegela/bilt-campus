@@ -1,7 +1,9 @@
 // What the concierge sends the model (facts, the recent chat, the redacted question) and what its tools do. No model call here.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildUserTurn, cleanHistory, MAX_HISTORY_TURNS, runTool, type ConciergeCard, type ConciergeFacts, type ToolDeps } from "./concierge.ts";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { askConcierge, buildUserTurn, cleanHistory, MAX_HISTORY_TURNS, runTool, type ConciergeCard, type ConciergeFacts, type ToolDeps } from "./concierge.ts";
 
 const facts: ConciergeFacts = {
   signedIn: true,
@@ -151,4 +153,54 @@ test("table check validates input and adds a booking card", async () => {
   const out = await runTool("check_table_availability", { restaurant_id: RESTAURANT, restaurant_name: "Spicy Moon", date: "2026-12-13", party_size: 2 }, deps(), cards);
   assert.match(out, /12:00 PM, 12:30 PM/);
   assert.deepEqual(cards, [{ kind: "link", label: "Book a table at Spicy Moon", url: `https://bilt-campus.netlify.app/restaurant/${RESTAURANT}?name=Spicy%20Moon` }]);
+});
+
+test("the tool loop: one tool round, then the answer, a card, and one trace without account values", async () => {
+  // A stub Anthropic API and a stub Langfuse on one local port.
+  const requests: any[] = [];
+  const traces: any[] = [];
+  const replies = [
+    { content: [{ type: "tool_use", id: "toolu_1", name: "get_invite_link", input: {} }], stop_reason: "tool_use" },
+    { content: [{ type: "text", text: "Your invite link is in the card below." }], stop_reason: "end_turn" },
+  ];
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (chunk) => (raw += chunk));
+    req.on("end", () => {
+      if (req.url?.startsWith("/v1/messages")) {
+        requests.push(JSON.parse(raw));
+        const reply = replies[requests.length - 1];
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ id: "msg_stub", type: "message", role: "assistant", model: "claude-sonnet-5-5", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 }, ...reply }));
+      } else {
+        traces.push(JSON.parse(raw));
+        res.writeHead(200).end("{}");
+      }
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const env = { ANTHROPIC_API_KEY: "stub", ANTHROPIC_BASE_URL: url, LANGFUSE_PUBLIC_KEY: "pk-stub", LANGFUSE_SECRET_KEY: "sk-stub", LANGFUSE_HOST: url };
+  const saved = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  try {
+    const out = await askConcierge(facts, "I'm a@b.edu, send my invite link", "0123456789abcdef", deps());
+    assert.equal(out.answer, "Your invite link is in the card below.");
+    assert.deepEqual(out.cards, [{ kind: "link", label: "Your invite link", url: "https://bilt-campus.netlify.app/join?ref=BC-1A2B3C4D" }]);
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0].model, "claude-sonnet-5-5");
+    assert.equal(requests[1].messages.at(-1).content[0].type, "tool_result");
+    assert.ok(!JSON.stringify(requests).includes("BC-1A2B3C4D"), "the invite code never reaches the model");
+    assert.ok(!JSON.stringify(requests).includes("a@b.edu"));
+
+    const deadline = Date.now() + 2000; // the trace is sent without awaiting
+    while (!traces.length && Date.now() < deadline) await new Promise((r) => setTimeout(r, 10));
+    assert.equal(traces.length, 1);
+    const payload = JSON.stringify(traces[0]);
+    for (const leaked of ["a@b.edu", "Bilt points:", "Credit score:", "Bilt Cash:", "BC-1A2B3C4D"]) assert.ok(!payload.includes(leaked), leaked);
+    for (const expected of ["[email]", "tool.get_invite_link", "concierge.facts", "creditScore"]) assert.ok(payload.includes(expected), expected);
+  } finally {
+    server.close();
+    for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  }
 });
