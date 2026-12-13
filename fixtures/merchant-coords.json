@@ -1,0 +1,32 @@
+{
+  "68 W 3rd St, New York City, NY": {
+    "lat": 40.729402,
+    "lon": -73.998266
+  },
+  "185 Bleecker Street, New York City, NY": {
+    "lat": 40.729202,
+    "lon": -74.001033
+  },
+  "93 Macdougal St, New York, NY": {
+    "lat": 40.729398,
+    "lon": -74.001114
+  },
+  "79 Macdougal St, New York, NY": {
+    "lat": 40.728791,
+    "lon": -74.001662
+  },
+  "15 E 12th St, New York, NY": {
+    "lat": 40.734263,
+    "lon": -73.993358
+  },
+  "88 Easton Ave, New Brunswick, NJ": {
+    "lat": 40.49785,
+    "lon": -74.448922
+  },
+  "130 Easton Ave, New Brunswick, NJ": {
+    "lat": 40.49785,
+    "lon": -74.448922
+  },
+  "377 George St, New Brunswick, NJ": null,
+  "754 Shoppes Blvd, North Brunswick, NJ": null
+}

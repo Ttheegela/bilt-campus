@@ -6,7 +6,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BenefitCard, Button, Carousel, Chip, compactPoints, OutlinedCard, ErrorNote, Row, Screen, SectionHeader, ServiceTile, Skeleton, SoftPill, Badge, Card } from "@/components/ui";
-import { CAMPUS_CENTER, CampusMap } from "@/components/CampusMap";
+import { CAMPUS_CENTER, CampusMap, type MapPin } from "@/components/CampusMap";
 import { Logo } from "@/components/Logo";
 import { distanceKm, requestLocation, useCurrentLocation } from "@/lib/location";
 import { useBookATable } from "@/lib/restaurants";
@@ -43,6 +43,31 @@ export default function Explore() {
   const deals = useApi<Deals>(`/api/deals?campus=${campus}`);
   const tables = useBookATable(campus, here ?? schoolPoint, deals.data?.restaurants);
   const signedUp = !!me.data;
+  // Map pins: partner examples near a partner campus, and Bilt restaurants that could be placed (server/geocode.ts).
+  const pins: MapPin[] = [
+    ...(partnerCampus ? (deals.data?.partners ?? []) : []).map((p) => ({
+      id: `partner-${p.id}`,
+      lat: p.lat,
+      lon: p.lon,
+      label: `${p.name} · ${p.deal.summary}`,
+      kind: "partner" as const,
+      onPress: () => router.push("/deals"),
+    })),
+    ...(tables.restaurants ?? []).flatMap((r) =>
+      r.lat != null && r.lon != null
+        ? [
+            {
+              id: `restaurant-${r.merchant_catalog_id}`,
+              lat: r.lat,
+              lon: r.lon,
+              label: r.name,
+              kind: "restaurant" as const,
+              onPress: () => router.push({ pathname: "/restaurant/[id]", params: { id: r.merchant_catalog_id, name: r.name } }),
+            },
+          ]
+        : [],
+    ),
+  ];
   const card = me.data?.card;
   const rentMonths = home.data?.onTimeRentMonths;
   const reporting = !!me.data?.consents.some((c) => c.type === "rent_reporting");
@@ -60,7 +85,7 @@ export default function Explore() {
       padded={false}
       header={
         <View style={[styles.map, { paddingTop: insets.top + 10 }]}>
-          <CampusMap campus={campus} center={here ?? schoolPoint} />
+          <CampusMap campus={campus} center={here ?? schoolPoint} pins={pins} clearTop={insets.top + 125} />
           <View style={styles.logoRow}>
             <View style={styles.logoPill}>
               <Logo size={22} />

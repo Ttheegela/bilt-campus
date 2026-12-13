@@ -40,6 +40,8 @@ export interface Partner {
   category: string;
   campus: Campus;
   area: string;
+  lat: number;
+  lon: number;
   image?: string;
   deal: { type: string; summary: string; terms: string; multiplier?: number; percentOff?: number };
 }
@@ -49,6 +51,9 @@ export interface Restaurant {
   merchant_catalog_id: string;
   description?: string;
   address?: { street?: string; city?: string; neighborhood?: string };
+  /** Where the address geocodes to (server/geocode.ts), for the map pin; missing when it couldn't be placed. */
+  lat?: number;
+  lon?: number;
   distance_miles?: number;
   offers?: { value_type: string; value?: string; total_value?: string; earned_with?: string; text?: string }[];
 }

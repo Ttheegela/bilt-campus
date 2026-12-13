@@ -14,6 +14,8 @@ import referral from "../fixtures/get_referral_summary.json" with { type: "json"
 import searchNyu from "../fixtures/omnisearch_nyu.json" with { type: "json" };
 import searchRutgers from "../fixtures/omnisearch_rutgers.json" with { type: "json" };
 import spicyMoon from "../fixtures/get_reservation_availability_b770e6b3-7532-43da-ae10-85e5b9e06966.json" with { type: "json" };
+import { withCoords } from "./geocode.ts";
+import { PARTNER_AREAS } from "./schools.ts";
 
 export const READ_TOOLS = {
   get_loyalty_user: loyalty,
@@ -98,9 +100,10 @@ export async function searchRestaurants(campus: Campus, query = "casual restaura
   const res = await read(`omnisearch:${campus}:${query}`, recorded as { merchants: Merchant[] }, () =>
     live("omnisearch", { query, categories: ["DINING"], page_size: 10, ...where }),
   );
-  const merchants = (res.data.merchants ?? [])
+  const kept = (res.data.merchants ?? [])
     .filter((m) => !ALCOHOL.test(`${m.name} ${m.description ?? ""}`))
     .map(({ ranking: _r, ...m }) => m); // drop Bilt's personal ranking hints
+  const merchants = await withCoords(kept, PARTNER_AREAS.find((a) => a.campus === campus)!); // map pins
   return { ...res, data: { merchants } };
 }
 
@@ -116,9 +119,11 @@ export async function searchRestaurantsNear(at: { lat: number; lon: number }, ca
   const res = await read(`omnisearch:${lat},${lon}:${query}`, recorded, () =>
     live("omnisearch", { query, categories: ["DINING"], page_size: 10, latitude: lat, longitude: lon }),
   );
-  const merchants = (res.data.merchants ?? [])
+  const kept = (res.data.merchants ?? [])
     .filter((m) => !ALCOHOL.test(`${m.name} ${m.description ?? ""}`))
     .map(({ ranking: _r, ...m }) => m);
+  const near = res.source === "live" ? { lat, lon } : PARTNER_AREAS.find((a) => a.campus === campus)!;
+  const merchants = await withCoords(kept, near); // map pins
   return { ...res, data: { merchants }, near: res.source === "live" ? ("you" as const) : campus };
 }
 

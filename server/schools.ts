@@ -19,12 +19,12 @@ const CACHE_MS = 10 * 60_000;
 const cache = new Map<string, { at: number; value: School[] }>();
 
 /** Areas with sample partners: center and radius in km. */
-const PARTNER_AREAS = [
+export const PARTNER_AREAS = [
   { campus: "nyu", lat: 40.7295, lon: -73.9965, km: 3 },
   { campus: "rutgers-nb", lat: 40.5008, lon: -74.4474, km: 5 },
 ] as const;
 
-function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
+export function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
   const r = (d: number) => (d * Math.PI) / 180;
   const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
