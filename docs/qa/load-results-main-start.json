@@ -1,0 +1,20 @@
+[
+  {
+    "name": "POST /api/onboarding/start",
+    "connections": 100,
+    "requests": 41329,
+    "rps": 4134,
+    "p50": 22,
+    "p95": 30,
+    "p99": 41,
+    "max": 639,
+    "non2xx": 41305,
+    "codes": {
+      "200": 24,
+      "429": 41305
+    },
+    "errors": 0,
+    "timeouts": 0,
+    "peakRssMb": 3214
+  }
+]

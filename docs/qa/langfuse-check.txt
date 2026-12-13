@@ -1,0 +1,39 @@
+# node --env-file=.env scripts/langfuse-check.mjs   (2026-12-13 01:51 ET, main b87e86f, stub model)
+
+== signed out: trace 435ae21a6cc3bc31f9178475db45ac85, session a0d091e2e89f1dc5
+root input/output: "I'm [name], [email], passport [document-number]. What deals are near campus?" / "QA check: here are sample partner deals near campus."
+question as traced: "I'm [name], [email], passport [document-number]. What deals are near campus?"
+answer as traced:   "QA check: here are sample partner deals near campus."
+latency:  10 ms
+observations: concierge (SPAN), anthropic.messages.create (GENERATION), bilt.omnisearch (TOOL), bilt.get_loyalty_user (TOOL), bilt.get_user_credit_score (TOOL), bilt.get_payment_history_v3 (TOOL), bilt.get_offers (TOOL)
+  PASS one trace with one root span
+  PASS question is redacted (email, passport, SEVIS)
+  PASS answer is traced
+  PASS latency recorded
+  PASS 5 Bilt tool spans
+  PASS 1 generation
+  PASS no name anywhere in the trace
+  PASS no email anywhere in the trace
+  PASS no passport number anywhere in the trace
+  PASS no SEVIS id anywhere in the trace
+  PASS no points anywhere in the trace
+  PASS no credit score anywhere in the trace
+
+== signed in: trace c31c5b73b8d11a733e68f2b31d9ed651, session e20de2301f6a18e6
+root input/output: "Why is my limit $500? My SEVIS is [sevis-id]." / "QA check: here are sample partner deals near campus."
+question as traced: "Why is my limit $500? My SEVIS is [sevis-id]."
+answer as traced:   "QA check: here are sample partner deals near campus."
+latency:  2 ms
+observations: concierge (SPAN), anthropic.messages.create (GENERATION), bilt.omnisearch (TOOL), bilt.get_payment_history_v3 (TOOL), bilt.get_offers (TOOL), bilt.get_user_credit_score (TOOL), bilt.get_loyalty_user (TOOL)
+  PASS one trace with one root span
+  PASS question is redacted (email, passport, SEVIS)
+  PASS answer is traced
+  PASS latency recorded
+  PASS 5 Bilt tool spans
+  PASS 1 generation
+  PASS no name anywhere in the trace
+  PASS no email anywhere in the trace
+  PASS no passport number anywhere in the trace
+  PASS no SEVIS id anywhere in the trace
+  PASS no points anywhere in the trace
+  PASS no credit score anywhere in the trace

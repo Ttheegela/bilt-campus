@@ -1,0 +1,31 @@
+[us] HTTP 401 GET /api/me
+[us] console error: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[us] shot us-01-explore-signed-out.png
+[us] HTTP 401 GET /api/me
+[us] console error: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[us] shot us-02-welcome.png
+[us] shot us-03-onboarding-overview.png
+[us] shot us-04-about-school-search.png
+[us] shot us-05-about-filled.png
+[us] shot us-06-status.png
+[us] shot us-07-documents.png
+[us] shot us-08-documents-verified.png
+[review button before ability to pay] aria-disabled=true
+[us] shot us-09-deposit.png
+[us] shot us-10-review.png
+[us] shot us-11-decision.png
+[us] shot us-12-explore-signed-in.png
+[us] shot us-13-deals.png
+[us] shot us-14-home-rent.png
+[us] shot us-15-points.png
+[us] shot us-16-wallet.png
+[us] shot us-17-concierge-empty.png
+[us] shot us-18-concierge-answer.png
+[us] shot us-19-wallet-your-data.png
+[us] dialog: This deletes your Bilt Campus profile, Rental Passport and referrals. Records the law requires (the document check, card decisions and your deposit pledge) are 
+[us] HTTP 401 GET /api/me
+[us] console error: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[us] shot us-20-after-delete.png
+[us] HTTP 401 GET /api/me
+[us] console error: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[us] GET /api/me after delete: 401
