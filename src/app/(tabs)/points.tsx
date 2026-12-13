@@ -3,7 +3,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { CalendarDays, Coins, Globe, KeyRound, ShoppingBasket, Smartphone, Star, TicketPercent, UserPlus } from "lucide-react-native";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Linking, Text, View } from "react-native";
 import { Badge, BenefitCard, Button, Card, Carousel, Field, OutlinedCard, RowCard, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, TopBar, type LucideIcon } from "@/components/ui";
 import { HousingReferralCard } from "@/components/HousingReferralCard";
 import { InviteCard } from "@/components/InviteCard";
@@ -66,7 +66,17 @@ function PointsHome({ go }: { go: (t: Tab) => void }) {
         {perks.length
           ? perks.map((o) => {
               const [, icon, photo] = PERK_ICON.find(([re]) => re.test(o.benefit_title))!;
-              return <BenefitCard key={o.benefit_title} icon={icon} title={o.benefit_title} body={o.benefit_description} photo={photo} />;
+              const link = o.default_link;
+              return (
+                <BenefitCard
+                  key={o.benefit_title}
+                  icon={icon}
+                  title={o.benefit_title}
+                  body={o.benefit_description}
+                  photo={photo}
+                  onPress={link ? () => void Linking.openURL(link) : undefined}
+                />
+              );
             })
           : [0, 1].map((i) => <Skeleton key={i} width={276} height={340} r={26} />)}
       </Carousel>

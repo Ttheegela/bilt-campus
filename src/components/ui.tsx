@@ -335,7 +335,13 @@ export function BenefitCard({
   width?: number;
 }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={({ pressed }) => [styles.benefit, { width }, pressed && { opacity: 0.9 }]}>
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityLabel={title}
+      style={({ pressed }) => [styles.benefit, { width }, pressed && { opacity: 0.9 }]}
+    >
       <View style={{ paddingHorizontal: 22, paddingTop: 22, paddingBottom: 16, gap: 10, flex: 1 }}>
         <Icon as={icon} size={21} color={colors.gold} strokeWidth={1.6} />
         <Text style={type.cardTitle} numberOfLines={2}>
@@ -352,10 +358,12 @@ export function BenefitCard({
             <Text style={type.micro}>{tag}</Text>
           </Glass>
         ) : null}
-        <View style={styles.viewChip}>
-          <Text style={[type.label, { fontSize: 14 }]}>{cta}</Text>
-          <Icon as={ArrowUpRight} size={15} strokeWidth={2} />
-        </View>
+        {onPress ? (
+          <View style={styles.viewChip}>
+            <Text style={[type.label, { fontSize: 14 }]}>{cta}</Text>
+            <Icon as={ArrowUpRight} size={15} strokeWidth={2} />
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );

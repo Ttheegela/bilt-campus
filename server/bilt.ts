@@ -104,6 +104,24 @@ export async function searchRestaurants(campus: Campus, query = "casual restaura
   return { ...res, data: { merchants } };
 }
 
+/**
+ * Restaurants on Bilt near a point (the student's current location). Live: Bilt's search at that point, rounded to
+ * about 1 km. Recorded: there's no recording for arbitrary places, so it returns the campus list and says so in
+ * \`near\`. The point is used for this search only: not logged, not stored.
+ */
+export async function searchRestaurantsNear(at: { lat: number; lon: number }, campus: Campus, query = "casual restaurants") {
+  const lat = Math.round(at.lat * 100) / 100;
+  const lon = Math.round(at.lon * 100) / 100;
+  const recorded = CAMPUSES[campus].recorded as { merchants: Merchant[] };
+  const res = await read(`omnisearch:${lat},${lon}:${query}`, recorded, () =>
+    live("omnisearch", { query, categories: ["DINING"], page_size: 10, latitude: lat, longitude: lon }),
+  );
+  const merchants = (res.data.merchants ?? [])
+    .filter((m) => !ALCOHOL.test(`${m.name} ${m.description ?? ""}`))
+    .map(({ ranking: _r, ...m }) => m);
+  return { ...res, data: { merchants }, near: res.source === "live" ? ("you" as const) : campus };
+}
+
 export async function availability(merchantId: string, date: string, partySize = 2) {
   const recorded = RECORDED_AVAILABILITY[merchantId] ?? { has_availability: false, available_reservations: [] };
   return read(`availability:${merchantId}:${date}:${partySize}`, recorded, () =>

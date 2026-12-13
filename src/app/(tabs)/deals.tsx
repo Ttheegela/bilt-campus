@@ -4,12 +4,15 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
 import { router, useLocalSearchParams } from "expo-router";
-import { CircleCheck, Coffee, Lock, MapPin, Utensils } from "lucide-react-native";
+import { CircleCheck, Coffee, Lock, MapPin, Navigation, Utensils } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { Badge, BenefitCard, Button, Card, Carousel, ErrorNote, Row, Screen, SectionHeader, Skeleton, SoftPill, SourceBadge, TopBar } from "@/components/ui";
 import { ApiError, get, imageUrl, post, useApi } from "@/lib/api";
+import { CAMPUS_CENTER } from "@/components/CampusMap";
+import { distanceKm, useCurrentLocation } from "@/lib/location";
 import { photos } from "@/lib/photos";
+import { useBookATable } from "@/lib/restaurants";
 import type { BiltHome, Campus, Deals as DealsT, Me } from "@/lib/types";
 import { colors, radius, space, type } from "@/lib/theme";
 
@@ -23,9 +26,17 @@ interface PrepaidDeal {
 export default function Deals() {
   const me = useApi<Me>("/api/me");
   const home = useApi<BiltHome>("/api/bilt/home");
-  const [pick, setPick] = useState<Campus>();
-  const campus = pick ?? me.data?.student.campus ?? "nyu";
+  // "Near you" (when location is allowed) or a campus. Partner deals are per campus; restaurants follow "Near you".
+  const loc = useCurrentLocation();
+  const here = loc.status === "granted" ? loc.coords : undefined;
+  const [pick, setPick] = useState<Campus | "you">();
+  const nearYouPicked = (pick ?? (here ? "you" : undefined)) === "you" && !!here;
+  const nearestCampus = here
+    ? (Object.keys(CAMPUS_CENTER) as Campus[]).sort((a, b) => distanceKm(here, CAMPUS_CENTER[a]) - distanceKm(here, CAMPUS_CENTER[b]))[0]
+    : undefined;
+  const campus: Campus = pick && pick !== "you" ? pick : ((nearYouPicked ? nearestCampus : undefined) ?? me.data?.student.campus ?? "nyu");
   const deals = useApi<DealsT>(`/api/deals?campus=${campus}`);
+  const tables = useBookATable(campus, nearYouPicked ? here : undefined, deals.data?.restaurants);
   const prepaid = useApi<PrepaidDeal>("/api/checkout/deal");
   const { order } = useLocalSearchParams<{ order?: string }>();
   const [buying, setBuying] = useState(false);
@@ -89,8 +100,9 @@ export default function Deals() {
 
       <SectionHeader title="Deals near campus" subtitle="Extra points when you pay with your Bilt card" />
       <View style={{ flexDirection: "row", gap: space.sm, marginBottom: space.lg }}>
-        <SoftPill label="NYU" icon={MapPin} active={campus === "nyu"} onPress={() => setPick("nyu")} />
-        <SoftPill label="Rutgers" icon={MapPin} active={campus === "rutgers-nb"} onPress={() => setPick("rutgers-nb")} />
+        {here ? <SoftPill label="Near you" icon={Navigation} active={nearYouPicked} onPress={() => setPick("you")} /> : null}
+        <SoftPill label="NYU" icon={MapPin} active={!nearYouPicked && campus === "nyu"} onPress={() => setPick("nyu")} />
+        <SoftPill label="Rutgers" icon={MapPin} active={!nearYouPicked && campus === "rutgers-nb"} onPress={() => setPick("rutgers-nb")} />
       </View>
       {deals.error ? (
         <ErrorNote message="Couldn't load deals." onRetry={deals.reload} />
@@ -104,11 +116,15 @@ export default function Deals() {
         </Carousel>
       )}
 
-      <SectionHeader title="Book a table" subtitle="Earn points at local restaurants" action={<SourceBadge source={deals.data?.source} />} />
+      <SectionHeader
+        title="Book a table"
+        subtitle={nearYouPicked && !tables.nearYou ? "Restaurants near you need live Bilt data; showing your nearest campus." : "Earn points at local restaurants"}
+        action={<SourceBadge source={deals.data?.source} />}
+      />
       <Card style={{ paddingVertical: 4 }}>
-        {!deals.data
+        {!tables.restaurants
           ? [0, 1, 2].map((i) => <Skeleton key={i} height={44} style={{ marginVertical: 10 }} />)
-          : deals.data.restaurants.map((r, i) => {
+          : tables.restaurants.map((r, i) => {
               const pts = r.offers?.[0]?.total_value ?? r.offers?.[0]?.value;
               return (
                 <Row
