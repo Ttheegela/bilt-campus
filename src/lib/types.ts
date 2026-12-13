@@ -5,7 +5,9 @@ export type Source = "live" | "recorded";
 export interface Me {
   student: {
     display_name: string;
-    campus: Campus;
+    /** null for someone who isn't a student (joined through a friend's invite link). */
+    campus: Campus | null;
+    is_student: boolean;
     status: "us_citizen" | "permanent_resident" | "student_visa" | "other" | null;
     is_under_21: boolean | null;
     status_recheck_on: string | null;

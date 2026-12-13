@@ -35,6 +35,8 @@ export default function Onboarding() {
 
   const [name, setName] = useState("");
   const [campus, setCampus] = useState<Campus>("nyu");
+  const [isStudent, setIsStudent] = useState(true);
+  const [biltMember, setBiltMember] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [status, setStatus] = useState<Status>();
   const [sets, setSets] = useState<SampleSet[]>();
@@ -60,7 +62,14 @@ export default function Onboarding() {
 
   const start = () =>
     run(async () => {
-      const res = await post<{ invite: string | null }>("/api/onboarding/start", { displayName: name, campus, acceptPrivacyNotice: privacy, ref });
+      const res = await post<{ invite: string | null }>("/api/onboarding/start", {
+        displayName: name,
+        student: isStudent,
+        campus: isStudent ? campus : undefined,
+        biltMember,
+        acceptPrivacyNotice: privacy,
+        ref,
+      });
       setInvited(res.invite === "joined");
       invalidate("/api/me");
       setStep(1);
@@ -108,8 +117,10 @@ export default function Onboarding() {
 
       {step === 0 && (
         <View style={{ gap: space.lg, marginTop: space.md }}>
-          <Text style={type.hero}>Join Bilt as a student</Text>
-          <Text style={type.dim}>Build credit from rent, get a card on day one, and save near campus.</Text>
+          <Text style={type.hero}>{isStudent ? "Join Bilt as a student" : "Join Bilt Campus"}</Text>
+          <Text style={type.dim}>
+            {isStudent ? "Build credit from rent, get a card on day one, and save near campus." : "Build credit from rent and get a card on day one."}
+          </Text>
           <TextInput
             value={name}
             onChangeText={setName}
@@ -120,9 +131,16 @@ export default function Onboarding() {
             maxLength={40}
           />
           <View style={{ flexDirection: "row", gap: space.sm }}>
-            <Chip label="NYU" active={campus === "nyu"} onPress={() => setCampus("nyu")} />
-            <Chip label="Rutgers New Brunswick" active={campus === "rutgers-nb"} onPress={() => setCampus("rutgers-nb")} />
+            <Chip label="I'm a student" active={isStudent} onPress={() => setIsStudent(true)} />
+            <Chip label="Not a student" active={!isStudent} onPress={() => setIsStudent(false)} />
           </View>
+          {isStudent ? (
+            <View style={{ flexDirection: "row", gap: space.sm }}>
+              <Chip label="NYU" active={campus === "nyu"} onPress={() => setCampus("nyu")} />
+              <Chip label="Rutgers New Brunswick" active={campus === "rutgers-nb"} onPress={() => setCampus("rutgers-nb")} />
+            </View>
+          ) : null}
+          <Check checked={biltMember} onToggle={() => setBiltMember(!biltMember)} label="I already have a Bilt account" />
           <Card style={{ gap: space.sm }}>
             <Text style={type.heading}>Privacy notice</Text>
             <Text style={type.dim}>
@@ -137,7 +155,7 @@ export default function Onboarding() {
 
       {step === 1 && (
         <View style={{ gap: space.md, marginTop: space.md }}>
-          {invited ? <Text style={[type.small, { color: colors.good }]}>You joined through a classmate's invite link.</Text> : null}
+          {invited ? <Text style={[type.small, { color: colors.good }]}>You joined through a friend's invite link.</Text> : null}
           <Text style={type.title}>What's your citizenship or immigration status?</Text>
           <Text style={type.dim}>This decides which documents you'll use. It never affects your limit.</Text>
           {STATUS_OPTIONS.map((o) => (
