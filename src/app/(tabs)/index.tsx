@@ -161,7 +161,7 @@ export default function Explore() {
           </Carousel>
         )}
 
-        <SectionHeader title={`Book a table near ${tables.nearYou ? "you" : CAMPUS[campus].label}`} subtitle="Restaurants on Bilt. Availability is live." />
+        <SectionHeader title="Book a table" subtitle={tables.nearYou ? "Restaurants on Bilt near you. Availability is live." : "Restaurants on Bilt. Availability is live."} />
         <Card style={{ paddingVertical: 4 }}>
           {!tables.restaurants
             ? [0, 1, 2].map((i) => <Skeleton key={i} height={44} style={{ marginVertical: 10 }} />)
