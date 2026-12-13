@@ -33,7 +33,7 @@ stays disabled without ability to pay. It's covered by the API tests in `server/
 | ID | What | Status |
 |---|---|---|
 | BUG-12 | After "Delete my data", Explore kept showing "Curated for you, Jordan" with documents and card marked Done (stale client cache). | fixed in `c76ccb6`; `us-20` and `f1-20` now show signed-out Explore |
-| BUG-13 | Every deep link (`/join`, `/deals`, `/concierge`, `/shared/<token>`, `/restaurant/<id>`) returns 404 under `netlify dev`; only `/` loads. The shared `:8888` server does the same. If a deploy behaves the same, invite links and Rental Passport share links are broken. | open: needs a check on a deploy preview (production is off-limits to QA) |
+| BUG-13 | Every deep link (`/join`, `/deals`, `/concierge`, `/shared/<token>`, `/restaurant/<id>`) returns 404 under `netlify dev`; only `/` loads. The shared `:8888` server does the same. If a deploy behaves the same, invite links and Rental Passport share links are broken. | dev-only: the developer reports deploys honor the redirects; not re-checked by QA (production is off-limits) |
 | BUG-14 | Signed-out Explore showed "Couldn't load your Bilt data. Retry" to every new visitor. | fixed in `c76ccb6`; no `/api/bilt/home` call and no error card when signed out |
 
 ## Confusing screens
