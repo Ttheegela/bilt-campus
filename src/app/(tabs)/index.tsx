@@ -5,7 +5,7 @@ import { CalendarDays, CreditCard, Globe, GraduationCap, KeyRound, MessageSquare
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BenefitCard, Carousel, Chip, ErrorNote, Row, Screen, SectionHeader, ServiceTile, Skeleton, SoftPill, Badge, Card } from "@/components/ui";
+import { BenefitCard, Carousel, Chip, compactPoints, ErrorNote, Row, Screen, SectionHeader, ServiceTile, Skeleton, SoftPill, Badge, Card } from "@/components/ui";
 import { InviteCard } from "@/components/InviteCard";
 import { CampusMap } from "@/components/CampusMap";
 import { imageUrl, useApi } from "@/lib/api";
@@ -15,7 +15,6 @@ import { colors, radius, space, type } from "@/lib/theme";
 
 const CAMPUS = { nyu: { label: "NYU", area: "Washington Square" }, "rutgers-nb": { label: "Rutgers", area: "College Ave" } } as const;
 
-const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : String(n));
 
 export default function Explore() {
   const insets = useSafeAreaInsets();
@@ -35,7 +34,7 @@ export default function Explore() {
         <View style={[styles.map, { paddingTop: insets.top + 10 }]}>
           <CampusMap campus={campus} />
           <View style={styles.chips}>
-            <Chip icon={User} iconColor={colors.blue} label={home.data ? `${compact(home.data.points)} pts` : "— pts"} onPress={() => router.push("/points")} />
+            <Chip icon={User} textColor={colors.blue} label={home.data ? `${compactPoints(home.data.points)} pts` : "— pts"} onPress={() => router.push("/account")} />
             <View style={{ flex: 1 }} />
             <Chip icon={CalendarDays} onPress={() => router.push("/home")} />
             <Chip icon={Navigation} label={`Near ${CAMPUS[campus].label}`} chevron onPress={() => setPick(campus === "nyu" ? "rutgers-nb" : "nyu")} />
@@ -102,13 +101,13 @@ export default function Explore() {
 
         <Text style={[type.headline, { marginTop: space.xxl + 8 }]}>Students unlock rewards in their neighborhood</Text>
 
-        <SectionHeader title="Earn points at campus partners" subtitle="Pay with your Bilt card. Partners pay for placement through Whop." />
+        <SectionHeader title="Earn points at campus partners" subtitle="Pay with your Bilt card near campus." />
         {deals.error ? (
           <ErrorNote message="Couldn't load campus partners." onRetry={deals.reload} />
         ) : !deals.data ? (
           <Carousel>
             {[0, 1].map((i) => (
-              <Skeleton key={i} width={276} height={340} r={radius.xl} />
+              <Skeleton key={i} width={278} height={324} r={radius.xl} />
             ))}
           </Carousel>
         ) : (
@@ -154,8 +153,8 @@ export default function Explore() {
 
 const styles = StyleSheet.create({
   map: { height: 290, backgroundColor: "#EEF0EC", overflow: "hidden" },
-  chips: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: space.lg },
-  sheet: { marginTop: -26, backgroundColor: colors.sheet, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: space.xl, paddingTop: 10, minHeight: 700 },
+  chips: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: space.xl },
+  sheet: { marginTop: -26, backgroundColor: colors.sheet, borderTopLeftRadius: 30, borderTopRightRadius: 32, paddingHorizontal: space.page, paddingTop: 10, minHeight: 700 },
   handle: { alignSelf: "center", width: 38, height: 5, borderRadius: 3, backgroundColor: "rgba(0,0,0,0.15)" },
 });
 

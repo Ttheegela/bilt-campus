@@ -25,6 +25,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="onboarding" />
           <Stack.Screen name="concierge" options={{ presentation: "modal" }} />
+          <Stack.Screen name="account" options={{ presentation: "modal" }} />
         </Stack>
       </View>
     </SafeAreaProvider>

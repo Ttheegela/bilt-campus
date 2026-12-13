@@ -1,10 +1,10 @@
 // Points tab, laid out like Bilt's "Points | Credits | Status": points balance and perks, the move-out referral
 // (paid by Bilt in points), and the yes/no property-manager rating.
 import { router, useLocalSearchParams } from "expo-router";
-import { CalendarDays, Globe, KeyRound, ShoppingBasket, Smartphone, Sparkles, Star, TicketPercent, UserPlus } from "lucide-react-native";
+import { CalendarDays, Coins, Globe, KeyRound, ShoppingBasket, Smartphone, Star, TicketPercent, UserPlus } from "lucide-react-native";
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { Badge, BenefitCard, Button, Card, Carousel, Field, OutlinedCard, RowCard, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, type LucideIcon } from "@/components/ui";
+import { Badge, BenefitCard, Button, Card, Carousel, Field, OutlinedCard, RowCard, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, TopBar, type LucideIcon } from "@/components/ui";
 import { HousingReferralCard } from "@/components/HousingReferralCard";
 import { InviteCard } from "@/components/InviteCard";
 import { ApiError, post, useApi } from "@/lib/api";
@@ -15,15 +15,17 @@ import { colors, space, type } from "@/lib/theme";
 type Tab = "points" | "refer" | "rate";
 
 export default function PointsTab() {
+  const home = useApi<BiltHome>("/api/bilt/home");
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(params.tab === "refer" || params.tab === "rate" ? params.tab : "points");
   return (
     <Screen>
+      <TopBar points={home.data?.points} />
       <Segmented<Tab>
         value={tab}
         onChange={setTab}
         options={[
-          { value: "points", label: "Points", icon: Sparkles },
+          { value: "points", label: "Points", icon: Coins },
           { value: "refer", label: "Refer" },
           { value: "rate", label: "Rate" },
         ]}

@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Check, Clock, Flag, House, KeyRound, Link2, Receipt, ShieldCheck, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { Platform, Share, Text, View } from "react-native";
-import { Badge, Button, Card, ErrorNote, FeatureBox, Field, OutlinedCard, Row, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge } from "@/components/ui";
+import { Badge, Button, Card, ErrorNote, FeatureBox, Field, OutlinedCard, Row, Screen, SectionHeader, Segmented, Skeleton, SoftPill, SourceBadge, TopBar } from "@/components/ui";
 import { ApiError, del, post, useApi } from "@/lib/api";
 import type { BiltHome, Me, Source } from "@/lib/types";
 import { colors, space, type } from "@/lib/theme";
@@ -30,10 +30,12 @@ interface PassportData {
 type Tab = "rent" | "passport";
 
 export default function HomeTab() {
+  const home = useApi<BiltHome>("/api/bilt/home");
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(params.tab === "passport" ? "passport" : "rent");
   return (
     <Screen>
+      <TopBar points={home.data?.points} />
       <Segmented<Tab>
         value={tab}
         onChange={setTab}
@@ -70,7 +72,7 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
 
   return (
     <View>
-      <Text style={[type.headline, { marginBottom: space.lg }]}>Rent and credit</Text>
+      <Text style={[type.address, { marginBottom: space.page }]}>Rent and credit</Text>
 
       <OutlinedCard style={{ gap: space.lg }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
@@ -78,7 +80,7 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
           <Text style={type.cardTitle}>Rent Reporting</Text>
           {on ? <Badge label="On" /> : null}
         </View>
-        <Text style={type.body}>Your on-time rent on Bilt becomes credit history. Opt in, and see exactly what's reported each month.</Text>
+        <Text style={[type.dim, { fontSize: 16, lineHeight: 22 }]}>Your on-time rent on Bilt becomes credit history. Opt in, and see exactly what's reported each month.</Text>
         <FeatureBox
           items={[
             { icon: KeyRound, text: months == null ? "On-time months from your Bilt rent history" : `${months} on-time rent months on Bilt so far` },
@@ -87,15 +89,15 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
           ]}
         />
         {on ? (
-          <Button label="Turn off reporting" variant="secondary" onPress={() => setReporting(false)} loading={busy} />
+          <Button size="sm" label="Turn off reporting" variant="secondary" onPress={() => setReporting(false)} loading={busy} />
         ) : (
-          <Button label={me.data ? "Report my rent" : "Join to report your rent"} onPress={() => setReporting(true)} loading={busy} />
+          <Button size="sm" label={me.data ? "Report my rent" : "Join to report your rent"} onPress={() => setReporting(true)} loading={busy} />
         )}
         <View style={{ height: 1, backgroundColor: colors.stroke }} />
         <Row first icon={Flag} title="Reported months and disputes" onPress={onPassport} />
       </OutlinedCard>
 
-      <SectionHeader title="Credit" subtitle="From Bilt's credit monitoring" action={<SourceBadge source={home.data?.source} />} />
+      <SectionHeader title="Credit" subtitle="Updated monthly" action={<SourceBadge source={home.data?.source} />} />
       {home.error ? (
         <ErrorNote message="Couldn't load your credit data." onRetry={home.reload} />
       ) : (
@@ -113,7 +115,7 @@ function MyRent({ onPassport }: { onPassport: () => void }) {
         </Card>
       )}
 
-      <SectionHeader title="Payment history" subtitle="Read from Bilt. You pay rent in the Bilt app." action={<SourceBadge source={payments.data?.source} />} />
+      <SectionHeader title="Payment history" subtitle="Rent is paid in the Bilt app." action={<SourceBadge source={payments.data?.source} />} />
       <Card style={{ paddingVertical: 4 }}>
         {payments.loading && !payments.data
           ? [0, 1, 2].map((i) => <Skeleton key={i} height={40} style={{ marginVertical: 10 }} />)
@@ -179,7 +181,7 @@ function Passport() {
 
   return (
     <View>
-      <Text style={[type.headline, { marginBottom: space.lg }]}>Rental Passport</Text>
+      <Text style={[type.address, { marginBottom: space.page }]}>Rental Passport</Text>
       <OutlinedCard style={{ gap: space.lg }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.text, alignItems: "center", justifyContent: "center" }}>

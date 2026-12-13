@@ -37,9 +37,9 @@ import { colors, radius, space, TAP, type } from "@/lib/theme";
 
 type Status = "us_citizen" | "permanent_resident" | "student_visa" | "other";
 const STATUS_OPTIONS: { value: Status; label: string; detail: string; icon: LucideIcon }[] = [
-  { value: "student_visa", label: "Student visa (F-1 or J-1)", detail: "Use your passport and I-20. No SSN needed.", icon: Globe },
-  { value: "us_citizen", label: "U.S. citizen", detail: "Use a U.S. driver's license or passport.", icon: IdCard },
-  { value: "permanent_resident", label: "Permanent resident", detail: "Use your green card.", icon: BookUser },
+  { value: "student_visa", label: "Passport and I-20", detail: "On an F-1 or J-1 student visa. No SSN needed.", icon: Globe },
+  { value: "us_citizen", label: "U.S. driver's license or passport", detail: "U.S. citizen", icon: IdCard },
+  { value: "permanent_resident", label: "Green card", detail: "Permanent resident", icon: BookUser },
   { value: "other", label: "Something else", detail: "We'll show you what works.", icon: Users },
 ];
 
@@ -52,6 +52,14 @@ interface SampleSet {
 
 type Step = "intro" | "overview" | "about" | "status" | "docs" | "scan" | "deposit" | "review" | "done";
 const PROGRESS: Partial<Record<Step, number>> = { about: 1, status: 2, docs: 3, scan: 4, deposit: 5, review: 6 };
+const STEP_LABEL: Partial<Record<Step, string>> = {
+  about: "Step 1 of 3 · About you",
+  status: "Step 1 of 3 · About you",
+  docs: "Step 2 of 3 · Verify your identity",
+  scan: "Step 2 of 3 · Verify your identity",
+  deposit: "Step 3 of 3 · Set up your card",
+  review: "Step 3 of 3 · Set up your card",
+};
 const DEPOSITS = [20000, 50000, 100000, 200000];
 const usd = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
 
@@ -125,7 +133,10 @@ export default function Onboarding() {
   const saveStatus = () =>
     run(async () => {
       await post("/api/onboarding/status", { status });
-      setSets(await get<SampleSet[]>("/api/onboarding/sample-documents"));
+      const all = await get<SampleSet[]>("/api/onboarding/sample-documents");
+      setSets(all);
+      const usable = all.filter((x) => (status === "student_visa" ? x.forStatus === "student_visa" : x.forStatus !== "student_visa"));
+      if (usable.length === 1) setPicked(usable[0].id);
       setStep("docs");
     });
 
@@ -174,8 +185,8 @@ export default function Onboarding() {
   }
 
   const footer: Record<string, ReactNode> = {
-    overview: <Button label="Continue" trailing={ArrowRight} onPress={() => setStep("about")} />,
-    about: <Button label="Continue" trailing={ArrowRight} onPress={start} loading={busy} disabled={!name.trim() || !privacy} />,
+    overview: <Button label="Continue" trailing={ArrowRight} onPress={() => setStep("about")} disabled={!privacy} />,
+    about: <Button label="Continue" trailing={ArrowRight} onPress={start} loading={busy} disabled={!name.trim()} />,
     status: <Button label="Continue" trailing={ArrowRight} onPress={saveStatus} loading={busy} disabled={!status} />,
     docs: <Button label="Check documents" icon={ScanLine} onPress={verify} loading={busy} disabled={!picked} />,
     scan: verified ? <Button label="Continue" trailing={ArrowRight} onPress={() => setStep("deposit")} /> : null,
@@ -186,6 +197,7 @@ export default function Onboarding() {
   return (
     <Shell
       progress={PROGRESS[step]}
+      stepLabel={STEP_LABEL[step]}
       onBack={back[step] && !(step === "status" && me.data) ? () => setStep(back[step]!) : undefined}
       onClose={close}
       footer={footer[step]}
@@ -212,12 +224,18 @@ export default function Onboarding() {
               </View>
             ))}
           </Card>
-          <View style={{ flexDirection: "row", gap: space.md, alignItems: "flex-start" }}>
-            <ShieldCheck size={18} color={colors.textDim} />
-            <Text style={[type.small, { flex: 1 }]}>
-              We keep only what the law and your card need. Document numbers are encrypted, images are never stored, and you can delete your data any time.
+          <OutlinedCard style={{ gap: space.md }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+              <ShieldCheck size={18} color={colors.text} />
+              <Text style={type.cardTitle}>Privacy notice</Text>
+            </View>
+            <Text style={type.dim}>
+              We keep only what the law and your card need: first name, campus, status, the type and number of the document we check (encrypted),
+              your consents and your card. Never document images or your nationality. Delete your data any time.
             </Text>
-          </View>
+            <Checkbox checked={privacy} onToggle={() => setPrivacy(!privacy)} label="I've read the privacy notice" />
+          </OutlinedCard>
+          <Text style={[type.small, { textAlign: "center" }]}>Takes about 2 minutes</Text>
         </View>
       )}
 
@@ -241,21 +259,13 @@ export default function Onboarding() {
             ) : null}
             <Checkbox checked={biltMember} onToggle={() => setBiltMember(!biltMember)} label="I already have a Bilt account" />
           </View>
-          <OutlinedCard style={{ gap: space.md }}>
-            <Text style={type.cardTitle}>Privacy notice</Text>
-            <Text style={type.dim}>
-              We store your first name, campus, status, the type and number of the document we check (encrypted), your consents and your card. We
-              never store document images or ask your nationality.
-            </Text>
-            <Checkbox checked={privacy} onToggle={() => setPrivacy(!privacy)} label="I've read the privacy notice" />
-          </OutlinedCard>
           {ref ? <Badge label="Joining with a friend's invite" /> : null}
         </View>
       )}
 
       {step === "status" && (
         <View style={{ gap: space.lg }}>
-          <Title title="What's your citizenship or immigration status?" subtitle="It decides which documents you use. It never affects your limit." />
+          <Title title="Which documents will you use?" subtitle="This decides how we check your identity. It never affects your limit." />
           {STATUS_OPTIONS.map((o) => {
             const on = status === o.value;
             return (
@@ -284,11 +294,11 @@ export default function Onboarding() {
                   <Text style={type.cardTitle}>{s.title}</Text>
                   {s.documents.map((d) => (
                     <View key={d.docType} style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
-                      <IconTile icon={d.docType === "i20" ? GraduationCap : d.docType === "passport" ? BookUser : IdCard} size={40} round bg={d.docType === "i20" ? "#E3F1E8" : "#E4EAF5"} />
+                      <IconTile icon={d.docType === "i20" ? GraduationCap : d.docType === "passport" ? BookUser : IdCard} size={40} round />
                       <View style={{ flex: 1 }}>
                         <Text style={type.label}>{d.label}</Text>
                         <Text style={type.small}>
-                          {d.holder} · {d.documentNumber} · expires {d.expiresOn}
+                          Specimen holder {d.holder} · {d.documentNumber} · expires {d.expiresOn}
                         </Text>
                       </View>
                     </View>
@@ -346,7 +356,7 @@ export default function Onboarding() {
             <Text style={type.cardTitle}>Ability to pay</Text>
             <Checkbox checked={income} onToggle={() => setIncome(!income)} label="I have my own income or savings" detail="Campus job, stipend or savings" />
             <Checkbox checked={cosigner} onToggle={() => setCosigner(!cosigner)} label="I have a cosigner aged 21 or older" />
-            <Text style={type.small}>Under 21, one of these is required by law (Reg Z 1026.51(b)).</Text>
+            <Text style={type.small}>If you're under 21, the law requires one of these (Reg Z 1026.51(b)).</Text>
           </OutlinedCard>
         </View>
       )}
@@ -380,7 +390,23 @@ function Title({ title, subtitle, center }: { title: string; subtitle?: string; 
   );
 }
 
-function Shell({ children, progress, onBack, onClose, footer, error }: { children: ReactNode; progress?: number; onBack?: () => void; onClose: () => void; footer?: ReactNode; error?: string }) {
+function Shell({
+  children,
+  progress,
+  stepLabel,
+  onBack,
+  onClose,
+  footer,
+  error,
+}: {
+  children: ReactNode;
+  progress?: number;
+  stepLabel?: string;
+  onBack?: () => void;
+  onClose: () => void;
+  footer?: ReactNode;
+  error?: string;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -394,8 +420,9 @@ function Shell({ children, progress, onBack, onClose, footer, error }: { childre
             <View style={[styles.progressFill, { width: `${(progress / 6) * 100}%` }]} />
           </View>
         ) : null}
+        {stepLabel ? <Text style={type.small}>{stepLabel}</Text> : null}
       </View>
-      <ScrollView contentContainerStyle={{ padding: space.xl, paddingBottom: 140 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: space.page, paddingBottom: 160 }} keyboardShouldPersistTaps="handled">
         {children}
         {error ? <Text style={[type.dim, { color: colors.red, marginTop: space.lg }]}>{error}</Text> : null}
       </ScrollView>
@@ -410,7 +437,7 @@ function Intro({ onStart, onClose, invitedBy }: { onStart: () => void; onClose: 
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ height: "48%" }}>
         <Image source={photos.campus} style={StyleSheet.absoluteFill} contentFit="cover" />
-        <LinearGradient colors={["rgba(253,254,255,0)", colors.bg]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0.35 }} end={{ x: 0, y: 1 }} />
+        <LinearGradient colors={["rgba(253,254,255,0)", "rgba(253,254,255,0.6)", colors.bg]} locations={[0.55, 0.8, 1]} style={[StyleSheet.absoluteFill, { bottom: -2 }]} />
         <View style={{ position: "absolute", top: insets.top + 8, right: space.xl }}>
           <CircleButton icon={X} label="Close" onPress={onClose} onPhoto size={44} />
         </View>
@@ -449,7 +476,7 @@ function Result({ decision, invited, onFix, onDone }: { decision: CardDecision; 
   const ok = decision.status === "approved";
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 40, paddingHorizontal: space.xl, paddingBottom: 140, gap: space.xl }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 40, paddingHorizontal: space.page, paddingBottom: 170, gap: space.xl }}>
         <Text style={[type.display, { textAlign: "center" }]}>{ok ? "Your card is ready" : "Not approved yet"}</Text>
         <Text style={[type.dim, { textAlign: "center", fontSize: 15 }]}>
           {ok ? `Secured Bilt Blue with a ${usd(decision.limitCents)} limit.` : "Here's exactly why, and how to fix it."}

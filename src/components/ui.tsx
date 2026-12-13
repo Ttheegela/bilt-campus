@@ -1,7 +1,8 @@
 // Bilt-style building blocks. Every visual decision here traces to a reference frame of the Bilt app.
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
-import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, X, type LucideIcon } from "lucide-react-native";
+import { router } from "expo-router";
+import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, User, X, type LucideIcon } from "lucide-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -19,15 +20,16 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CARD_W, colors, radius, space, TAP, type } from "@/lib/theme";
+import { CARD_H, CARD_W, colors, radius, shadow, space, TAP, type } from "@/lib/theme";
 
 export type { LucideIcon };
 
-/** Room for the badge Netlify pins to the bottom of the public web copy. */
-export const WEB_BADGE_CLEARANCE = 52;
+/** Room for the "Powered by Netlify" badge that Netlify's Free plan pins to the bottom of netlify.app pages. */
+export const webBadgeClearance = () =>
+  Platform.OS === "web" && typeof location !== "undefined" && location.hostname.endsWith("netlify.app") ? 52 : 0;
 const TAB_CLEARANCE = 112;
 
-export function Icon({ as: Glyph, size = 20, color = colors.text, strokeWidth = 1.75 }: { as: LucideIcon; size?: number; color?: string; strokeWidth?: number }) {
+export function Icon({ as: Glyph, size = 20, color = colors.text, strokeWidth = 1.9 }: { as: LucideIcon; size?: number; color?: string; strokeWidth?: number }) {
   // Wrapped so the icon stacks above Glass's absolutely positioned blur layer on web.
   return (
     <View>
@@ -54,8 +56,8 @@ export function Screen({ children, header, padded = true, bottom = TAB_CLEARANCE
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{
         paddingTop: header ? 0 : insets.top + space.sm,
-        paddingBottom: insets.bottom + bottom + (Platform.OS === "web" ? WEB_BADGE_CLEARANCE : 0),
-        paddingHorizontal: padded ? space.xl : 0,
+        paddingBottom: insets.bottom + bottom + webBadgeClearance(),
+        paddingHorizontal: padded ? space.page : 0,
       }}
       showsVerticalScrollIndicator={false}
     >
@@ -111,14 +113,31 @@ export function SectionHeader({ title, subtitle, action, style }: { title: strin
 }
 
 /** Glass pill, like "4.3K pts", "Near me ⌄", "Try Text" and the "View" chip on photos. */
-export function Chip({ label, icon, onPress, chevron, iconColor, compact }: { label?: string; icon?: LucideIcon; onPress?: () => void; chevron?: boolean; iconColor?: string; compact?: boolean }) {
-  const h = compact ? 34 : 40;
+/** White pill with a soft shadow, like Bilt's "4.3k pts" chip; also used over the map. */
+export function Chip({
+  label,
+  icon,
+  onPress,
+  chevron,
+  iconColor,
+  textColor,
+  compact,
+}: {
+  label?: string;
+  icon?: LucideIcon;
+  onPress?: () => void;
+  chevron?: boolean;
+  iconColor?: string;
+  textColor?: string;
+  compact?: boolean;
+}) {
+  const h = compact ? 34 : 42;
   const body = (
-    <Glass style={[styles.chip, { height: h, paddingHorizontal: label ? (compact ? 12 : 14) : 0, width: label ? undefined : h }]}>
-      {icon ? <Icon as={icon} size={compact ? 15 : 17} color={iconColor ?? colors.text} strokeWidth={2} /> : null}
-      {label ? <Text style={[type.label, { fontSize: compact ? 14 : 15 }]}>{label}</Text> : null}
-      {chevron ? <Icon as={ChevronDown} size={16} strokeWidth={2} /> : null}
-    </Glass>
+    <View style={[styles.chip, { height: h, paddingHorizontal: label ? (compact ? 12 : 14) : 0, width: label ? undefined : h }]}>
+      {icon ? <Icon as={icon} size={compact ? 15 : 16} color={iconColor ?? textColor ?? colors.text} strokeWidth={2.2} /> : null}
+      {label ? <Text style={[type.label, { fontSize: 14, color: textColor ?? colors.text }]}>{label}</Text> : null}
+      {chevron ? <Icon as={ChevronDown} size={16} color={textColor ?? colors.text} strokeWidth={2} /> : null}
+    </View>
   );
   if (!onPress) return body;
   return (
@@ -127,6 +146,18 @@ export function Chip({ label, icon, onPress, chevron, iconColor, compact }: { la
     </Pressable>
   );
 }
+
+/** Bilt's header on every tab: the points chip (opens the account sheet) and a round calendar button. */
+export function TopBar({ points, onCalendar }: { points?: number; onCalendar?: () => void }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: space.lg }}>
+      <Chip icon={User} label={points == null ? "— pts" : `${compactPoints(points)} pts`} textColor={colors.blue} onPress={() => router.push("/account")} />
+      <CircleButton icon={CalendarDays} label="Rent Day and payments" onPress={onCalendar ?? (() => router.push("/home"))} />
+    </View>
+  );
+}
+
+export const compactPoints = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : `${n}`);
 
 /** Solid dark pill (the "Try Text" / "Try now" style) used on plain backgrounds. */
 export function SoftPill({ label, icon, onPress, gold, active }: { label: string; icon?: LucideIcon; onPress?: () => void; gold?: boolean; active?: boolean }) {
@@ -151,9 +182,11 @@ export function Button({
   trailing,
   loading,
   disabled,
+  size = "lg",
 }: {
   label: string;
   onPress: () => void;
+  size?: "lg" | "sm";
   variant?: "primary" | "secondary" | "ghost" | "danger";
   icon?: LucideIcon;
   trailing?: LucideIcon;
@@ -161,7 +194,8 @@ export function Button({
   disabled?: boolean;
 }) {
   const primary = variant === "primary";
-  const fg = primary ? colors.onPrimary : variant === "danger" ? colors.red : colors.text;
+  const off = !!(disabled || loading);
+  const fg = off && !loading ? colors.textFaint : primary ? colors.onPrimary : variant === "danger" ? colors.red : colors.text;
   return (
     <Pressable
       onPress={onPress}
@@ -170,16 +204,17 @@ export function Button({
       accessibilityState={{ disabled: !!(disabled || loading) }}
       style={({ pressed }) => [
         styles.button,
+        size === "sm" && { minHeight: 40, paddingHorizontal: space.lg },
         primary && { backgroundColor: colors.primary },
         variant === "secondary" && { backgroundColor: colors.surfaceHigh },
         variant === "ghost" && { backgroundColor: "transparent" },
         variant === "danger" && { backgroundColor: colors.redBg },
-        (disabled || loading) && { opacity: 0.3 },
+        disabled && !loading && { backgroundColor: colors.surfaceHigh },
         pressed && { opacity: 0.85 },
       ]}
     >
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Icon as={icon} size={19} color={fg} strokeWidth={2} /> : null}
-      <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
+      <Text style={[styles.buttonText, size === "sm" && { fontSize: 14 }, { color: fg }]}>{label}</Text>
       {trailing && !loading ? <Icon as={trailing} size={19} color={fg} strokeWidth={2} /> : null}
     </Pressable>
   );
@@ -206,17 +241,17 @@ export function FeatureBox({ items }: { items: { icon: LucideIcon; text: string 
     <View style={styles.featureBox}>
       {items.map((i) => (
         <View key={i.text} style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-          <Icon as={i.icon} size={17} color={colors.textDim} />
-          <Text style={[type.dim, { flex: 1 }]}>{i.text}</Text>
+          <Icon as={i.icon} size={15} strokeWidth={2} />
+          <Text style={{ flex: 1, fontSize: 14, lineHeight: 18, fontWeight: "500", color: colors.text, letterSpacing: -0.12 }}>{i.text}</Text>
         </View>
       ))}
     </View>
   );
 }
 
-export function IconTile({ icon, size = 40, color = colors.text, bg = colors.surfaceHigh, round }: { icon: LucideIcon; size?: number; color?: string; bg?: string; round?: boolean }) {
+export function IconTile({ icon, size = 48, color = colors.text, bg = colors.bg, round }: { icon: LucideIcon; size?: number; color?: string; bg?: string; round?: boolean }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: round ? size / 2 : size * 0.3, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: size, height: size, borderRadius: round ? size / 2 : size / 4, backgroundColor: bg, borderWidth: 1, borderColor: colors.stroke, alignItems: "center", justifyContent: "center" }}>
       <Icon as={icon} size={size * 0.5} color={color} />
     </View>
   );
@@ -228,10 +263,10 @@ export function RowCard({ icon, title, detail, right, onPress, iconColor }: { ic
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined} style={({ pressed }) => [styles.rowCard, pressed && { opacity: 0.85 }]}>
       {icon ? <IconTile icon={icon} color={iconColor} /> : null}
       <View style={{ flex: 1 }}>
-        <Text style={type.label}>{title}</Text>
+        <Text style={[type.label, { fontSize: 16, letterSpacing: -0.12 }]}>{title}</Text>
         {detail ? <Text style={[type.small, { marginTop: 2 }]}>{detail}</Text> : null}
       </View>
-      {right ?? (onPress ? <ChevronRight size={20} color={colors.textDim} /> : null)}
+      {right ?? (onPress ? <ChevronRight size={20} color={colors.textDim} strokeWidth={1.8} /> : null)}
     </Pressable>
   );
 }
@@ -269,7 +304,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
           <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={styles.segment}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               {o.icon && on ? <Icon as={o.icon} size={16} strokeWidth={2} /> : null}
-              <Text style={[type.label, { fontSize: 16, color: on ? colors.text : colors.textDim }]}>{o.label}</Text>
+              <Text style={[type.label, { fontSize: 16, letterSpacing: -0.12, color: on ? colors.text : colors.textDim }]}>{o.label}</Text>
             </View>
             <View style={[styles.underline, { opacity: on ? 1 : 0 }]} />
           </Pressable>
@@ -329,24 +364,24 @@ export function BenefitCard({
 /** Square photo tile with a two-line label underneath (Concierge services). */
 export function ServiceTile({ photo, label, onPress }: { photo: number | string; label: string; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ width: 86, alignItems: "center", gap: 8 }, pressed && { opacity: 0.85 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ width: 80, alignItems: "center", gap: 12 }, pressed && { opacity: 0.85 }]}>
       <View style={styles.tile}>
         <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
       </View>
-      <Text style={[type.micro, { textAlign: "center", lineHeight: 15 }]} numberOfLines={2}>
+      <Text style={[type.micro, { textAlign: "center", lineHeight: 16 }]} numberOfLines={2}>
         {label}
       </Text>
     </Pressable>
   );
 }
 
-export function Carousel({ children, gap = 14 }: { children: ReactNode; gap?: number }) {
+export function Carousel({ children, gap = 16 }: { children: ReactNode; gap?: number }) {
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: space.xl, gap }}
-      style={{ marginHorizontal: -space.xl }}
+      contentContainerStyle={{ paddingHorizontal: space.page, gap, paddingBottom: 6 }}
+      style={{ marginHorizontal: -space.page }}
       decelerationRate="fast"
     >
       {children}
@@ -403,9 +438,16 @@ export function Skeleton({ height = 16, width = "100%", style, r = radius.xs }: 
   return <Animated.View style={[{ height, width, borderRadius: r, backgroundColor: colors.surfaceHigh, opacity: o }, style]} />;
 }
 
+/** Quiet data-source note ("Live" or "Recorded"); Bilt screens never badge their own data. */
 export function SourceBadge({ source }: { source?: "live" | "recorded" | string }) {
   if (!source) return null;
-  return <Badge label={source === "live" ? "Live from Bilt" : "Recorded Bilt data"} tone={source === "live" ? "green" : "dim"} />;
+  const live = source === "live";
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: live ? colors.green : colors.textFaint }} />
+      <Text style={type.small}>{live ? "Live" : "Recorded"}</Text>
+    </View>
+  );
 }
 
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -422,24 +464,24 @@ export { ArrowUpRight, ChevronLeft, ChevronRight, X };
 export const styles = StyleSheet.create({
   pageHeader: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 52, marginBottom: space.lg },
   circle: { alignItems: "center", justifyContent: "center" },
-  chip: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline },
+  chip: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: radius.pill, backgroundColor: colors.bg, ...shadow.chip },
   softPill: { minHeight: 40, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.surfaceHigh, flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start" },
   button: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: space.xxl, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
   buttonText: { fontSize: 16, fontWeight: "500" },
-  card: { backgroundColor: colors.bg, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.stroke, padding: space.xl },
-  outlined: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.stroke, padding: space.xl, backgroundColor: colors.bg },
-  featureBox: { backgroundColor: colors.surfaceHigh, borderRadius: radius.sm, padding: space.lg, gap: 14 },
-  rowCard: { flexDirection: "row", alignItems: "center", gap: space.lg, backgroundColor: colors.surface, borderRadius: radius.md, paddingHorizontal: space.lg, minHeight: 72, paddingVertical: space.md },
+  card: { backgroundColor: colors.bg, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space.xl },
+  outlined: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space.xl, backgroundColor: colors.bg },
+  featureBox: { backgroundColor: colors.surface, borderRadius: 10, padding: space.xl, gap: space.md },
+  rowCard: { flexDirection: "row", alignItems: "center", gap: space.lg, backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: space.page, minHeight: 96, paddingVertical: space.page },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56, paddingVertical: space.md },
-  rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.stroke },
-  segmented: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.stroke, marginHorizontal: -space.xl, paddingHorizontal: space.xl, marginBottom: space.xl },
+  rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  segmented: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border, marginBottom: space.section },
   segment: { flex: 1, alignItems: "center", paddingTop: space.md, gap: space.md, minHeight: TAP },
-  underline: { width: 34, height: 3, borderRadius: 2, backgroundColor: colors.text },
-  benefit: { height: 340, borderRadius: radius.lg, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.stroke, overflow: "hidden" },
-  benefitPhoto: { height: 142, backgroundColor: colors.surfaceHigh },
+  underline: { width: 32, height: 4, borderTopLeftRadius: 4, borderTopRightRadius: 4, backgroundColor: colors.text },
+  benefit: { height: CARD_H, borderRadius: radius.xl, backgroundColor: colors.bg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, overflow: "hidden", ...shadow.card },
+  benefitPhoto: { height: 132, backgroundColor: colors.surfaceHigh },
   viewChip: { position: "absolute", right: 12, bottom: 12, flexDirection: "row", alignItems: "center", gap: 4, height: 32, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.bg },
   photoTag: { position: "absolute", left: 12, top: 12, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill },
-  tile: { width: 86, height: 86, borderRadius: 22, overflow: "hidden", backgroundColor: colors.surfaceHigh },
+  tile: { width: 80, height: 80, borderRadius: 16, overflow: "hidden", backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.stroke },
   field: { flexDirection: "row", alignItems: "center", gap: space.md, borderWidth: 1, borderColor: colors.stroke, borderRadius: radius.sm, paddingHorizontal: space.lg, backgroundColor: colors.bg },
   check: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: TAP, paddingVertical: 6 },
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: colors.textFaint, alignItems: "center", justifyContent: "center" },

@@ -4,10 +4,10 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
 import { router, useLocalSearchParams } from "expo-router";
-import { CircleCheck, Coffee, Lock, MapPin, User, Utensils } from "lucide-react-native";
+import { CircleCheck, Coffee, Lock, MapPin, Utensils } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
-import { Badge, BenefitCard, Button, Card, Carousel, Chip, ErrorNote, Row, Screen, SectionHeader, Skeleton, SoftPill, SourceBadge } from "@/components/ui";
+import { Badge, BenefitCard, Button, Card, Carousel, ErrorNote, Row, Screen, SectionHeader, Skeleton, SoftPill, SourceBadge, TopBar } from "@/components/ui";
 import { ApiError, get, imageUrl, post, useApi } from "@/lib/api";
 import { photos } from "@/lib/photos";
 import type { BiltHome, Campus, Deals as DealsT, Me } from "@/lib/types";
@@ -62,9 +62,7 @@ export default function Deals() {
   const p = prepaid.data;
   return (
     <Screen>
-      <View style={{ flexDirection: "row", marginBottom: space.lg }}>
-        <Chip icon={User} iconColor={colors.blue} label={home.data ? `${(home.data.points / 1000).toFixed(1)}K pts` : "— pts"} onPress={() => router.push("/points")} />
-      </View>
+      <TopBar points={home.data?.points} />
 
       <View style={styles.hero}>
         <Image source={photos.cafe} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -106,7 +104,7 @@ export default function Deals() {
         </Carousel>
       )}
 
-      <SectionHeader title="Book a table" subtitle="Real restaurants from Bilt's search" action={<SourceBadge source={deals.data?.source} />} />
+      <SectionHeader title="Book a table" subtitle="Earn points at local restaurants" action={<SourceBadge source={deals.data?.source} />} />
       <Card style={{ paddingVertical: 4 }}>
         {!deals.data
           ? [0, 1, 2].map((i) => <Skeleton key={i} height={44} style={{ marginVertical: 10 }} />)
